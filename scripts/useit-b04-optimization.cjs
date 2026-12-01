@@ -11,6 +11,7 @@ const latestDate = dates.at(-1) || report.date;
 const dateRange = dates.length > 1 ? `${dates[0]} 至 ${latestDate}` : latestDate;
 
 const tabs = `<nav class="tabs" aria-label="立牌测试记录">
+  <a href="#b04-production">正式站双插片排查</a>
   <a href="#b04-placement">三插片装配修复</a>
   <a href="#b04-results">实测对比</a><a href="#b04-cut">切线耗时</a><a href="#b04-white">白墨耗时</a><a href="#b04-changes">流程改动</a>
   <a href="#b04-rounds">逐轮对照</a>
@@ -21,6 +22,28 @@ function duration(value) {
   if (!Number.isFinite(value)) return '未记录';
   const seconds = Math.round(value);
   return `${Math.floor(seconds / 60)} 分 ${String(seconds % 60).padStart(2, '0')} 秒`;
+}
+
+function productionRecord(table, external) {
+  const trace = 'https://us.cloud.langfuse.com/project/cmsgw7p3q0q0qad0iev67p7zd/traces/';
+  return `<section id="b04-production">
+    <p class="eyebrow"><time datetime="2026-11-30">2026.11.30</time> / Studio 正式站 · 五档路飞双插立牌</p>
+    <h2>两片都保存了，为什么还显示“未完整交付”？</h2>
+    <p>用户说“给我做一个海贼王主题的 双亚克力牌子”，随后选了共用底座的双插层景立牌和五档路飞。14:22 首次运行生成了路飞前片和满月后片，<strong>两片都已装进画稿并保存版本</strong>，流程在核对回执时提前结束。16:26 用同一句话再试，流程复用已有画稿，最终停在后片切线。</p>
+    ${table(['环节', '当前怎么做', '这次发生了什么，准备怎么改'], [
+      ['<strong>装配与保存</strong>',
+        '前后片并行生图，素材一起提交装配。程序按原任务编号查进度，逐片核对素材、位置和保存版本，通过后接着做切线、白墨和三维。',
+        '<p><strong>两片实际保存成功，程序却认成装错了图。</strong>以前片为例，发送装配时用的是以 <code>e19bf6.png</code> 结尾的文件路径。编辑器找到图片后，在回执里用它的素材编号 <code>art_…e19bf6</code> 表示同一张图。程序拿路径和编号直接比较，判为不一致，没接着做后续工序。</p><p><strong>改法</strong>　装配回执和最终画稿都用已登记的素材编号核对，同时保留面片、项目、版本和可见性检查。用这次回执复跑，对齐标识后两片都通过，故意把前片换成后片的编号仍会被拦。</p>'],
+      ['<strong>判断款式和弹选择题</strong>',
+        '第一轮已预载双插立牌规格。模型又读了整个周边品类目录，再用一次 <code>ask_user</code> 同时问“哪种结构”和“哪位角色”，前端把问题显示成按钮。',
+        '<p><strong>值得问的是结构，拖长请求的是目录。</strong>“双亚克力牌子”可能指前后两片插在同一个底座上，也可能指两层板夹印。模型只需区分这几种做法，这次却收到 <strong>62,170 字符</strong>的分类回执。选完款之后，这份回执还被带到写生图指令的那一轮。第二次模型请求的总输入从 <strong>44,627 增至 67,732 token</strong>。</p><p><strong>改法</strong>　先给少量相关款式和一句结构区别，用户选定后，才给模型该款的具体规格。角色可给一个可更换的推荐。</p>'],
+      ['<strong>失败后续做</strong>',
+        '同一次装配还在跑时，程序查询原任务。第一次运行已经结束，再发同一句话会启动新任务。双插自动流程面向新建制品，已有制品的续做由模型重新判断。',
+        '<p><strong>画稿已保存，但续做先花时间重新找了一遍。</strong>项目已显示两张画稿和前片白墨，模型却先试了网页端不支持的画布工具，接着找文件、读图、找工具包，到第六次才调用制品状态检查。前六次模型请求共 <strong>58.4 秒</strong>。</p><p><strong>改法</strong>　先看每片实际保存了什么，只跑缺的工序。这次续做补存了后片白墨，前片切线已保存、待审核。后片切线两次超时合计 <strong>370.5 秒</strong>，两次运行均未生成三维。切线超时需单独查服务。</p>']
+    ])}
+    <p>${external(trace + 'f49df6211691edf012c14b4ec09de35d', '14:22 首次制作 Trace')} · ${external(trace + '70006485607b8013f067c3ae2dacf541', '16:26 续做 Trace')}</p>
+    <p class="sub"><strong>版本核对 · 2026.12.01</strong>　以上现象来自正式站实测，素材比对用同一份回执在本地复放。本机默认 Agent 走旧链路。GitHub 的 <code>staging</code> 和 <code>main</code> 都复现同样的误判。当天 <code>staging</code> 更新了结束时的回复方式，素材校验仍用原来的规则。正式站 Trace 未记录部署提交编号。上表的改法待实现和整轮复测。</p>
+  </section>`;
 }
 
 function placementRecord(table, external) {
@@ -167,7 +190,8 @@ function render(baseline, { esc, table, external }) {
       ${run.notes ? `<p>${esc(run.notes)}</p>` : ''}${artwork}${status ? `<small>${esc(status)}</small>` : ''}${run.langfuse_url ? external(run.langfuse_url, 'Langfuse 链路') : ''}
     </figcaption></figure>`;
   }
-  return `${placementRecord(table, external)}
+  return `${productionRecord(table, external)}
+  ${placementRecord(table, external)}
   <section id="b04-results" class="b04-results">
     <h2>从发送需求到运行结束，实际用了多久？</h2>
     ${table(['实测', '发送到完成', 'Agent 执行', '主模型调用', '工具报错', '参考费用'], rows)}
