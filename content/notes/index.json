@@ -12,7 +12,8 @@
       "推理优化"
     ],
     "modules": 6,
-    "questions": 5
+    "questions": 5,
+    "parent": "llm-interview"
   },
   {
     "slug": "clip-local-features",

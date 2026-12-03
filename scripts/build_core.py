@@ -15,7 +15,8 @@ from markdown_it import MarkdownIt
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = json.loads((ROOT / 'site.config.json').read_text(encoding='utf-8'))
-NOTES = json.loads((ROOT / 'content/notes/index.json').read_text(encoding='utf-8'))
+ALL_NOTES = json.loads((ROOT / 'content/notes/index.json').read_text(encoding='utf-8'))
+NOTES = [n for n in ALL_NOTES if not n.get('parent')]
 THESES = json.loads((ROOT / 'content/theses.json').read_text(encoding='utf-8'))
 INTERVIEWS = [
     ('dji-2026-11-12.html', '2026.11.12 · 大疆 AI 模型岗真实面试复盘', '12 组亲历问题：高斯几何、量化提速和模型原理。每题附精简口述、追问与原始资料。'),
@@ -301,6 +302,10 @@ def article(note: dict) -> None:
         main = main.replace('大模型 · 参数高效微调</p>', ESC(note.get('category', '八股文 · 技术原理')) + '</p>', 1)
         main = re.sub(r'<aside class="original-notice".*?</aside>', '', main, count=1, flags=re.S)
         main = main.replace('<div class="article-body">', '<div class="article-body" style="font-size:1rem">', 1)
+    if note.get('parent') == 'llm-interview':
+        toc = toc.replace('href="../index.html"', 'href="../llm-interview/index.html"').replace('返回八股文', '返回大模型面经')
+        main = main.replace('返回八股文', '返回大模型面经').replace('href="../index.html"', 'href="../llm-interview/index.html"')
+        main = main.replace('<span aria-current="page">' + ESC(note['label']), '<a href="../llm-interview/index.html">大模型面经</a>' + icon('chevron') + '<span aria-current="page">' + ESC(note['label']))
     shell(f'notes/{slug}/index.html', note['title'], main, 'notes', toc, note['summary'])
 
 
@@ -313,11 +318,11 @@ def not_found() -> None:
 
 
 def main() -> None:
-    for note in NOTES:
+    for note in ALL_NOTES:
         safe_slug(note['slug'])
     if len({n['slug'] for n in NOTES}) != len(NOTES):
         raise ValueError('存在重复的笔记 slug')
-    for note in NOTES:
+    for note in ALL_NOTES:
         article(note)
     home()
     note_index()
