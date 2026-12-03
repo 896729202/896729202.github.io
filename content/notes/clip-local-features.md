@@ -109,6 +109,58 @@ hₗ₊₁ = fₗ₊₁(hₗ)
 
 **引用时的结论：** 中间层可能更适合特定任务，多层特征也可能互补；配置选择、性能消融和机制解释是三类不同证据，不要互相替代。
 
+## 视觉预训练与 VLM / VLA：为什么会有两种切片？
+
+**面试口述：** 视觉预训练决定编码器学什么，下游接口决定读取哪些特征。原始 CLIP ViT 用 CLS 做全局图文对齐；LLaVA 等模型常取 patch 特征接入语言模型，以保留多个空间位置的信息。这是两种任务的读出方式，不能概括成所有 ViT 都先只训 CLS，再统一取倒数第二层。
+
+### 阶段一：视觉编码器自身预训练
+
+送入视觉模型 API 的通常是 `[B,3,H,W]` 像素张量；经过 Patch Embedding、位置编码和特殊 token 拼接后，进入 Transformer blocks 的才是 token 序列。只有采用 CLS 和 K 个 Register 的架构，长度才是 `1+K+N`；原始 CLIP ViT 没有 Register，SigLIP 也不能直接套用 CLS 结构。
+
+对于**仅由末层 CLS 读出的全局损失**，`h[:,0,:]` 经归一化、投影后进入损失。未被读取的末层 patch / register 输出行，对这一损失的直接梯度为零；但前一层的这些 token 可作为 K、V 影响末层 CLS，因此仍能反向传播。Token 激活与网络参数不是同一回事，也不能说这些 token“完全不参与训练”。Register 的作用是学出来的内部计算空间，不是预设的冗余信息桶。
+
+DINOv2 还包含 patch 级自蒸馏目标：被遮挡位置预测教师的特征分布，不能笼统称作像素重建。SigLIP 的 MAP 则读取末层 patch；具体监督路径必须对应实际模型。[CLIP 实现](https://github.com/openai/CLIP/blob/main/clip/model.py) · [DINOv2 原论文](https://arxiv.org/abs/2304.07193)
+
+### 阶段二：接入 VLM 或 VLA
+
+典型流程是 `图像 → 视觉编码器 → 选层与选 token → Projector / Resampler → 语言模型或动作模块`。采用 `[CLS, REG…, PATCH…]` 布局时，`[:,1+K:,:]` 可提取 patch；但有些接口已返回纯 patch，不能再切一次。传递多个视觉 token 通常更利于局部理解，并不意味着每个 token 保留了全部像素细节，也不意味着单个全局向量完全不含位置。
+
+语言生成通常在目标文本位置计算交叉熵，视觉输入位置往往使用忽略标签；视觉 token 仍可通过影响文本预测获得梯度。是否更新视觉编码器，取决于冻结参数、`no_grad` / `detach` 和优化器设置。**原始 OpenVLA 使用离散动作 token 预测；π₀ 的连续动作生成采用 flow matching，不能一律写成动作 token 交叉熵。** [OpenVLA](https://arxiv.org/abs/2406.09246) · [π₀](https://arxiv.org/abs/2410.24164)
+
+### 两阶段对照
+
+<table>
+<thead><tr><th>情形</th><th>读取什么</th><th>梯度与用途</th></tr></thead>
+<tbody>
+<tr><td>原始 CLIP ViT 预训练</td><td>末层 CLS，经归一化与投影</td><td>全局图文对齐；内部 patch 可间接获得梯度</td></tr>
+<tr><td>带局部目标的视觉预训练</td><td>全局表示与指定 patch</td><td>同时学习全局和局部特征，依具体损失而定</td></tr>
+<tr><td>LLaVA 类视觉语言接口</td><td>指定层 patch，映射到语言隐藏维度</td><td>作为生成条件；视觉编码器可冻结或微调</td></tr>
+<tr><td>机器人 VLA</td><td>视觉特征，常结合语言与机器人状态</td><td>离散动作预测或连续动作建模，依架构而定</td></tr>
+</tbody></table>
+
+### 倒数第二层是常见选择，不是统一标准
+
+- **LLaVA-1.5：** 常见配置选择 CLIP 倒数第二层，patch 模式去掉 CLS；原始 CLIP 没有 Register。官方接口也支持 `cls_patch`，说明保留 CLS 是可选策略。[选层代码](https://github.com/haotian-liu/LLaVA/blob/main/llava/model/multimodal_encoder/clip_encoder.py)
+- **OpenVLA：** 官方 Prismatic 实现从视觉分支取倒数第二个 block 的 patch，融合分支沿通道维拼接，再投影。它使用 `get_intermediate_layers`，不是必须手动写 `hidden_states[-2]` 与前缀切片。[官方实现](https://github.com/openvla/openvla/blob/main/prismatic/extern/hf/modeling_prismatic.py)
+- **早期 Qwen-VL：** 使用带可学习 query 的视觉语言适配器压缩视觉序列，不能归为“全部原始 patch 经两层 MLP 直接送入 LLM”的同一种接口。[原论文](https://arxiv.org/html/2308.12966v3)
+
+Register 或 MAP 的存在，不足以保证最后一层最好；没有它们，也不足以证明倒数第二层最好。层号、归一化位置、token 布局和训练目标都要结合代码确认。
+
+### PyTorch 示例：限定为 LLaVA 风格 CLIP 接口
+
+```python
+# 示例假设：CLIPVisionModel；有 CLS、无 Register。
+# frozen=True 表示只训练后续模块。
+with torch.set_grad_enabled(not frozen):
+    out = vision_model(pixel_values, output_hidden_states=True)
+    h = out.hidden_states[-2]       # 通常为倒数第二个 block 输出
+    patch_features = h[:, 1:, :]   # [B, N, D_vision]
+visual_tokens = projector(patch_features)  # [B, N, D_llm]
+# 按下游模型的接口插入视觉 token，并设置位置、attention mask 和标签。
+```
+
+只有确认序列布局为 `[CLS, REG..., PATCH...]`，才能改为 `h[:,1+num_registers:,:]`；若接口已去掉特殊 token，直接使用返回值。`hidden_states` 常包含 embedding 输出，具体层号含义应查接口；若只使用倒数第二层，未使用的最后一个 block 也不会从这条下游路径获得训练梯度。
+
 ## 原始资料
 
 - [CLIP：Learning Transferable Visual Models From Natural Language Supervision](https://proceedings.mlr.press/v139/radford21a.html)——全局图文对比训练。
