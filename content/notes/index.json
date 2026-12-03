@@ -11,8 +11,8 @@
       "SigLIP",
       "Transformer"
     ],
-    "modules": 8,
-    "questions": 9
+    "modules": 9,
+    "questions": 14
   },
   {
     "slug": "lora",

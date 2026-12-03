@@ -161,6 +161,61 @@ visual_tokens = projector(patch_features)  # [B, N, D_llm]
 
 只有确认序列布局为 `[CLS, REG..., PATCH...]`，才能改为 `h[:,1+num_registers:,:]`；若接口已去掉特殊 token，直接使用返回值。`hidden_states` 常包含 embedding 输出，具体层号含义应查接口；若只使用倒数第二层，未使用的最后一个 block 也不会从这条下游路径获得训练梯度。
 
+## RoPE、2D-RoPE 与 Patch 坐标：精简问答
+
+### RoPE 到底是什么？
+
+**按位置旋转 Q、K 的成对通道，让注意力分数显式包含相对位置。** 对某一对通道，位置 p 对应旋转角 `p×θ`；不同通道对使用不同频率。旋转不改变该向量的长度。
+
+```text
+q′ₘ = R(m)qₘ，k′ₙ = R(n)kₙ
+q′ₘᵀk′ₙ = qₘᵀ R(n−m) kₙ
+```
+
+关键是位置项转成了位置差 `n−m`；**内积仍取决于内容 q、k，并不是只取决于距离。** 标准频率常写成 `θⱼ = base^(−2j/d)`，角度以弧度计。具体 base、旋转维数和坐标缩放依模型而定，不能统一背成“最后一对固定转 0.0001 弧度”。[RoFormer 原论文](https://arxiv.org/abs/2104.09864)
+
+### 1D 和 2D 分别用在哪，什么时候加？
+
+**1D-RoPE** 用一个序列位置 p，常见于文本；**轴向 2D-RoPE** 用图像网格坐标 `(x,y)`，将每个注意力头参与旋转的通道分成两组，分别按 x、y 旋转。这是常见二维实现，不是所有二维位置编码的唯一定义。
+
+两者通常都在采用 RoPE 的每层 attention 内，**线性投影得到 Q、K 后，计算 QKᵀ 前**应用；V 通常不旋转：
+
+```text
+当前层特征 → Q、K、V → 按坐标旋转 Q、K → softmax(QKᵀ/√d)V
+```
+
+每层旋转的是该层新算出的 Q、K，不是在上一层已经旋转的 Q、K 上继续累积角度。这样每层的注意力都有明确的位置关系；不能解释成“加法位置编码经过深层一定会被遗忘”。是否还叠加绝对位置编码属于架构选择，采用 RoPE 不等于必然删掉所有其他位置编码。
+
+### x、y 怎样跟着每个 patch？
+
+**靠序列索引与坐标表对齐，不是给特征额外加两列。** 若网格为 `Hₚ×Wₚ`，按行展平后，第 i 个 patch 对应 `y=i//Wₚ、x=i%Wₚ`：
+
+```python
+patch_tokens = feature_map.flatten(2).transpose(1, 2)
+y, x = torch.meshgrid(torch.arange(Hp), torch.arange(Wp), indexing="ij")
+coords = torch.stack((x, y), dim=-1).reshape(-1, 2)
+# patch_tokens[:, i] 与 coords[i] 始终对应
+```
+
+普通 ViT 中 token 槽位保持不变，特征经过 attention 会混入其他位置的信息，但该槽位仍对应原来的网格位置。同一网格可复用坐标或 sin/cos 缓存；如果重排、裁剪、合并或下采样 token，就必须同步维护位置关系。不同分辨率不是坐标变化的唯一原因。
+
+上面是整数坐标示例。DINOv3 使用归一化的 patch 中心坐标，还支持训练时坐标平移、扰动和缩放，因此不能把它的实际角度直接理解为“列号乘固定一弧度”。[DINOv3 坐标实现](https://github.com/facebookresearch/dinov3/blob/main/dinov3/layers/rope_position_encoding.py)
+
+### CLS、Register、文本和视频怎么办？
+
+DINOv3 的实现对 patch 的 Q、K 应用旋转，保留前缀 token 不旋转；这是具体实现规则。**不旋转不等于完全没有位置偏好**：它们仍与旋转后的 patch 交互，也会学习内容相关的注意力。[DINOv3 attention 实现](https://github.com/facebookresearch/dinov3/blob/main/dinov3/layers/attention.py)
+
+视觉编码器里的 2D-RoPE，与多模态语言模型里的 M-RoPE 是两个层面的设计。以 Qwen2-VL 为例，M-RoPE 分配时间、高度、宽度三个位置分量：文本的三个位置编号相同，表现为一维位置；图像使用空间位置，视频再加入时间变化。不能笼统说所有 VLM 都是“文本单独 1D，图像单独 2D”。[Qwen2-VL 原论文](https://arxiv.org/html/2409.12191v2)
+
+### 还有哪几个地方容易说错？
+
+- **无位置的全局 self-attention 是排列等变，不是输出完全不变：** 输入 token 重排，输出也相应重排；它无法仅凭序列槽位辨别原来的二维布局。这里假设没有位置相关 mask 或其他空间结构。
+- **卷积有局部拓扑，但不是自带绝对坐标：** 卷积核区分邻域相对偏移，一般不需要显式坐标；需要绝对位置的任务仍可额外加入坐标信息。
+- **RoPE 不保证任意分辨率都准确：** 可生成新位置的旋转，不代表训练分布外的尺度与长宽比自动泛化；坐标归一化、频率、训练尺度与 token 数都影响结果。
+- **特征不是永远“纯内容”：** 虽然坐标表独立存放，但 attention 的输出已经融合了受位置影响的信息。
+
+**一句话复述：** RoPE 在 attention 内按位置旋转 Q、K；1D 用序列编号，轴向 2D 用行列坐标；坐标通过 token 索引与独立位置表保持对应，层间复用，token 布局变化时同步更新。
+
 ## 原始资料
 
 - [CLIP：Learning Transferable Visual Models From Natural Language Supervision](https://proceedings.mlr.press/v139/radford21a.html)——全局图文对比训练。
