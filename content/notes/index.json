@@ -1,5 +1,20 @@
 [
   {
+    "slug": "moe",
+    "label": "MoE",
+    "title": "MoE 混合专家：原理、路由与推理效率",
+    "summary": "Top-K 路由、共享专家、总参数与激活参数，以及效果、显存、通信和推理延迟的取舍。",
+    "category": "大模型 · 稀疏计算",
+    "date": "2026-12-03",
+    "tags": [
+      "MoE",
+      "Router",
+      "推理优化"
+    ],
+    "modules": 6,
+    "questions": 5
+  },
+  {
     "slug": "clip-local-features",
     "label": "视觉特征",
     "title": "为什么 CLIP / SigLIP 的末层特征有时不适合局部任务？",
