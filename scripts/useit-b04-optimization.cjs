@@ -12,7 +12,8 @@ const latestDate = dates.at(-1) || report.date;
 const dateRange = dates.length > 1 ? `${dates[0]} 至 ${latestDate}` : latestDate;
 
 const tabs = `<nav class="tabs" aria-label="立牌测试记录">
-  <a href="#b04-local-retest">最新本地复测</a>
+  <a href="#b04-stage-routing">选款与上下文优化</a>
+  <a href="#b04-local-retest">12 月 1 日复测</a>
   <a href="#b04-production">正式站双插片排查</a>
   <a href="#b04-placement">三插片装配修复</a>
   <a href="#b04-results">实测对比</a><a href="#b04-cut">切线耗时</a><a href="#b04-white">白墨耗时</a><a href="#b04-changes">流程改动</a>
@@ -45,6 +46,23 @@ function productionRecord(table, external) {
     ])}
     <p>${external(trace + 'f49df6211691edf012c14b4ec09de35d', '14:22 首次制作 Trace')} · ${external(trace + '70006485607b8013f067c3ae2dacf541', '16:26 续做 Trace')}</p>
     <p class="sub"><strong>版本核对 · 2026.12.01</strong>　排查时，<code>staging</code> 和 <code>main</code> 的代码都能复现素材误判，正式站 Trace 未记录部署提交编号。新版本已在本地用同一份正式站回执回放通过，换错插片或缺少保存版本仍会被拦住。<a href="#b04-local-retest">查看两款本地复测</a></p>
+  </section>`;
+}
+
+function stageRoutingRetest(table) {
+  return `<section id="b04-stage-routing">
+    <p class="eyebrow"><time datetime="2026-12-02">2026.12.02</time> / 本地复测</p>
+    <h2>按款式和工序加载资料与工具</h2>
+    <p>原流程先预载普通卡和多插立牌资料，再由模型查周边目录。新版先确认结构，选定双插后只给这一款的规格和当前步骤需要的工具。程序继续从完整目录校验毫米尺寸和工艺。</p>
+    ${table(['案例', '模型轮数', '模型等待', '累计输入 token', '本地制作步骤合计'], [
+      ['百变小樱', '<strong>4 → 3</strong>', '79.8 → <strong>54.2 秒</strong>', '25.9 万 → <strong>6.8 万</strong>（−74%）', '3 分 02 秒 → <strong>2 分 10 秒</strong>'],
+      ['海贼王', '3 → 3', '74.6 → <strong>56.0 秒</strong>', '18.4 万 → <strong>6.9 万</strong>（−63%）', '3 分 04 秒 → <strong>2 分 19 秒</strong>']
+    ])}
+    <p class="sub">本地分段计时。整件耗时也受新画稿的切线和渲染时间影响。两款均核验了两片画稿、切线、白墨和底座槽位。</p>
+    <div class="gallery b04-shots">
+      <figure><a href="images/B04-20261202-sakura-3d.png"><img src="images/B04-20261202-sakura-3d.png" alt="百变小樱双插立牌三维预览" loading="lazy"></a><figcaption><strong>百变小樱 · 新版三维预览</strong></figcaption></figure>
+      <figure><a href="images/B04-20261202-onepiece-3d.png"><img src="images/B04-20261202-onepiece-3d.png" alt="海贼王双插立牌三维预览" loading="lazy"></a><figcaption><strong>海贼王 · 新版三维预览</strong></figcaption></figure>
+    </div>
   </section>`;
 }
 
@@ -205,7 +223,8 @@ function render(baseline, { esc, table, external }) {
       ${run.notes ? `<p>${esc(run.notes)}</p>` : ''}${artwork}${status ? `<small>${esc(status)}</small>` : ''}${run.langfuse_url ? external(run.langfuse_url, 'Langfuse 链路') : ''}
     </figcaption></figure>`;
   }
-  return `${localRetest(table)}
+  return `${stageRoutingRetest(table)}
+  ${localRetest(table)}
   ${productionRecord(table, external)}
   ${placementRecord(table, external)}
   <section id="b04-results" class="b04-results">
@@ -241,4 +260,4 @@ function render(baseline, { esc, table, external }) {
   <section id="b04-original"><p class="eyebrow">2026.11.13 / 原始测试</p><h2>旧版 B04 的画稿、耗时与报错记录</h2></section>`;
 }
 
-module.exports = { render, tabs, date: localRetestDate };
+module.exports = { render, tabs, date: '2026-12-02' };
