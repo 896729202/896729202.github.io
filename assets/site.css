@@ -13,3 +13,5 @@
 /* Keep the longer research-section label on one line in narrow navigation. */
 .header-nav>a{white-space:nowrap}
 @media(max-width:370px){.header-inner{gap:8px}.header-nav{gap:8px}.brand{gap:6px}.brand-name{font-size:11px}}
+
+@media(max-width:600px){.site-header{height:auto}.header-inner{flex-wrap:wrap;gap:8px;padding-top:8px;padding-bottom:8px}.header-nav{flex:1 1 260px;justify-content:space-between;gap:10px}.header-nav>a{padding:8px 0}.header-nav>a[aria-current=page]:after{bottom:0}}

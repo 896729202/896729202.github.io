@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>为什么 CLIP / SigLIP 的末层特征有时不适合局部任务？ · 896729202</title>
+<meta name="description" content="从全局监督、CLS / MAP 梯度路径与注意力混合，解释末层细节问题；辨清信息瓶颈、倒数第二层与局部监督。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="为什么 CLIP / SigLIP 的末层特征有时不适合局部任务？ · 896729202">
+<meta property="og:description" content="从全局监督、CLS / MAP 梯度路径与注意力混合，解释末层细节问题；辨清信息瓶颈、倒数第二层与局部监督。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:url" content="https://896729202.github.io/notes/clip-local-features/">
+<link rel="canonical" href="https://896729202.github.io/notes/clip-local-features/">
+<script>try{var t=localStorage.getItem('notebook-theme');document.documentElement.dataset.theme=(t==='dark'||t==='light')?t:(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch(e){document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'}</script>
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<div class="reading-progress" aria-hidden="true"><span data-reading-progress></span></div>
+<header class="site-header"><div class="header-inner">
+<a class="brand" href="../../index.html" aria-label="896729202 知识手记首页"><span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h5c2.4 0 4 1.4 4 3v14c0-2-1.6-3-4-3H3zM21 4h-5c-2.4 0-4 1.4-4 3v14c0-2 1.6-3 4-3h5z"/></svg></span><span class="brand-name">896729202<span class="brand-divider">/</span><span class="brand-sub">知识手记</span></span></a>
+<nav class="header-nav" aria-label="主导航"><a href="../../thesis/index.html">内窥镜三维重建</a><a href="../../notes/index.html" aria-current="page">八股文</a><a href="../../interviews/index.html">面试</a><a href="../../useit/index.html">USEIT</a><div class="header-controls"><button class="icon-button" data-theme-toggle type="button" aria-label="切换为深色模式" aria-pressed="false"><span class="theme-dark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.8 13.1A9 9 0 0 1 10.9 3.2 9 9 0 1 0 20.8 13.1Z"/></svg></span><span class="theme-light"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg></span></button></div></nav>
+</div></header>
+<div class="layout article-layout">
+<aside class="toc-sidebar" aria-label="文章目录"><a class="back-link" href="../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> 返回八股文</a><p class="toc-heading">本页目录</p><nav class="toc" aria-label="章节导航"><a href="#module-1" class="toc-module">01 · 面试口述</a><a href="#module-2" class="toc-module">02 · 原理拆解</a><a href="#section-1" class="toc-section">1. 训练目标：整图匹配正确，不代表每个位置都正确</a><a href="#section-2" class="toc-section">2. 梯度路径：CLIP 的 CLS 与 SigLIP 的池化并不相同</a><a href="#section-3" class="toc-section">3. 信息瓶颈与注意力：可以解释现象，不能替代证据</a><a href="#module-3" class="toc-module">03 · 三个追问</a><a href="#section-4" class="toc-section">为什么常用倒数第二层，而不是最后一层？</a><a href="#section-5" class="toc-section">如何区分“信息丢了”和“信息不好读”？</a><a href="#section-6" class="toc-section">想保留细粒度信息，训练上怎么改？</a><a href="#module-4" class="toc-module">04 · 原始资料</a></nav><div class="toc-hint">先看核心原理，<br>再用问答检查：<br>能否不看笔记，独立讲清楚？</div></aside>
+<main class="article-main" id="main"><article><header class="article-header"><nav class="breadcrumb" aria-label="面包屑"><a href="../../index.html">首页</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg><a href="../../notes/index.html">八股文</a><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg><span aria-current="page">视觉特征</span></nav><p class="eyebrow"><span class="live-dot" aria-hidden="true"></span>视觉 · 多模态</p><h1 tabindex="-1">为什么 CLIP / SigLIP 的末层特征有时不适合局部任务？</h1><div class="article-meta"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></svg><time datetime="2026-12-03">2026 年 12 月 3 日</time><span>·</span><span>4 个模块</span><span>·</span><span>4 道面试问答</span></div><div class="article-toolbar"><div class="note-tags"><span class="tag">CLIP</span><span class="tag">SigLIP</span><span class="tag">Transformer</span></div><div class="article-actions"><a class="button" href="../../content/notes/clip-local-features.md" download><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12M7 10l5 5 5-5M4 15v5h16v-5"/></svg> 原文</a><button class="button" data-copy-link type="button"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m10 13 4-4M8 16l-1 1a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m4 2 1-1a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0" transform="translate(0 1) scale(.94)"/></svg> 复制链接</button><button class="button" data-print type="button"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7zM16 11h1"/></svg> 打印</button></div></div></header>
+
+<details class="mobile-toc"><summary>本页目录 · 4 个模块 / 4 道问答</summary><nav class="toc" aria-label="移动端章节导航"><a href="#module-1" class="toc-module">01 · 面试口述</a><a href="#module-2" class="toc-module">02 · 原理拆解</a><a href="#section-1" class="toc-section">1. 训练目标：整图匹配正确，不代表每个位置都正确</a><a href="#section-2" class="toc-section">2. 梯度路径：CLIP 的 CLS 与 SigLIP 的池化并不相同</a><a href="#section-3" class="toc-section">3. 信息瓶颈与注意力：可以解释现象，不能替代证据</a><a href="#module-3" class="toc-module">03 · 三个追问</a><a href="#section-4" class="toc-section">为什么常用倒数第二层，而不是最后一层？</a><a href="#section-5" class="toc-section">如何区分“信息丢了”和“信息不好读”？</a><a href="#section-6" class="toc-section">想保留细粒度信息，训练上怎么改？</a><a href="#module-4" class="toc-module">04 · 原始资料</a></nav></details>
+<div class="article-body" style="font-size:1rem"><h2 id="module-1"><span class="module-number" aria-hidden="true">01</span><span>面试口述</span></h2>
+<p><strong>问：为什么最后一个 Transformer Block 会“丢弃”局部细粒度信息？</strong></p>
+<p><strong>答：更准确地说，原始 CLIP / SigLIP 主要优化整图与文本的匹配，不保证每个 patch 都保留容易读取的空间细节。</strong> 深层特征会围绕训练目标重新组织，注意力混合和全局池化可能弱化局部差异，因此识别“是什么”很强，却不一定最适合判断“具体在哪里”。但不能说最后一层必然删除细节：patch 仍可间接受到全局损失的训练，Transformer Block 通常也没有降维。做分割或几何任务时，我会比较末层、倒数第二层和多层融合，再考虑加入局部监督。</p>
+<h2 id="module-2"><span class="module-number" aria-hidden="true">02</span><span>原理拆解</span></h2>
+<h3 id="section-1">1. 训练目标：整图匹配正确，不代表每个位置都正确</h3>
+<p>原始 CLIP 的对比损失、原始 SigLIP 的图文配对 sigmoid 损失，都在<strong>全局图像表示与文本表示</strong>上计算，并没有要求每个 patch 分别对齐它对应的局部文本或像素标签。比如描述是“一只狗”，学到狗脸可能就足以降低损失，尾巴边界和背景纹理未必得到同等约束；如果文本强调花纹或数量，这些细节也可能成为有效信号。<a href="https://proceedings.mlr.press/v139/radford21a.html">CLIP 原论文</a> · <a href="https://arxiv.org/abs/2303.15343">SigLIP 原论文</a></p>
+<p>这里要区分两个概念：<strong>没有显式局部监督，不等于没有梯度；没有被目标要求保留，也不等于一定被主动删除。</strong></p>
+<h3 id="section-2">2. 梯度路径：CLIP 的 CLS 与 SigLIP 的池化并不相同</h3>
+<p><strong>原始 CLIP ViT：</strong> 最后只读取 CLS，经 LayerNorm 和投影得到图像向量。最后一个 block 的输入 patch 会作为 K、V 参与 CLS 的更新，因而能收到来自全局损失的梯度；但该 block 最终输出的 patch 行不再被这一路损失读取。最后的 MLP 按 token 独立计算，参数虽然共享，却主要由 CLS 那一行的使用路径获得监督。<strong>这解释了为什么“最后输出的 patch”与“供 CLS 读取的前一层 patch”不能等同看待。</strong> 这是依据<a href="https://github.com/openai/CLIP/blob/main/clip/model.py">官方计算图</a>作出的梯度路径分析。</p>
+<p><strong>SigLIP 的 MAP（注意力池化）：</strong> 池化头读取最后一层的 patch 特征，把它们作为 K、V，因此末层 patch 仍在损失的计算路径中，不能照搬上述“输出 patch 不被读取”的结论。<a href="https://arxiv.org/html/2502.14786v1#S2.SS1">SigLIP 2 的架构说明</a>明确沿用 SigLIP 的 MAP 设计。</p>
+<p>为了直观理解，把单个池化头简化为：</p>
+<pre tabindex="0" aria-label="代码示例；窄屏可横向滚动"><code class="language-text">g = Σᵢ aᵢ vᵢ
+∂L/∂vᵢ = aᵢ · ∂L/∂g  （固定注意力权重时的 V 分支）
+</code></pre>
+<p>权重小的区域，在这条分支上收到的梯度较弱；真实网络还存在经过 K 和注意力权重的梯度。因此，<strong>“低权重意味着完全没梯度”仍然不成立</strong>。多个 patch 汇成一个向量，也无法保证局部信息都能从这个全局向量中恢复。</p>
+<h3 id="section-3">3. 信息瓶颈与注意力：可以解释现象，不能替代证据</h3>
+<p><strong>瓶颈主要看聚合与任务约束。</strong> 标准 ViT block 通常保持 token 数和通道维度，MLP 常先扩展再投回原宽度；不能把“最后一个 block”直接说成“降维层”。全局池化把多个 token 汇总，才是明显的聚合瓶颈。有限维度可能带来表示取舍，但不意味着语义与纹理必须占据互斥的正交通道，也不足以证明模型在执行严格的信息瓶颈优化。</p>
+<p><strong>注意力可能偏向判别区域，但不是必然赢家通吃。</strong> 多头注意力和残差路径都可能保留其他信息；注意力权重也不能直接等同于信息保留量或因果重要性。CLS 或 MAP 关注狗脸，并不意味着所有 patch 的自注意力都只关注狗脸。</p>
+<p>一个更具体的实证是 <strong>ClearCLIP</strong>：作者发现某些 CLIP 的残差特征中，全局方向占优会削弱局部可区分性，并通过调整最后层的残差、注意力和 FFN 改善开放词汇分割。论文也指出，<strong>单独去掉 FFN 并不一定改善结果</strong>。这支持“局部信息可能被掩盖或不易读取”，不能推广成“所有视觉 Transformer 的末层都会丢细节”。<a href="https://arxiv.org/html/2407.12442v1">ClearCLIP 原论文</a></p>
+<h2 id="module-3"><span class="module-number" aria-hidden="true">03</span><span>三个追问</span></h2>
+<h3 id="section-4">为什么常用倒数第二层，而不是最后一层？</h3>
+<p>倒数第二层有时兼顾语义和局部差异；对原始 CLIP ViT，它还是末层 CLS 读取 K、V 的输入。但<strong>哪一层最好取决于模型、取特征的位置、读出头和下游任务</strong>。比较时固定分辨率、归一化及读出头的训练设置，看分割 mIoU、关键点匹配或深度误差，不能只凭热力图下结论。</p>
+<h3 id="section-5">如何区分“信息丢了”和“信息不好读”？</h3>
+<p>先比较不同层在同一读出头下的效果，再增加适量读出能力或融合多层。如果换一种读法就能恢复局部预测，说明至少部分信息仍在表示里。线性探针表现差，只能说明信息不容易被线性读取，不能单独证明信息已彻底消失。</p>
+<h3 id="section-6">想保留细粒度信息，训练上怎么改？</h3>
+<p>加入 patch 级特征蒸馏、掩码预测、区域图文对齐，或分割／深度等局部任务，让目标明确奖励位置与细节。<strong>SigLIP 2 已经增加了定位相关训练、自蒸馏和逐 patch 掩码预测，并报告密集任务收益</strong>，所以“SigLIP 没有局部监督”的说法必须限定到原始训练方案。<a href="https://arxiv.org/html/2502.14786v1#S2.SS3">SigLIP 2 原论文</a></p>
+<h2 id="module-4"><span class="module-number" aria-hidden="true">04</span><span>原始资料</span></h2>
+<ul>
+<li><a href="https://proceedings.mlr.press/v139/radford21a.html">CLIP：Learning Transferable Visual Models From Natural Language Supervision</a>——全局图文对比训练。</li>
+<li><a href="https://github.com/openai/CLIP/blob/main/clip/model.py">CLIP 官方实现</a>——查看 <code>ResidualAttentionBlock</code> 与 <code>VisionTransformer.forward</code> 的 CLS 读取路径。</li>
+<li><a href="https://arxiv.org/abs/2303.15343">Sigmoid Loss for Language Image Pre-Training</a>——原始 SigLIP 的配对损失。</li>
+<li><a href="https://arxiv.org/html/2407.12442v1">ClearCLIP</a>——局部可区分性、残差与末层改造的实证分析。</li>
+<li><a href="https://arxiv.org/html/2502.14786v1">SigLIP 2</a>——MAP 架构与局部特征训练目标。</li>
+</ul>
+</div>
+<footer class="article-end"><span>读到这里，不妨合上笔记，再讲一遍。</span><a class="button" href="../index.html"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> 返回八股文</a></footer></article></main>
+</div>
+<footer class="site-footer"><div class="footer-inner"><span>© 2026 <a href="https://github.com/896729202" target="_blank" rel="noopener noreferrer">896729202</a> · 知识手记</span><span>保持好奇，持续记录。</span></div></footer>
+<button type="button" class="icon-button back-top" data-back-top hidden aria-label="返回页面顶部" title="返回页面顶部"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20V4M6 10l6-6 6 6"/></svg></button>
+<div class="toast" data-toast role="status" aria-live="polite" hidden></div>
+</body>
+</html>

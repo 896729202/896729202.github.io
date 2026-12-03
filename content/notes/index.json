@@ -1,5 +1,16 @@
 [
   {
+    "slug": "clip-local-features",
+    "label": "视觉特征",
+    "title": "为什么 CLIP / SigLIP 的末层特征有时不适合局部任务？",
+    "summary": "从全局监督、CLS / MAP 梯度路径与注意力混合，解释末层细节问题；辨清信息瓶颈、倒数第二层与局部监督。",
+    "category": "视觉 · 多模态",
+    "date": "2026-12-03",
+    "tags": ["CLIP", "SigLIP", "Transformer"],
+    "modules": 4,
+    "questions": 4
+  },
+  {
     "slug": "lora",
     "label": "LoRA",
     "title": "大模型 LoRA 与微调显存面试复习手册",

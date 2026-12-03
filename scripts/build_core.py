@@ -140,11 +140,11 @@ def note_card(note: dict, prefix: str, index: bool = False) -> str:
     slug = safe_slug(note['slug'])
     target = f'{prefix}notes/{slug}/index.html'
     heading = note['label'] if index else note['title'].replace('面试复习手册', '')
-    desc = note['summary'] if index else f"核心原理 · 显存估算 · {note['questions']} 道面试问答"
+    desc = note['summary'] if index or slug != 'lora' else f"核心原理 · 显存估算 · {note['questions']} 道面试问答"
     attrs = f' data-note-card data-slug="{slug}"' if index else ''
     display_date = note.get('updated', note['date'])
     date = display_date.replace('-', '.')
-    meta = f'<b class="note-category">大模型 · 微调</b><span></span><time datetime="{display_date}">{date}</time>'
+    meta = f'<b class="note-category">{ESC(note.get("category", "大模型 · 微调"))}</b><span></span><time datetime="{display_date}">{date}</time>'
     return f'''<a class="note-card{' index-note' if index else ''}" href="{target}"{attrs} aria-label="阅读 {ESC(note['title'])}">
 {note_art(note)}<div class="note-card-body"><div class="note-meta">{meta}</div><h3>{ESC(heading)}</h3><p>{ESC(desc)}</p>{tags(note)}</div>{icon('arrow','end-arrow')}</a>'''
 
@@ -297,6 +297,10 @@ def article(note: dict) -> None:
 <footer class="article-end"><span>读到这里，不妨合上笔记，再讲一遍。</span><a class="button" href="../index.html">{icon('left')} 返回八股文</a></footer></article></main>'''
     if slug == 'lora':
         main = re.sub(r'<aside class="original-notice".*?</aside>', '<aside class="original-notice" aria-label="笔记口径说明"><strong>复习提示</strong> · 参数建议是起点，显存估算须注明精度与实现；代码为核心片段，不是实测结果。<a href="#module-3">新增：LoRA 实操速记与源码追问 →</a></aside>', main, count=1, flags=re.S)
+    else:
+        main = main.replace('大模型 · 参数高效微调</p>', ESC(note.get('category', '八股文 · 技术原理')) + '</p>', 1)
+        main = re.sub(r'<aside class="original-notice".*?</aside>', '', main, count=1, flags=re.S)
+        main = main.replace('<div class="article-body">', '<div class="article-body" style="font-size:1rem">', 1)
     shell(f'notes/{slug}/index.html', note['title'], main, 'notes', toc, note['summary'])
 
 
