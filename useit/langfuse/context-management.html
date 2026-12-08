@@ -21,6 +21,7 @@
 .context-plan .measured summary {cursor:pointer;color:var(--u-accent);font-weight:650}
 .context-plan .measured td strong {color:var(--u-accent)}
 .context-plan .measured table {font-variant-numeric:tabular-nums}
+@media(min-width:761px){.context-plan .rules-review thead th:first-child{width:20%}.context-plan .rules-review thead th:nth-child(2){width:40%}}
 @media(max-width:760px){
 .context-plan .ctx-table {border:0;overflow:visible;background:none}
 .context-plan table,.context-plan tbody,.context-plan tr,.context-plan .ctx-table td,.context-plan .ctx-table tbody th {display:block;min-width:0;width:auto}
@@ -42,14 +43,14 @@
     <p><a href="#b04-system-rules">B04 首轮工作规则</a> · <a href="#cost">做完一件制品花多少钱</a> · <a href="#canvas-receipt">画布回执为什么能少 93.7%</a> · <a href="#overview">四项上下文改动</a></p>
   </header>
   <section id="b04-system-rules" class="measured" aria-labelledby="b04-rules-title">
-    <h2 id="b04-rules-title">选款时，近 6 万字符的工作规则里有哪些值得保留？</h2>
-    <p><time datetime="2026-12-08">2026 年 12 月 8 日</time> · 本地 B04 多插片亚克力立牌。用户说「做个双亚克力牌子」时，首轮只需确认结构。本地复现的系统提示词共 <strong>59,695 字符</strong>，下面三组就占 <strong>43,651 字符，约 73%</strong>。工具参数定义另行传入。</p>
-    <div class="ctx-table"><table aria-label="B04 通用工作规则的篇幅和调整建议">
-      <thead><tr><th scope="col">系统提示词里的内容</th><th scope="col">篇幅</th><th scope="col">选款时需要什么？其余何时加载？</th></tr></thead>
+    <h2 id="b04-rules-title">B04 选款时多读了什么，可以怎么改？</h2>
+    <p><time datetime="2026-12-08">2026 年 12 月 8 日</time> · 本地 B04 多插片亚克力立牌。用户说「做个双亚克力牌子」时，结构还没定，模型已经读到了装配和交付说明。复现的系统提示词共 <strong>59,695 字符</strong>，下表三部分占 <strong>43,651 字符（约 73%）</strong>。左列按提示词原文统计字符，工具定义另计。右列方案待验证。</p>
+    <div class="ctx-table"><table class="rules-review" aria-label="B04 选款上下文的具体问题和可能的改进方案">
+      <thead><tr><th scope="col">提示词内容与篇幅</th><th scope="col">当前具体问题</th><th scope="col">可能的改进方案</th></tr></thead>
       <tbody>
-        <tr><th scope="row">工作区、产品和图层</th><td data-label="篇幅"><strong>22,391 字符</strong></td><td data-label="建议">保留如何认准当前制品和面片。挂件背印、位图放哪一层，等产品或工序确定后再给。</td></tr>
-        <tr><th scope="row">工具使用说明</th><td data-label="篇幅"><strong>10,262 字符</strong></td><td data-label="建议">选款时给出可用工具和简短用途。参数、示例和长说明在调用对应工具时加载。</td></tr>
-        <tr><th scope="row">交付流程和执行规则</th><td data-label="篇幅"><strong>10,998 字符</strong></td><td data-label="建议">保留四条底线。结构有歧义先确认，写入前核对目标，成功回执到达后才报已保存，待确认的工艺如实说明。重复示例放到实际执行步骤。</td></tr>
+        <tr><th scope="row">工作区、产品和图层<br>22,391 字符</th><td data-label="当前具体问题"><strong>还没选款，就先读了其他品类的工艺。</strong>例如确认用户想要立牌还是挂件时，模型已经收到挂件如何背印、贴纸如何切整张、白墨放在哪一层。这些细节帮不了用户选择结构。</td><td data-label="可能的改进方案"><strong>先给候选款式及成品差异，选定后再加载单款规格。</strong>选中双插立牌，就带入板厚、前后插片和底座要求；装配时再提供对应图层说明。毫米尺寸和工艺仍由完整目录校验。</td></tr>
+        <tr><th scope="row">工具使用说明<br>10,262 字符</th><td data-label="当前具体问题"><strong>只查一款规格，下一轮却又带上整套工具。</strong>魔卡少女樱一例中，模型查完双插立牌规格，接下来只调用了“保存产品计划”，可见工具却从 6 个增至 14 个。单是另行传入的工具定义，就从 <strong>4,374 增至 18,066 token</strong>，其中还有写文件、创建品牌等工具。</td><td data-label="可能的改进方案"><strong>让程序记住已选款式和当前步骤。</strong>查完同款规格后继续用建计划所需的工具；通用提示词只留工具用途，完整参数随本轮可调用的工具传入。用户改款或提出特殊板厚时，再切回完整规划。</td></tr>
+        <tr><th scope="row">交付流程和执行规则<br>10,998 字符</th><td data-label="当前具体问题"><strong>同一条装配指令写了两遍，而且选款时就要读。</strong>“批量装配还在运行时，查询原任务”同时出现在交付流程和执行规则中。此时连画稿都还没生成，没有装配任务可查。</td><td data-label="可能的改进方案"><strong>通用规则保留判断底线，操作步骤只在用到时给一次。</strong>结构不清先问，写入前核对制品和面片，收到保存回执才能报成功，待确认的工艺要明说。进入装配后再给批量提交、查询原任务和逐片核验的步骤。</td></tr>
       </tbody>
     </table></div>
   <details class="cx-report" id="b04-anime-context">
