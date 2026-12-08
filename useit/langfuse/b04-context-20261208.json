@@ -1,0 +1,1492 @@
+{
+  "date": "2026-12-08",
+  "model": "gemini-3.8-flash",
+  "revision": "bc757156",
+  "catalog_version": 9612,
+  "scope": "本地主模型规划，截止两片生图指令；不执行生图或制品生产。",
+  "input_limit": 1048576,
+  "units": "每轮 input/output/cached 取模型用量回执。parts 中 text_tokens 是各段作为独立文本调用同模型 countTokens 的结果。",
+  "cases": [
+    {
+      "case": 1,
+      "theme": "鸣人与木叶",
+      "query": "做个鸣人与木叶村的双插片亚克力立牌。",
+      "route": "标准双插",
+      "questions": 0,
+      "product": "acrylic-multi-insert-standee",
+      "dimensions": {
+        "width": 63.0,
+        "height": 95.0,
+        "thickness": 3.0,
+        "insertCount": 2.0,
+        "layerGap": 8.0
+      },
+      "recipe_faces": [
+        "insert-1",
+        "insert-2"
+      ],
+      "recipe_valid": true,
+      "granted": true,
+      "rounds": [
+        {
+          "step": 1,
+          "actions": [
+            "project_plan_write"
+          ],
+          "offered": [
+            "ask_user",
+            "project_plan_write",
+            "respond_to_user",
+            "list_packs",
+            "load_pack",
+            "read"
+          ],
+          "seconds": 37.497,
+          "input": 20407,
+          "output": 1170,
+          "cached": 19699,
+          "parts": {
+            "system": {
+              "chars": 56135,
+              "text_tokens": 13322
+            },
+            "skills": {
+              "chars": 3560,
+              "text_tokens": 1777
+            },
+            "tools": {
+              "chars": 18568,
+              "text_tokens": 4374
+            },
+            "project": {
+              "chars": 2723,
+              "text_tokens": 691
+            },
+            "user": {
+              "chars": 18,
+              "text_tokens": 17
+            },
+            "assistant": {
+              "chars": 0,
+              "text_tokens": 0
+            },
+            "receipts": {
+              "chars": 0,
+              "text_tokens": 0
+            }
+          }
+        },
+        {
+          "step": 2,
+          "actions": [
+            "tool_product_image_gen"
+          ],
+          "offered": [
+            "ask_user",
+            "respond_to_user",
+            "list_packs",
+            "load_pack",
+            "read",
+            "tool_product_image_gen"
+          ],
+          "seconds": 21.041,
+          "input": 25813,
+          "output": 1195,
+          "cached": 22043,
+          "parts": {
+            "system": {
+              "chars": 56135,
+              "text_tokens": 13322
+            },
+            "skills": {
+              "chars": 3560,
+              "text_tokens": 1777
+            },
+            "tools": {
+              "chars": 28747,
+              "text_tokens": 6575
+            },
+            "project": {
+              "chars": 7184,
+              "text_tokens": 2165
+            },
+            "user": {
+              "chars": 18,
+              "text_tokens": 17
+            },
+            "assistant": {
+              "chars": 407,
+              "text_tokens": 202
+            },
+            "receipts": {
+              "chars": 1666,
+              "text_tokens": 435
+            }
+          }
+        }
+      ],
+      "cutoff": null,
+      "local_window": 200000,
+      "buffer": 13000
+    },
+    {
+      "case": 2,
+      "theme": "魔卡少女樱",
+      "query": "给我做个魔卡少女樱的双亚克力牌子",
+      "route": "先确认结构",
+      "questions": 1,
+      "product": "acrylic-multi-insert-standee",
+      "dimensions": {
+        "width": 63.0,
+        "height": 95.0,
+        "thickness": 3.0,
+        "insertCount": 2.0,
+        "layerGap": 8.0
+      },
+      "recipe_faces": [
+        "insert-1",
+        "insert-2"
+      ],
+      "recipe_valid": true,
+      "granted": true,
+      "rounds": [
+        {
+          "step": 1,
+          "actions": [
+            "ask_user"
+          ],
+          "offered": [
+            "ask_user",
+            "respond_to_user",
+            "list_packs",
+            "load_pack",
+            "read"
+          ],
+          "seconds": 30.291,
+          "input": 19652,
+          "output": 1406,
+          "cached": 19074,
+          "parts": {
+            "system": {
+              "chars": 56135,
+              "text_tokens": 13322
+            },
+            "skills": {
+              "chars": 3560,
+              "text_tokens": 1777
+            },
+            "tools": {
+              "chars": 16017,
+              "text_tokens": 3802
+            },
+            "project": {
+              "chars": 2376,
+              "text_tokens": 565
+            },
+            "user": {
+              "chars": 16,
+              "text_tokens": 13
+            },
+            "assistant": {
+              "chars": 0,
+              "text_tokens": 0
+            },
+            "receipts": {
+              "chars": 0,
+              "text_tokens": 0
+            }
+          }
+        },
+        {
+          "step": 2,
+          "actions": [
+            "read"
+          ],
+          "offered": [
+            "ask_user",
+            "project_plan_write",
+            "respond_to_user",
+            "list_packs",
+            "load_pack",
+            "read"
+          ],
+          "seconds": 13.241,
+          "input": 21838,
+          "output": 630,
+          "cached": 0,
+          "parts": {
+            "system": {
+              "chars": 56135,
+              "text_tokens": 13322
+            },
+            "skills": {
+              "chars": 3560,
+              "text_tokens": 1777
+            },
+            "tools": {
+              "chars": 18568,
+              "text_tokens": 4374
+            },
+            "project": {
+              "chars": 2721,
+              "text_tokens": 687
+            },
+            "user": {
+              "chars": 16,
+              "text_tokens": 13
+            },
+            "assistant": {
+              "chars": 455,
+              "text_tokens": 212
+            },
+            "receipts": {
+              "chars": 151,
+              "text_tokens": 58
+            }
+          }
+        },
+        {
+          "step": 3,
+          "actions": [
+            "project_plan_write"
+          ],
+          "offered": [
+            "ask_user",
+            "plan_write",
+            "project_plan_write",
+            "respond_to_user",
+            "list_packs",
+            "load_pack",
+            "read",
+            "ls",
+            "glob",
+            "write",
+            "brand_new",
+            "edit",
+            "tool_image_gen",
+            "tool_product_image_gen"
+          ],
+          "seconds": 18.266,
+          "input": 41353,
+          "output": 1120,
+          "cached": 33903,
+          "parts": {
+            "system": {
+              "chars": 56135,
+              "text_tokens": 13322
+            },
+            "skills": {
+              "chars": 3560,
+              "text_tokens": 1777
+            },
+            "tools": {
+              "chars": 78287,
+              "text_tokens": 18066
+            },
+            "project": {
+              "chars": 2721,
+              "text_tokens": 687
+            },
+            "user": {
+              "chars": 16,
+              "text_tokens": 13
+            },
+            "assistant": {
+              "chars": 626,
+              "text_tokens": 297
+            },
+            "receipts": {
+              "chars": 12596,
+              "text_tokens": 4692
+            }
+          }
+        },
+        {
+          "step": 4,
+          "actions": [
+            "tool_product_image_gen"
+          ],
+          "offered": [
+            "ask_user",
+            "respond_to_user",
+            "list_packs",
+            "load_pack",
+            "read",
+            "tool_product_image_gen"
+          ],
+          "seconds": 25.831,
+          "input": 32496,
+          "output": 1868,
+          "cached": 22043,
+          "parts": {
+            "system": {
+              "chars": 56135,
+              "text_tokens": 13322
+            },
+            "skills": {
+              "chars": 3560,
+              "text_tokens": 1777
+            },
+            "tools": {
+              "chars": 28747,
+              "text_tokens": 6575
+            },
+            "project": {
+              "chars": 7176,
+              "text_tokens": 2154
+            },
+            "user": {
+              "chars": 16,
+              "text_tokens": 13
+            },
+            "assistant": {
+              "chars": 1196,
+              "text_tokens": 564
+            },
+            "receipts": {
+              "chars": 14263,
+              "text_tokens": 5125
+            }
+          }
+        }
+      ],
+      "cutoff": null,
+      "local_window": 200000,
+      "buffer": 13000
+    },
+    {
+      "case": 3,
+      "theme": "航海王",
+      "query": "做个乔巴和樱花岛的双插片立牌",
+      "route": "标准双插",
+      "questions": 0,
+      "product": "acrylic-multi-insert-standee",
+      "dimensions": {
+        "width": 63.0,
+        "height": 95.0,
+        "thickness": 3.0,
+        "insertCount": 2.0,
+        "layerGap": 8.0
+      },
+      "recipe_faces": [
+        "insert-1",
+        "insert-2"
+      ],
+      "recipe_valid": true,
+      "granted": true,
+      "rounds": [
+        {
+          "step": 1,
+          "actions": [
+            "project_plan_write"
+          ],
+          "offered": [
+            "ask_user",
+            "project_plan_write",
+            "respond_to_user",
+            "list_packs",
+            "load_pack",
+            "read"
+          ],
+          "seconds": 26.137,
+          "input": 20401,
+          "output": 1010,
+          "cached": 19699,
+          "parts": {
+            "system": {
+              "chars": 56135,
+              "text_tokens": 13322
+            },
+            "skills": {
+              "chars": 3560,
+              "text_tokens": 1777
+            },
+            "tools": {
+              "chars": 18568,
+              "text_tokens": 4374
+            },
+            "project": {
+              "chars": 2719,
+              "text_tokens": 688
+            },
+            "user": {
+              "chars": 14,
+              "text_tokens": 14
+            },
+            "assistant": {
+              "chars": 0,
+              "text_tokens": 0
+            },
+            "receipts": {
+              "chars": 0,
+              "text_tokens": 0
+            }
+          }
+        },
+        {
+          "step": 2,
+          "actions": [
+            "tool_product_image_gen"
+          ],
+          "offered": [
+            "ask_user",
+            "respond_to_user",
+            "list_packs",
+            "load_pack",
+            "read",
+            "tool_product_image_gen"
+          ],
+          "seconds": 21.563,
+          "input": 25495,
+          "output": 1535,
+          "cached": 0,
+          "parts": {
+            "system": {
+              "chars": 56135,
+              "text_tokens": 13322
+            },
+            "skills": {
+              "chars": 3560,
+              "text_tokens": 1777
+            },
+            "tools": {
+              "chars": 28747,
+              "text_tokens": 6575
+            },
+            "project": {
+              "chars": 7174,
+              "text_tokens": 2171
+            },
+            "user": {
+              "chars": 14,
+              "text_tokens": 14
+            },
+            "assistant": {
+              "chars": 382,
+              "text_tokens": 186
+            },
+            "receipts": {
+              "chars": 1666,
+              "text_tokens": 439
+            }
+          }
+        }
+      ],
+      "cutoff": null,
+      "local_window": 200000,
+      "buffer": 13000
+    },
+    {
+      "case": 4,
+      "theme": "名侦探柯南",
+      "query": "弄个名侦探柯南主题的双亚克力制品",
+      "route": "先确认结构",
+      "questions": 1,
+      "product": "acrylic-multi-insert-standee",
+      "dimensions": {
+        "width": 63.0,
+        "height": 95.0,
+        "thickness": 3.0,
+        "insertCount": 2.0,
+        "layerGap": 8.0
+      },
+      "recipe_faces": [
+        "insert-1",
+        "insert-2"
+      ],
+      "recipe_valid": true,
+      "granted": true,
+      "rounds": [
+        {
+          "step": 1,
+          "actions": [
+            "ask_user"
+          ],
+          "offered": [
+            "ask_user",
+            "respond_to_user",
+            "list_packs",
+            "load_pack",
+            "read"
+          ],
+          "seconds": 29.719,
+          "input": 19652,
+          "output": 1509,
+          "cached": 19074,
+          "parts": {
+            "system": {
+              "chars": 56135,
+              "text_tokens": 13322
+            },
+            "skills": {
+              "chars": 3560,
+              "text_tokens": 1777
+            },
+            "tools": {
+              "chars": 16017,
+              "text_tokens": 3802
+            },
+            "project": {
+              "chars": 2376,
+              "text_tokens": 565
+            },
+            "user": {
+              "chars": 16,
+              "text_tokens": 13
+            },
+            "assistant": {
+              "chars": 0,
+              "text_tokens": 0
+            },
+            "receipts": {
+              "chars": 0,
+              "text_tokens": 0
+            }
+          }
+        },
+        {
+          "step": 2,
+          "actions": [
+            "project_plan_write"
+          ],
+          "offered": [
+            "ask_user",
+            "project_plan_write",
+            "respond_to_user",
+            "list_packs",
+            "load_pack",
+            "read"
+          ],
+          "seconds": 14.218,
+          "input": 21977,
+          "output": 834,
+          "cached": 19699,
+          "parts": {
+            "system": {
+              "chars": 56135,
+              "text_tokens": 13322
+            },
+            "skills": {
+              "chars": 3560,
+              "text_tokens": 1777
+            },
+            "tools": {
+              "chars": 18568,
+              "text_tokens": 4374
+            },
+            "project": {
+              "chars": 2721,
+              "text_tokens": 687
+            },
+            "user": {
+              "chars": 16,
+              "text_tokens": 13
+            },
+            "assistant": {
+              "chars": 497,
+              "text_tokens": 226
+            },
+            "receipts": {
+              "chars": 146,
+              "text_tokens": 57
+            }
+          }
+        },
+        {
+          "step": 3,
+          "actions": [
+            "tool_product_image_gen"
+          ],
+          "offered": [
+            "ask_user",
+            "respond_to_user",
+            "list_packs",
+            "load_pack",
+            "read",
+            "tool_product_image_gen"
+          ],
+          "seconds": 24.645,
+          "input": 27050,
+          "output": 1655,
+          "cached": 22043,
+          "parts": {
+            "system": {
+              "chars": 56135,
+              "text_tokens": 13322
+            },
+            "skills": {
+              "chars": 3560,
+              "text_tokens": 1777
+            },
+            "tools": {
+              "chars": 28747,
+              "text_tokens": 6575
+            },
+            "project": {
+              "chars": 7182,
+              "text_tokens": 2163
+            },
+            "user": {
+              "chars": 16,
+              "text_tokens": 13
+            },
+            "assistant": {
+              "chars": 930,
+              "text_tokens": 450
+            },
+            "receipts": {
+              "chars": 1813,
+              "text_tokens": 494
+            }
+          }
+        }
+      ],
+      "cutoff": null,
+      "local_window": 200000,
+      "buffer": 13000
+    },
+    {
+      "case": 5,
+      "theme": "龙猫",
+      "query": "做一个龙猫和森林巴士站的双插立牌",
+      "route": "标准双插",
+      "questions": 0,
+      "product": "acrylic-multi-insert-standee",
+      "dimensions": {
+        "width": 63.0,
+        "height": 95.0,
+        "thickness": 3.0,
+        "insertCount": 2.0,
+        "layerGap": 8.0
+      },
+      "recipe_faces": [
+        "insert-1",
+        "insert-2"
+      ],
+      "recipe_valid": true,
+      "granted": true,
+      "rounds": [
+        {
+          "step": 1,
+          "actions": [
+            "project_plan_write"
+          ],
+          "offered": [
+            "ask_user",
+            "project_plan_write",
+            "respond_to_user",
+            "list_packs",
+            "load_pack",
+            "read"
+          ],
+          "seconds": 26.102,
+          "input": 20397,
+          "output": 914,
+          "cached": 19699,
+          "parts": {
+            "system": {
+              "chars": 56135,
+              "text_tokens": 13322
+            },
+            "skills": {
+              "chars": 3560,
+              "text_tokens": 1777
+            },
+            "tools": {
+              "chars": 18568,
+              "text_tokens": 4374
+            },
+            "project": {
+              "chars": 2721,
+              "text_tokens": 686
+            },
+            "user": {
+              "chars": 16,
+              "text_tokens": 12
+            },
+            "assistant": {
+              "chars": 0,
+              "text_tokens": 0
+            },
+            "receipts": {
+              "chars": 0,
+              "text_tokens": 0
+            }
+          }
+        },
+        {
+          "step": 2,
+          "actions": [
+            "tool_product_image_gen"
+          ],
+          "offered": [
+            "ask_user",
+            "respond_to_user",
+            "list_packs",
+            "load_pack",
+            "read",
+            "tool_product_image_gen"
+          ],
+          "seconds": 20.633,
+          "input": 25544,
+          "output": 1278,
+          "cached": 22043,
+          "parts": {
+            "system": {
+              "chars": 56135,
+              "text_tokens": 13322
+            },
+            "skills": {
+              "chars": 3560,
+              "text_tokens": 1777
+            },
+            "tools": {
+              "chars": 28747,
+              "text_tokens": 6575
+            },
+            "project": {
+              "chars": 7178,
+              "text_tokens": 2157
+            },
+            "user": {
+              "chars": 16,
+              "text_tokens": 12
+            },
+            "assistant": {
+              "chars": 398,
+              "text_tokens": 191
+            },
+            "receipts": {
+              "chars": 1666,
+              "text_tokens": 435
+            }
+          }
+        }
+      ],
+      "cutoff": null,
+      "local_window": 200000,
+      "buffer": 13000
+    },
+    {
+      "case": 6,
+      "theme": "鬼灭之刃",
+      "query": "做个鬼灭之刃主题的双亚克力牌子",
+      "route": "先确认结构",
+      "questions": 1,
+      "product": "acrylic-multi-insert-standee",
+      "dimensions": {
+        "width": 63.0,
+        "height": 95.0,
+        "thickness": 3.0,
+        "insertCount": 2.0,
+        "layerGap": 8.0
+      },
+      "recipe_faces": [
+        "insert-1",
+        "insert-2"
+      ],
+      "recipe_valid": true,
+      "granted": true,
+      "rounds": [
+        {
+          "step": 1,
+          "actions": [
+            "ask_user"
+          ],
+          "offered": [
+            "ask_user",
+            "respond_to_user",
+            "list_packs",
+            "load_pack",
+            "read"
+          ],
+          "seconds": 59.276,
+          "input": 19652,
+          "output": 1457,
+          "cached": 19074,
+          "parts": {
+            "system": {
+              "chars": 56135,
+              "text_tokens": 13322
+            },
+            "skills": {
+              "chars": 3560,
+              "text_tokens": 1777
+            },
+            "tools": {
+              "chars": 16017,
+              "text_tokens": 3802
+            },
+            "project": {
+              "chars": 2375,
+              "text_tokens": 565
+            },
+            "user": {
+              "chars": 15,
+              "text_tokens": 13
+            },
+            "assistant": {
+              "chars": 0,
+              "text_tokens": 0
+            },
+            "receipts": {
+              "chars": 0,
+              "text_tokens": 0
+            }
+          }
+        },
+        {
+          "step": 2,
+          "actions": [
+            "project_plan_write"
+          ],
+          "offered": [
+            "ask_user",
+            "project_plan_write",
+            "respond_to_user",
+            "list_packs",
+            "load_pack",
+            "read"
+          ],
+          "seconds": 22.249,
+          "input": 21920,
+          "output": 775,
+          "cached": 19699,
+          "parts": {
+            "system": {
+              "chars": 56135,
+              "text_tokens": 13322
+            },
+            "skills": {
+              "chars": 3560,
+              "text_tokens": 1777
+            },
+            "tools": {
+              "chars": 18568,
+              "text_tokens": 4374
+            },
+            "project": {
+              "chars": 2720,
+              "text_tokens": 687
+            },
+            "user": {
+              "chars": 15,
+              "text_tokens": 13
+            },
+            "assistant": {
+              "chars": 443,
+              "text_tokens": 188
+            },
+            "receipts": {
+              "chars": 143,
+              "text_tokens": 52
+            }
+          }
+        },
+        {
+          "step": 3,
+          "actions": [
+            "tool_product_image_gen"
+          ],
+          "offered": [
+            "ask_user",
+            "respond_to_user",
+            "list_packs",
+            "load_pack",
+            "read",
+            "tool_product_image_gen"
+          ],
+          "seconds": 20.325,
+          "input": 26927,
+          "output": 1453,
+          "cached": 22043,
+          "parts": {
+            "system": {
+              "chars": 56135,
+              "text_tokens": 13322
+            },
+            "skills": {
+              "chars": 3560,
+              "text_tokens": 1777
+            },
+            "tools": {
+              "chars": 28747,
+              "text_tokens": 6575
+            },
+            "project": {
+              "chars": 7179,
+              "text_tokens": 2157
+            },
+            "user": {
+              "chars": 15,
+              "text_tokens": 13
+            },
+            "assistant": {
+              "chars": 853,
+              "text_tokens": 391
+            },
+            "receipts": {
+              "chars": 1810,
+              "text_tokens": 487
+            }
+          }
+        }
+      ],
+      "cutoff": null,
+      "local_window": 200000,
+      "buffer": 13000
+    },
+    {
+      "case": 7,
+      "theme": "排球少年",
+      "query": "做个日向翔阳和排球场的双插片亚克力立牌",
+      "route": "标准双插",
+      "questions": 0,
+      "product": "acrylic-multi-insert-standee",
+      "dimensions": {
+        "width": 63.0,
+        "height": 95.0,
+        "thickness": 3.0,
+        "insertCount": 2.0,
+        "layerGap": 8.0
+      },
+      "recipe_faces": [
+        "insert-1",
+        "insert-2"
+      ],
+      "recipe_valid": true,
+      "granted": true,
+      "rounds": [
+        {
+          "step": 1,
+          "actions": [
+            "project_plan_write"
+          ],
+          "offered": [
+            "ask_user",
+            "project_plan_write",
+            "respond_to_user",
+            "list_packs",
+            "load_pack",
+            "read"
+          ],
+          "seconds": 29.77,
+          "input": 20409,
+          "output": 879,
+          "cached": 19699,
+          "parts": {
+            "system": {
+              "chars": 56135,
+              "text_tokens": 13322
+            },
+            "skills": {
+              "chars": 3560,
+              "text_tokens": 1777
+            },
+            "tools": {
+              "chars": 18568,
+              "text_tokens": 4374
+            },
+            "project": {
+              "chars": 2724,
+              "text_tokens": 692
+            },
+            "user": {
+              "chars": 19,
+              "text_tokens": 18
+            },
+            "assistant": {
+              "chars": 0,
+              "text_tokens": 0
+            },
+            "receipts": {
+              "chars": 0,
+              "text_tokens": 0
+            }
+          }
+        },
+        {
+          "step": 2,
+          "actions": [
+            "tool_product_image_gen"
+          ],
+          "offered": [
+            "ask_user",
+            "respond_to_user",
+            "list_packs",
+            "load_pack",
+            "read",
+            "tool_product_image_gen"
+          ],
+          "seconds": 22.805,
+          "input": 25529,
+          "output": 1415,
+          "cached": 22043,
+          "parts": {
+            "system": {
+              "chars": 56135,
+              "text_tokens": 13322
+            },
+            "skills": {
+              "chars": 3560,
+              "text_tokens": 1777
+            },
+            "tools": {
+              "chars": 28747,
+              "text_tokens": 6575
+            },
+            "project": {
+              "chars": 7189,
+              "text_tokens": 2171
+            },
+            "user": {
+              "chars": 19,
+              "text_tokens": 18
+            },
+            "assistant": {
+              "chars": 423,
+              "text_tokens": 216
+            },
+            "receipts": {
+              "chars": 1666,
+              "text_tokens": 435
+            }
+          }
+        }
+      ],
+      "cutoff": null,
+      "local_window": 200000,
+      "buffer": 13000
+    },
+    {
+      "case": 8,
+      "theme": "美少女战士",
+      "query": "帮我做个美少女战士的双亚克力立牌",
+      "route": "先确认结构",
+      "questions": 1,
+      "product": "acrylic-multi-insert-standee",
+      "dimensions": {
+        "width": 63.0,
+        "height": 95.0,
+        "thickness": 3.0,
+        "insertCount": 2.0,
+        "layerGap": 8.0
+      },
+      "recipe_faces": [
+        "insert-1",
+        "insert-2"
+      ],
+      "recipe_valid": true,
+      "granted": true,
+      "rounds": [
+        {
+          "step": 1,
+          "actions": [
+            "ask_user"
+          ],
+          "offered": [
+            "ask_user",
+            "respond_to_user",
+            "list_packs",
+            "load_pack",
+            "read"
+          ],
+          "seconds": 27.367,
+          "input": 19652,
+          "output": 1835,
+          "cached": 19074,
+          "parts": {
+            "system": {
+              "chars": 56135,
+              "text_tokens": 13322
+            },
+            "skills": {
+              "chars": 3560,
+              "text_tokens": 1777
+            },
+            "tools": {
+              "chars": 16017,
+              "text_tokens": 3802
+            },
+            "project": {
+              "chars": 2376,
+              "text_tokens": 565
+            },
+            "user": {
+              "chars": 16,
+              "text_tokens": 13
+            },
+            "assistant": {
+              "chars": 0,
+              "text_tokens": 0
+            },
+            "receipts": {
+              "chars": 0,
+              "text_tokens": 0
+            }
+          }
+        },
+        {
+          "step": 2,
+          "actions": [
+            "project_plan_write"
+          ],
+          "offered": [
+            "ask_user",
+            "project_plan_write",
+            "respond_to_user",
+            "list_packs",
+            "load_pack",
+            "read"
+          ],
+          "seconds": 17.045,
+          "input": 22311,
+          "output": 935,
+          "cached": 19699,
+          "parts": {
+            "system": {
+              "chars": 56135,
+              "text_tokens": 13322
+            },
+            "skills": {
+              "chars": 3560,
+              "text_tokens": 1777
+            },
+            "tools": {
+              "chars": 18568,
+              "text_tokens": 4374
+            },
+            "project": {
+              "chars": 2721,
+              "text_tokens": 687
+            },
+            "user": {
+              "chars": 16,
+              "text_tokens": 13
+            },
+            "assistant": {
+              "chars": 491,
+              "text_tokens": 220
+            },
+            "receipts": {
+              "chars": 158,
+              "text_tokens": 65
+            }
+          }
+        },
+        {
+          "step": 3,
+          "actions": [
+            "tool_product_image_gen"
+          ],
+          "offered": [
+            "ask_user",
+            "respond_to_user",
+            "list_packs",
+            "load_pack",
+            "read",
+            "tool_product_image_gen"
+          ],
+          "seconds": 23.681,
+          "input": 27468,
+          "output": 1517,
+          "cached": 22043,
+          "parts": {
+            "system": {
+              "chars": 56135,
+              "text_tokens": 13322
+            },
+            "skills": {
+              "chars": 3560,
+              "text_tokens": 1777
+            },
+            "tools": {
+              "chars": 28747,
+              "text_tokens": 6575
+            },
+            "project": {
+              "chars": 7182,
+              "text_tokens": 2149
+            },
+            "user": {
+              "chars": 16,
+              "text_tokens": 13
+            },
+            "assistant": {
+              "chars": 910,
+              "text_tokens": 430
+            },
+            "receipts": {
+              "chars": 1825,
+              "text_tokens": 498
+            }
+          }
+        }
+      ],
+      "cutoff": null,
+      "local_window": 200000,
+      "buffer": 13000
+    },
+    {
+      "case": 9,
+      "theme": "宝可梦",
+      "query": "做一个皮卡丘和雷云的双插片立牌",
+      "route": "标准双插",
+      "questions": 0,
+      "product": "acrylic-multi-insert-standee",
+      "dimensions": {
+        "width": 63.0,
+        "height": 95.0,
+        "thickness": 3.0,
+        "insertCount": 2.0,
+        "layerGap": 8.0
+      },
+      "recipe_faces": [
+        "insert-1",
+        "insert-2"
+      ],
+      "recipe_valid": true,
+      "granted": true,
+      "rounds": [
+        {
+          "step": 1,
+          "actions": [
+            "project_plan_write"
+          ],
+          "offered": [
+            "ask_user",
+            "project_plan_write",
+            "respond_to_user",
+            "list_packs",
+            "load_pack",
+            "read"
+          ],
+          "seconds": 18.04,
+          "input": 20399,
+          "output": 1074,
+          "cached": 19699,
+          "parts": {
+            "system": {
+              "chars": 56135,
+              "text_tokens": 13322
+            },
+            "skills": {
+              "chars": 3560,
+              "text_tokens": 1777
+            },
+            "tools": {
+              "chars": 18568,
+              "text_tokens": 4374
+            },
+            "project": {
+              "chars": 2720,
+              "text_tokens": 687
+            },
+            "user": {
+              "chars": 15,
+              "text_tokens": 13
+            },
+            "assistant": {
+              "chars": 0,
+              "text_tokens": 0
+            },
+            "receipts": {
+              "chars": 0,
+              "text_tokens": 0
+            }
+          }
+        },
+        {
+          "step": 2,
+          "actions": [
+            "tool_product_image_gen"
+          ],
+          "offered": [
+            "ask_user",
+            "respond_to_user",
+            "list_packs",
+            "load_pack",
+            "read",
+            "tool_product_image_gen"
+          ],
+          "seconds": 26.856,
+          "input": 25711,
+          "output": 1212,
+          "cached": 22043,
+          "parts": {
+            "system": {
+              "chars": 56135,
+              "text_tokens": 13322
+            },
+            "skills": {
+              "chars": 3560,
+              "text_tokens": 1777
+            },
+            "tools": {
+              "chars": 28747,
+              "text_tokens": 6575
+            },
+            "project": {
+              "chars": 7175,
+              "text_tokens": 2161
+            },
+            "user": {
+              "chars": 15,
+              "text_tokens": 13
+            },
+            "assistant": {
+              "chars": 392,
+              "text_tokens": 190
+            },
+            "receipts": {
+              "chars": 1666,
+              "text_tokens": 437
+            }
+          }
+        }
+      ],
+      "cutoff": null,
+      "local_window": 200000,
+      "buffer": 13000
+    },
+    {
+      "case": 10,
+      "theme": "葬送的芙莉莲",
+      "query": "做个芙莉莲的双插片立牌，板厚要4毫米",
+      "route": "完整工具表",
+      "questions": 0,
+      "product": "acrylic-multi-insert-standee",
+      "dimensions": {
+        "width": 63.0,
+        "height": 95.0,
+        "thickness": 4.0,
+        "insertCount": 2.0,
+        "layerGap": 8.0
+      },
+      "recipe_faces": [
+        "insert-1",
+        "insert-2"
+      ],
+      "recipe_valid": true,
+      "granted": true,
+      "rounds": [
+        {
+          "step": 1,
+          "actions": [
+            "project_plan_write"
+          ],
+          "offered": [
+            "ask_user",
+            "plan_write",
+            "project_plan_write",
+            "respond_to_user",
+            "list_packs",
+            "load_pack",
+            "read",
+            "ls",
+            "glob",
+            "write",
+            "brand_new",
+            "edit",
+            "tool_image_gen",
+            "tool_product_image_gen"
+          ],
+          "seconds": 31.409,
+          "input": 50867,
+          "output": 2850,
+          "cached": 33903,
+          "parts": {
+            "system": {
+              "chars": 56135,
+              "text_tokens": 13322
+            },
+            "skills": {
+              "chars": 3560,
+              "text_tokens": 1777
+            },
+            "tools": {
+              "chars": 78287,
+              "text_tokens": 18066
+            },
+            "project": {
+              "chars": 43737,
+              "text_tokens": 16947
+            },
+            "user": {
+              "chars": 18,
+              "text_tokens": 17
+            },
+            "assistant": {
+              "chars": 0,
+              "text_tokens": 0
+            },
+            "receipts": {
+              "chars": 0,
+              "text_tokens": 0
+            }
+          }
+        },
+        {
+          "step": 2,
+          "actions": [
+            "tool_product_image_gen"
+          ],
+          "offered": [
+            "ask_user",
+            "plan_write",
+            "project_plan_write",
+            "respond_to_user",
+            "list_packs",
+            "load_pack",
+            "read",
+            "ls",
+            "glob",
+            "write",
+            "brand_new",
+            "edit",
+            "tool_project_artifact_register",
+            "tool_image_gen",
+            "tool_product_image_gen"
+          ],
+          "seconds": 25.358,
+          "input": 40270,
+          "output": 2212,
+          "cached": 34831,
+          "parts": {
+            "system": {
+              "chars": 56135,
+              "text_tokens": 13322
+            },
+            "skills": {
+              "chars": 3560,
+              "text_tokens": 1777
+            },
+            "tools": {
+              "chars": 80550,
+              "text_tokens": 19000
+            },
+            "project": {
+              "chars": 7178,
+              "text_tokens": 2156
+            },
+            "user": {
+              "chars": 18,
+              "text_tokens": 17
+            },
+            "assistant": {
+              "chars": 583,
+              "text_tokens": 267
+            },
+            "receipts": {
+              "chars": 1666,
+              "text_tokens": 433
+            }
+          }
+        }
+      ],
+      "cutoff": null,
+      "local_window": 200000,
+      "buffer": 13000
+    }
+  ]
+}
