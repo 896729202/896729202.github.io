@@ -106,7 +106,10 @@
           "ARTWORK",
           "CUT"
         ],
-        "questions": 0
+        "questions": 0,
+        "task_id": "2214f6fc-86cd-455a-8225-db252cda06ca",
+        "chat_id": null,
+        "langfuse_exported": false
       },
       "after": {
         "rounds": 3,
@@ -200,7 +203,10 @@
           "ARTWORK",
           "CUT"
         ],
-        "questions": 0
+        "questions": 0,
+        "task_id": "709ee052-788a-4436-b39e-24a74217e135",
+        "chat_id": null,
+        "langfuse_exported": false
       }
     },
     {
@@ -324,7 +330,10 @@
           "ARTWORK",
           "CUT"
         ],
-        "questions": 1
+        "questions": 1,
+        "task_id": "63a916f2-111a-401f-a8f1-a247f2ce6bbd",
+        "chat_id": null,
+        "langfuse_exported": false
       },
       "after": {
         "rounds": 3,
@@ -415,7 +424,10 @@
           "ARTWORK",
           "CUT"
         ],
-        "questions": 1
+        "questions": 1,
+        "task_id": "da06611d-cb18-4502-92d1-ed7befe6677b",
+        "chat_id": null,
+        "langfuse_exported": false
       }
     },
     {
@@ -520,7 +532,10 @@
           "ARTWORK",
           "CUT"
         ],
-        "questions": 0
+        "questions": 0,
+        "task_id": "1399a9d6-ff47-448a-a5b8-887d14845627",
+        "chat_id": null,
+        "langfuse_exported": false
       },
       "after": {
         "rounds": 3,
@@ -614,7 +629,10 @@
           "ARTWORK",
           "CUT"
         ],
-        "questions": 0
+        "questions": 0,
+        "task_id": "8c83e81a-4805-46fd-8e5a-75910ff51561",
+        "chat_id": null,
+        "langfuse_exported": false
       }
     },
     {
@@ -738,7 +756,10 @@
           "ARTWORK",
           "CUT"
         ],
-        "questions": 1
+        "questions": 1,
+        "task_id": "d995f34a-af87-4b80-b326-1525537beeab",
+        "chat_id": null,
+        "langfuse_exported": false
       },
       "after": {
         "rounds": 3,
@@ -829,7 +850,10 @@
           "ARTWORK",
           "CUT"
         ],
-        "questions": 1
+        "questions": 1,
+        "task_id": "462bde03-6823-4b16-b5e1-da059180e7dd",
+        "chat_id": null,
+        "langfuse_exported": false
       }
     },
     {
@@ -904,7 +928,10 @@
           "ARTWORK",
           "CUT"
         ],
-        "questions": 0
+        "questions": 0,
+        "task_id": "750c4db4-a1c6-499c-a245-5c1efdeb4dd3",
+        "chat_id": null,
+        "langfuse_exported": false
       },
       "after": {
         "rounds": 2,
@@ -976,7 +1003,10 @@
           "ARTWORK",
           "CUT"
         ],
-        "questions": 0
+        "questions": 0,
+        "task_id": "ab7e3911-beba-4701-860c-9943ad640068",
+        "chat_id": null,
+        "langfuse_exported": false
       }
     },
     {
@@ -1070,7 +1100,10 @@
           "ARTWORK",
           "CUT"
         ],
-        "questions": 1
+        "questions": 1,
+        "task_id": "c9018aed-845d-4307-b7d0-a0bd1826eb8d",
+        "chat_id": null,
+        "langfuse_exported": false
       },
       "after": {
         "rounds": 4,
@@ -1192,7 +1225,10 @@
           "ARTWORK",
           "CUT"
         ],
-        "questions": 1
+        "questions": 1,
+        "task_id": "6f73a16d-40c0-4742-9e0f-44f77a4c58d1",
+        "chat_id": null,
+        "langfuse_exported": false
       }
     },
     {
@@ -1267,7 +1303,10 @@
           "ARTWORK",
           "CUT"
         ],
-        "questions": 0
+        "questions": 0,
+        "task_id": "eaecc824-0c0c-4385-b42d-b7a46eaedf6d",
+        "chat_id": null,
+        "langfuse_exported": false
       },
       "after": {
         "rounds": 4,
@@ -1383,7 +1422,10 @@
           "ARTWORK",
           "CUT"
         ],
-        "questions": 0
+        "questions": 0,
+        "task_id": "d57adcc2-c005-4f5e-b58f-bbb656b5c6e1",
+        "chat_id": null,
+        "langfuse_exported": false
       }
     },
     {
@@ -1507,7 +1549,10 @@
           "ARTWORK",
           "CUT"
         ],
-        "questions": 1
+        "questions": 1,
+        "task_id": "d4dbfa9c-11b5-4329-872f-2d132f6bd93f",
+        "chat_id": null,
+        "langfuse_exported": false
       },
       "after": {
         "rounds": 4,
@@ -1620,7 +1665,10 @@
           "ARTWORK",
           "CUT"
         ],
-        "questions": 1
+        "questions": 1,
+        "task_id": "df83c2ee-7d08-4ad5-a0d4-045c0d4e09cd",
+        "chat_id": null,
+        "langfuse_exported": false
       }
     },
     {
@@ -1725,7 +1773,10 @@
           "ARTWORK",
           "CUT"
         ],
-        "questions": 0
+        "questions": 0,
+        "task_id": "625f23c9-8381-4374-b10e-7e3ac3277b67",
+        "chat_id": null,
+        "langfuse_exported": false
       },
       "after": {
         "rounds": 3,
@@ -1828,7 +1879,10 @@
           "ARTWORK",
           "CUT"
         ],
-        "questions": 0
+        "questions": 0,
+        "task_id": "29bfd335-26ce-4360-84ac-0e005fbd7540",
+        "chat_id": null,
+        "langfuse_exported": false
       }
     },
     {
@@ -1920,7 +1974,10 @@
           "ARTWORK",
           "CUT"
         ],
-        "questions": 0
+        "questions": 0,
+        "task_id": "ce6eee61-dd87-4676-98f4-14097fd93e0f",
+        "chat_id": null,
+        "langfuse_exported": false
       },
       "after": {
         "rounds": 8,
@@ -2195,7 +2252,10 @@
           "ARTWORK",
           "CUT"
         ],
-        "questions": 0
+        "questions": 0,
+        "task_id": "068997ab-3d77-4eac-9064-1dda9b7a2ebf",
+        "chat_id": null,
+        "langfuse_exported": false
       }
     }
   ],
