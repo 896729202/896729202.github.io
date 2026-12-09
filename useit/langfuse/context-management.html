@@ -67,6 +67,12 @@
 .context-mistake span{margin-inline-end:.3em}
 .context-inline-flag{color:#c02020;font:800 1.65em/0 system-ui,sans-serif;margin-inline-start:.3em;vertical-align:-.06em}
 [data-theme=dark] .context-inline-flag{color:#ff9c98}
+.context-inline-check{color:#137440}
+[data-theme=dark] .context-inline-check{color:#8be4a8}
+.note-content h4{margin:.85em 0 .25em;font-size:.9em}
+.context-line-list{list-style:none;padding:0;margin:0}
+.context-line-list li{display:flex;align-items:baseline;gap:.4em;padding:.18em 0;border-bottom:1px solid var(--u-border)}
+.context-line-list .context-inline-flag{flex:none;margin-inline-start:0}
 .rules-source{display:flex;align-items:center;gap:.4em;margin-top:.35em;font-size:.86em;font-weight:500}
 .rules-source::before{content:"";width:.7em;height:.7em;flex:none;border-radius:2px;background:var(--source-color)}
 .rules-source--system{--source-color:#2368a8}
@@ -96,7 +102,7 @@
     <section aria-labelledby="b04-rules-title">
     <h2 id="b04-rules-title">B04 选款时多读了什么，可以怎么改？</h2>
     <p><time datetime="2026-12-08">2026 年 12 月 8 日</time> · 本地 B04 多插片亚克力立牌。用户说「做个双亚克力牌子」时，结构还没定，模型已经读到了装配和交付说明。复现的系统提示词共 <strong>59,695 字符</strong>，下表三部分占 <strong>43,651 字符（约 73%）</strong>。左列按提示词原文统计字符，工具定义另计。下方本地改版复测记录了这三项调整的结果。</p>
-    <p class="cx-note">色标对应下方逐轮明细的「上下文来源」。三行的字符数都来自蓝色<strong>系统工作规则</strong>。橙色的工具定义和绿色的产品资料单独计量。点 <code>&lt;/&gt;</code> 看简化输入示例。可以同时打开多个窗口，拖动标题栏对照。</p>
+    <p class="cx-note">色标对应下方逐轮明细的「上下文来源」。三行的字符数都来自蓝色<strong>系统工作规则</strong>。橙色的工具定义和绿色的产品资料单独计量。点 <code>&lt;/&gt;</code> 看七类模型输入的逐项摘要。<span class="context-inline-flag context-inline-check" aria-hidden="true">✓</span> 表示这一步应保留，<span class="context-inline-flag" aria-hidden="true">×</span> 表示给早了、重复或当时用不到。可以同时打开多个窗口，拖动标题栏对照。每轮用量和工具清单可查 <a href="#b04-anime-02">小樱逐轮记录</a>。</p>
     <div class="ctx-table"><table class="rules-review" aria-label="B04 分阶段上下文改前改后">
       <thead><tr><th scope="col">内容、篇幅与上下文来源</th><th scope="col">改前 · 模型看到了什么</th><th scope="col">改后 · 按阶段给什么</th></tr></thead>
       <tbody>
@@ -128,94 +134,187 @@
     <div id="context-product-before" class="draggable-note" role="dialog" aria-labelledby="context-product-before-label" hidden>
       <div class="note-handle" tabindex="0"><strong id="context-product-before-label">工作区和产品资料 · 改前</strong><button type="button" class="pseudo-trigger note-close" aria-label="关闭">×</button></div>
       <div class="note-content">
-        <p class="context-mistake"><span aria-hidden="true">×</span>选择成品结构时，挂件怎么背印、贴纸怎么切都用不上。</p>
-        <pre><code>用户：做个双亚克力牌子
-当前要做：确定是双插立牌、整块亚克力立牌还是挂件
-
-【系统工作规则】
-挂件背印时如何处理画面<span class="context-inline-flag" role="img" aria-label="选款时用不到">×</span>
-贴纸整张切线如何设置<span class="context-inline-flag" role="img" aria-label="选款时用不到">×</span>
-白墨对应哪个图层<span class="context-inline-flag" role="img" aria-label="选款时用不到">×</span>
-
-【项目与候选产品】
-候选款式和规格资料</code></pre>
+        <p>小樱第 1 轮实测，当时还在确认款式。</p>
+        <h4>系统工作规则</h4>
+        <ul class="context-line-list">
+          <li><span>品类有歧义时，先请用户选结构</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>保留小樱主题，用用户的语言说明款式差异</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>用目录编号辨认产品，保留用户指定尺寸</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>挂件背面怎么印</span><span class="context-inline-flag" role="img" aria-label="此时尚未选款">×</span></li>
+          <li><span>贴纸整张切线怎么设</span><span class="context-inline-flag" role="img" aria-label="本轮在选亚克力结构">×</span></li>
+          <li><span>白墨对应哪个加工图层</span><span class="context-inline-flag" role="img" aria-label="做白墨时再用">×</span></li>
+          <li><span>批量装配未完成时怎样查任务</span><span class="context-inline-flag" role="img" aria-label="画稿尚未生成">×</span></li>
+        </ul>
+        <h4>项目与候选产品</h4>
+        <ul class="context-line-list">
+          <li><span>项目与候选产品｜空项目，无已选制品；提供目录简表</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>候选款式｜双插立牌：两片共用底座</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>候选款式｜单片立牌：一片插在底座</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>候选款式｜亚克力挂件：配挂环</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+        </ul>
+        <h4>同轮其余输入</h4>
+        <ul class="context-line-list">
+          <li><span>用户消息｜给我做个魔卡少女樱的双亚克力牌子</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>技能说明｜实物设计：用途、尺寸、材料、结构和工艺</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>本轮工具定义｜确认需求、回复用户、查看工具包、加载工具包、读取资料（5 个）</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>此前模型回复与调用｜首轮，暂无</span></li>
+          <li><span>工具回执｜首轮，暂无</span></li>
+        </ul>
       </div>
     </div>
     <div id="context-product-after" class="draggable-note" role="dialog" aria-labelledby="context-product-after-label" hidden>
       <div class="note-handle" tabindex="0"><strong id="context-product-after-label">工作区和产品资料 · 改后</strong><button type="button" class="pseudo-trigger note-close" aria-label="关闭">×</button></div>
       <div class="note-content">
-        <pre><code>还没选款
-【系统工作规则】结构不清楚时，先问用户
-【项目与候选产品】
-双插立牌：前后两片共用底座
-整块立牌：一块立片插在底座
-挂件：挂在钥匙圈上，没有底座
-
-确认做双插后
-【项目与候选产品】给这款的板厚、插片数量、底座和尺寸范围</code></pre>
-        <p>用户指定的尺寸仍要保留。建计划和制作时用产品目录检查尺寸和工艺。</p>
+        <p>小樱复测第 1 轮先选结构，第 2 轮保存计划。</p>
+        <h4>选款时的系统工作规则</h4>
+        <ul class="context-line-list">
+          <li><span>品类有歧义时，先请用户选结构</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>保留小樱主题，用用户的语言说明款式差异</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>用目录编号辨认产品，保留用户指定尺寸</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+        </ul>
+        <h4>选款时的项目与候选产品</h4>
+        <ul class="context-line-list">
+          <li><span>项目与候选产品｜空项目，无已选制品；提供目录简表</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>候选款式｜双插立牌：两片共用底座</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>候选款式｜单片立牌：一片插在底座</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>候选款式｜亚克力挂件：配挂环</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+        </ul>
+        <h4>首轮其余输入</h4>
+        <ul class="context-line-list">
+          <li><span>用户消息｜给我做个魔卡少女樱的双亚克力牌子</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>技能说明｜实物设计：用途、尺寸、材料、结构和工艺</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>本轮工具定义｜确认需求、回复用户、查看工具包、加载工具包、读取资料（5 个）</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>此前模型回复与调用｜首轮，暂无</span></li>
+          <li><span>工具回执｜首轮，暂无</span></li>
+        </ul>
+        <h4>选定双插后，第 2 轮补充</h4>
+        <ul class="context-line-list">
+          <li><span>已选双插立牌，按两个插片建计划</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>给这款的板厚、插片数量、底座和毫米尺寸范围</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>写入前核对当前制品；程序按目录校验尺寸和工艺</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+        </ul>
       </div>
     </div>
     <div id="context-tools-before" class="draggable-note" role="dialog" aria-labelledby="context-tools-before-label" hidden>
       <div class="note-handle" tabindex="0"><strong id="context-tools-before-label">模型能用的工具 · 改前</strong><button type="button" class="pseudo-trigger note-close" aria-label="关闭">×</button></div>
       <div class="note-content">
-        <p class="context-mistake"><span aria-hidden="true">×</span>双插立牌的规格已经查完，下一步只需保存制作计划。程序却把发给模型的工具说明从 6 个增到 14 个，还带上了这一步用不到的「写文件」「创建品牌」等说明。</p>
-        <pre><code>小樱：单款规格已读完，下一步保存计划
-
-【系统工作规则】
-通用工具用法随请求一起传入
-
-【本轮工具定义】
-有用：保存产品计划、读取资料等
-多带：查文件、写文件、创建品牌、通用生图等<span class="context-inline-flag" role="img" aria-label="保存计划时用不到">×</span>
-共 14 个工具，独立计数为 18,066 token
-
-本轮模型实际只调用了「保存产品计划」。</code></pre>
+        <p>小樱第 3 轮实测。查完双插规格，模型只调用了「保存产品计划」。</p>
+        <h4>本轮工具定义 · 14 个，18,066 token</h4>
+        <ul class="context-line-list">
+          <li><span>确认需求</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>更新制作步骤</span><span class="context-inline-flag" role="img" aria-label="本轮已明确下一步，推迟提供">×</span></li>
+          <li><span>保存产品计划</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>回复用户</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>查看工具包</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>加载工具包</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>读取资料</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>查看目录</span><span class="context-inline-flag" role="img" aria-label="已经读到该款规格">×</span></li>
+          <li><span>查找文件</span><span class="context-inline-flag" role="img" aria-label="当前是空项目">×</span></li>
+          <li><span>写入文件</span><span class="context-inline-flag" role="img" aria-label="本轮只保存制作计划">×</span></li>
+          <li><span>创建品牌资料</span><span class="context-inline-flag" role="img" aria-label="用户只要求做立牌">×</span></li>
+          <li><span>编辑文件</span><span class="context-inline-flag" role="img" aria-label="当前没有画稿可编辑">×</span></li>
+          <li><span>通用生图</span><span class="context-inline-flag" role="img" aria-label="画稿尚未开始">×</span></li>
+          <li><span>制品生图</span><span class="context-inline-flag" role="img" aria-label="保存制品计划后再提供">×</span></li>
+        </ul>
+        <h4>同轮其余输入</h4>
+        <ul class="context-line-list">
+          <li><span>系统工作规则｜按选中的制品和实际规格建计划</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>系统工作规则｜同时带了其他品类的操作说明</span><span class="context-inline-flag" role="img" aria-label="保存双插立牌计划时用不到">×</span></li>
+          <li><span>技能说明｜实物设计：用途、尺寸、材料、结构和工艺</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>用户消息｜给我做个魔卡少女樱的双亚克力牌子</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>项目与候选产品｜空项目；已选双插立牌</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>制品规格｜板厚、插片数量、底座和毫米尺寸范围</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>此前模型回复与调用｜询问结构、读取双插规格</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>工具回执｜用户选了双插；已返回单款规格（12,444 字符）</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+        </ul>
       </div>
     </div>
     <div id="context-tools-after" class="draggable-note" role="dialog" aria-labelledby="context-tools-after-label" hidden>
       <div class="note-handle" tabindex="0"><strong id="context-tools-after-label">模型能用的工具 · 改后</strong><button type="button" class="pseudo-trigger note-close" aria-label="关闭">×</button></div>
       <div class="note-content">
-        <pre><code>回放输入：小樱当时读到的同一份规格回执
-
-【系统工作规则】
-已确认双插。根据该款规格保存计划。
-
-【本轮工具定义】
-保存产品计划、读取资料、确认需求、回复用户
-查看工具包、加载工具包
-共 6 个工具，独立计数为 4,374 token</code></pre>
-        <p>USEIT 随请求发送可用工具的名字和参数定义。模型返回它选中的工具和填好的参数，再由 USEIT 校验、执行。</p>
+        <p>回放使用同一份规格回执，工具从 14 个缩到 6 个。复测的小樱直接保存计划，也只提供这 6 个。</p>
+        <h4>本轮工具定义 · 6 个，4,374 token</h4>
+        <ul class="context-line-list">
+          <li><span>确认需求</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>保存产品计划</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>回复用户</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>查看工具包</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>加载工具包</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>读取资料</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+        </ul>
+        <h4>同轮其余输入（小樱复测第 2 轮）</h4>
+        <ul class="context-line-list">
+          <li><span>系统工作规则｜按选中的制品和实际规格建计划</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>技能说明｜实物设计：用途、尺寸、材料、结构和工艺</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>用户消息｜给我做个魔卡少女樱的双亚克力牌子</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>项目与候选产品｜空项目；已选双插立牌</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>制品规格｜板厚、插片数量、底座和毫米尺寸范围</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>此前模型回复与调用｜询问用户选哪种结构</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>工具回执｜用户已选双插；该款规格由项目上下文提供</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+        </ul>
       </div>
     </div>
     <div id="context-delivery-before" class="draggable-note" role="dialog" aria-labelledby="context-delivery-before-label" hidden>
       <div class="note-handle" tabindex="0"><strong id="context-delivery-before-label">交付与执行规则 · 改前</strong><button type="button" class="pseudo-trigger note-close" aria-label="关闭">×</button></div>
       <div class="note-content">
-        <p class="context-mistake"><span aria-hidden="true">×</span>当前只在选款，重复写装配查询步骤也没有可查询的任务。</p>
-        <pre><code>当前阶段：选款
-画稿：尚未生成
-原装配任务编号：还没有
-
-【系统工作规则／交付流程】
-批量装配还在运行 → 查询原任务<span class="context-inline-flag" role="img" aria-label="此时还没有装配任务">×</span>
-
-【系统工作规则／执行规则】
-批量装配还在运行 → 查询原任务<span class="context-inline-flag" role="img" aria-label="与上面的指令重复">×</span></code></pre>
+        <p>小樱第 1 轮实测。当时在选款，画稿和装配任务都还没有。</p>
+        <h4>系统工作规则</h4>
+        <ul class="context-line-list">
+          <li><span>品类有歧义时，先请用户选结构</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>保留小樱主题，用用户的语言说明款式差异</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>用目录编号辨认产品，保留用户指定尺寸</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>写入画稿前，核对目标制品和面片</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>收到成功回执后，才能报告已保存</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>交付流程写了「批量装配仍在运行，就查询原任务」</span><span class="context-inline-flag" role="img" aria-label="此时还没有装配任务">×</span></li>
+          <li><span>执行规则又写了同一句装配查询指令</span><span class="context-inline-flag" role="img" aria-label="与上面的指令重复">×</span></li>
+          <li><span>还带了挂件背印、贴纸刀线和白墨图层的做法</span><span class="context-inline-flag" role="img" aria-label="留到具体工序再给">×</span></li>
+        </ul>
+        <h4>同轮其余输入</h4>
+        <ul class="context-line-list">
+          <li><span>项目与候选产品｜空项目，无已选制品；提供目录简表</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>候选款式｜双插立牌：两片共用底座</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>候选款式｜单片立牌：一片插在底座</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>候选款式｜亚克力挂件：配挂环</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>用户消息｜给我做个魔卡少女樱的双亚克力牌子</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>技能说明｜实物设计：用途、尺寸、材料、结构和工艺</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>本轮工具定义｜确认需求、回复用户、查看工具包、加载工具包、读取资料（5 个）</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>此前模型回复与调用｜首轮，暂无</span></li>
+          <li><span>工具回执｜首轮，暂无</span></li>
+        </ul>
       </div>
     </div>
     <div id="context-delivery-after" class="draggable-note" role="dialog" aria-labelledby="context-delivery-after-label" hidden>
       <div class="note-handle" tabindex="0"><strong id="context-delivery-after-label">交付与执行规则 · 改后</strong><button type="button" class="pseudo-trigger note-close" aria-label="关闭">×</button></div>
       <div class="note-content">
-        <pre><code>选款时给模型的规则
-结构不清先问，写入前核对制品和面片。
-
-画稿就绪后，程序负责
-提交批量装配 → 记录任务编号
-任务仍在运行 → 继续查询这一个编号
-任务结束 → 核验每片的保存结果
-
-得到回执后，按结果告诉用户
-哪些片已保存，哪些失败，哪些工艺待审核。</code></pre>
+        <p>小樱复测第 1 轮只给选款和交付底线。下面另列画稿准备好的处理步骤。</p>
+        <h4>选款时传给模型的系统工作规则</h4>
+        <ul class="context-line-list">
+          <li><span>品类有歧义时，先请用户选结构</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>保留小樱主题，用用户的语言说明款式差异</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>用目录编号辨认产品，保留用户指定尺寸</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>写入画稿前，核对目标制品和面片</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>收到成功回执后，才能报告已保存</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>待审核的工艺照实说明</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+        </ul>
+        <h4>同轮其余输入</h4>
+        <ul class="context-line-list">
+          <li><span>项目与候选产品｜空项目，无已选制品；提供目录简表</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>候选款式｜双插立牌：两片共用底座</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>候选款式｜单片立牌：一片插在底座</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>候选款式｜亚克力挂件：配挂环</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>用户消息｜给我做个魔卡少女樱的双亚克力牌子</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>技能说明｜实物设计：用途、尺寸、材料、结构和工艺</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>本轮工具定义｜确认需求、回复用户、查看工具包、加载工具包、读取资料（5 个）</span><span class="context-inline-flag context-inline-check" role="img" aria-label="本阶段保留">✓</span></li>
+          <li><span>此前模型回复与调用｜首轮，暂无</span></li>
+          <li><span>工具回执｜首轮，暂无</span></li>
+        </ul>
+        <h4>画稿就绪后的程序操作</h4>
+        <ul class="context-line-list">
+          <li><span>提交批量装配，记录任务编号</span></li>
+          <li><span>任务还在运行时，继续查询这一个编号</span></li>
+          <li><span>任务结束后，逐片核对保存回执和版本</span></li>
+          <li><span>回复用户时列出成功、失败和待审核的项目</span></li>
+        </ul>
       </div>
     </div>
   <details class="cx-report" id="b04-anime-context">
