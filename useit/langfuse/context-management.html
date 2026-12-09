@@ -52,6 +52,16 @@
 .pseudo-trigger{display:inline-flex;align-items:center;justify-content:center;min-width:24px;min-height:24px;margin-inline-start:.22em;padding:0 .25em;border-radius:5px;font:650 11px/1 ui-monospace,monospace;vertical-align:middle}
 .pseudo-note{box-sizing:border-box;position:fixed;width:min(32rem,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:14px 16px;overflow:auto;border:1px solid var(--u-border);border-radius:10px;background:var(--u-paper);color:var(--u-ink,CanvasText);box-shadow:0 12px 34px #0003}
 .pseudo-note pre{margin:8px 0 0;padding:12px;border-radius:6px;background:var(--u-soft);white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.65 ui-monospace,monospace}
+.reason-trigger{margin-inline-start:.28em;padding:0 .45em;font:inherit;font-size:.85em}
+.draggable-note{box-sizing:border-box;position:fixed;top:12px;left:12px;display:flex;flex-direction:column;width:min(29rem,calc(100vw - 24px));max-height:min(27rem,calc(100dvh - 24px));overflow:hidden;border:1px solid var(--u-border);border-radius:10px;background:var(--u-paper);box-shadow:0 12px 34px #0003}
+.draggable-note[hidden]{display:none}
+.note-handle{display:flex;justify-content:space-between;align-items:center;gap:.75em;padding:8px 12px;background:var(--u-soft);cursor:grab;touch-action:none;user-select:none}
+.note-handle:active{cursor:grabbing}
+.note-handle:focus-visible{outline:2px solid var(--u-accent);outline-offset:-2px}
+.note-close{margin:0;padding:.18em .5em;font-size:20px}
+.note-content{min-height:0;overflow:auto;padding:12px 14px}
+.note-content p,.note-content pre{margin:0;line-height:1.7}
+.note-content pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.65 ui-monospace,monospace}
 .rules-source{display:flex;align-items:center;gap:.4em;margin-top:.35em;font-size:.86em;font-weight:500}
 .rules-source::before{content:"";width:.7em;height:.7em;flex:none;border-radius:2px;background:var(--source-color)}
 .rules-source--system{--source-color:#2368a8}
@@ -215,27 +225,27 @@
     </div>
     <section id="b04-fix-details" class="context-panel" aria-labelledby="b04-fixes-title" hidden>
       <h2 id="b04-fixes-title">芙莉莲与魔导书 · 改前改后</h2>
-      <p class="cx-note">把鼠标放到句末的代码标记上查看伪代码，手机可点按。</p>
+      <p class="cx-note" id="b04-note-help">点 <code>&lt;/&gt;</code> 看伪代码，点「根本原因」看说明。可以同时打开多个窗口，拖动标题栏并排比较。</p>
       <div class="ctx-table">
         <table class="b04-fix-table" aria-label="B04 两项修复的改前改后对照">
           <thead><tr><th scope="col">改动</th><th scope="col">改前</th><th scope="col">改后</th></tr></thead>
           <tbody>
             <tr>
               <th scope="row">① 标题只填一次</th>
-              <td data-label="改前">模型把同一个标题填在项目计划外层和立牌配置里，快捷入口发现外层多了一个 <code>title</code> 就拒绝保存。<button type="button" class="pseudo-trigger" popovertarget="title-before" aria-label="查看标题重复时的伪代码">&lt;/&gt;</button></td>
-              <td data-label="改后">新建立牌只给模型一个标题栏，程序自动填好项目名和制品名，并校验用户指定的 4 毫米板厚。<button type="button" class="pseudo-trigger" popovertarget="title-after" aria-label="查看标题只填一次的伪代码">&lt;/&gt;</button></td>
+              <td data-label="改前">模型把同一个标题填在项目计划外层和立牌配置里，快捷入口发现外层多了一个 <code>title</code> 就拒绝保存。<button type="button" class="pseudo-trigger" aria-controls="title-before" aria-expanded="false" aria-haspopup="dialog" aria-label="查看标题重复时的伪代码">&lt;/&gt;</button><button type="button" class="pseudo-trigger reason-trigger" aria-controls="title-cause" aria-expanded="false" aria-haspopup="dialog" aria-label="查看标题重复的根本原因">根本原因</button></td>
+              <td data-label="改后">新建立牌只给模型一个标题栏，程序自动填好项目名和制品名，并校验用户指定的 4 毫米板厚。<button type="button" class="pseudo-trigger" aria-controls="title-after" aria-expanded="false" aria-haspopup="dialog" aria-label="查看标题只填一次的伪代码">&lt;/&gt;</button></td>
             </tr>
             <tr>
               <th scope="row">② 每张图绑定到对应插片</th>
-              <td data-label="改前">模型给两份生图指令都填了 <code>front</code>，这是印刷正面，缺少前片和后片各自的编号，程序因此拒绝生图。<button type="button" class="pseudo-trigger" popovertarget="insert-before" aria-label="查看两张图都指向 front 的伪代码">&lt;/&gt;</button></td>
-              <td data-label="改后">程序先列好前片和后片的编号、尺寸与顺序，模型只填每片画什么和怎么摆，程序按对应位置绑定画稿。<button type="button" class="pseudo-trigger" popovertarget="insert-after" aria-label="查看画稿按插片绑定的伪代码">&lt;/&gt;</button></td>
+              <td data-label="改前">模型给两份生图指令都填了 <code>front</code>，这是印刷正面，缺少前片和后片各自的编号，程序因此拒绝生图。<button type="button" class="pseudo-trigger" aria-controls="insert-before" aria-expanded="false" aria-haspopup="dialog" aria-label="查看两张图都指向 front 的伪代码">&lt;/&gt;</button><button type="button" class="pseudo-trigger reason-trigger" aria-controls="insert-cause" aria-expanded="false" aria-haspopup="dialog" aria-label="查看插片编号缺失的根本原因">根本原因</button></td>
+              <td data-label="改后">程序先列好前片和后片的编号、尺寸与顺序，模型只填每片画什么和怎么摆，程序按对应位置绑定画稿。<button type="button" class="pseudo-trigger" aria-controls="insert-after" aria-expanded="false" aria-haspopup="dialog" aria-label="查看画稿按插片绑定的伪代码">&lt;/&gt;</button></td>
             </tr>
           </tbody>
         </table>
       </div>
-      <div id="title-before" class="pseudo-note" popover>
-        <strong>方案一 · 改前</strong>
-        <pre><code>保存项目计划({
+      <div id="title-before" class="draggable-note" role="dialog" aria-labelledby="title-before-label" hidden>
+        <div class="note-handle" tabindex="0"><strong id="title-before-label">方案一 · 改前伪代码</strong><button type="button" class="pseudo-trigger note-close" aria-label="关闭">×</button></div>
+        <div class="note-content"><pre><code>保存项目计划({
   mode: "create",
   title: "芙莉莲与魔导书",       // 外层多填了一次
   new_standee: {
@@ -244,11 +254,11 @@
 })
 
 程序检查：外层只允许 mode 和 new_standee
-发现了多余的 title → 拒绝保存</code></pre>
+发现了多余的 title → 拒绝保存</code></pre></div>
       </div>
-      <div id="title-after" class="pseudo-note" popover>
-        <strong>方案一 · 改后</strong>
-        <pre><code>新建双插立牌({
+      <div id="title-after" class="draggable-note" role="dialog" aria-labelledby="title-after-label" hidden>
+        <div class="note-handle" tabindex="0"><strong id="title-after-label">方案一 · 改后伪代码</strong><button type="button" class="pseudo-trigger note-close" aria-label="关闭">×</button></div>
+        <div class="note-content"><pre><code>新建双插立牌({
   title: "芙莉莲与魔导书",
   板厚: 4 毫米
 })
@@ -256,29 +266,37 @@
 程序：
   项目名 = title
   立牌名 = title
-  校验板厚和其他规格后保存</code></pre>
+  校验板厚和其他规格后保存</code></pre></div>
       </div>
-      <div id="insert-before" class="pseudo-note" popover>
-        <strong>方案二 · 改前</strong>
-        <pre><code>提交生图指令([
+      <div id="title-cause" class="draggable-note" role="dialog" aria-labelledby="title-cause-label" hidden>
+        <div class="note-handle" tabindex="0"><strong id="title-cause-label">方案一 · 根本原因</strong><button type="button" class="pseudo-trigger note-close" aria-label="关闭">×</button></div>
+        <div class="note-content"><p><strong>第一个错是工具说明和实际校验不一致。</strong>同一个工具把「通用建计划」和「快捷建立牌」的字段一起给了模型。前者有外层的项目标题，后者有内层的立牌标题。模型看得到两个字段，就把同一个名字填进了两处。程序却规定，选了快捷入口，外层只能有 <code>mode</code> 和 <code>new_standee</code>。所以<strong>多填外层 <code>title</code> 就会被拒绝</strong>。报错又只说「需要标准多插立牌」，没有指出该删哪一栏，模型于是换了一套填法。</p></div>
+      </div>
+      <div id="insert-before" class="draggable-note" role="dialog" aria-labelledby="insert-before-label" hidden>
+        <div class="note-handle" tabindex="0"><strong id="insert-before-label">方案二 · 改前伪代码</strong><button type="button" class="pseudo-trigger note-close" aria-label="关闭">×</button></div>
+        <div class="note-content"><pre><code>提交生图指令([
   { 目标: "front", 画什么: "魔导书" },
   { 目标: "front", 画什么: "芙莉莲" }
 ])
 
 应有：前片 insert-1、后片 insert-2
 实收：front、front
-缺少两个插片编号 → 拒绝生图</code></pre>
+缺少两个插片编号 → 拒绝生图</code></pre></div>
       </div>
-      <div id="insert-after" class="pseudo-note" popover>
-        <strong>方案二 · 改后</strong>
-        <pre><code>提交生图指令({
+      <div id="insert-after" class="draggable-note" role="dialog" aria-labelledby="insert-after-label" hidden>
+        <div class="note-handle" tabindex="0"><strong id="insert-after-label">方案二 · 改后伪代码</strong><button type="button" class="pseudo-trigger note-close" aria-label="关闭">×</button></div>
+        <div class="note-content"><pre><code>提交生图指令({
   "insert-1": { 画什么: "魔导书", 摆放: "前方" },
   "insert-2": { 画什么: "芙莉莲", 摆放: "后方" }
 })
 
 程序：魔导书绑定前片，芙莉莲绑定后片
 两片校验通过 → 分别生图
-若漏填后片 → 提示缺少 insert-2</code></pre>
+若漏填后片 → 提示缺少 insert-2</code></pre></div>
+      </div>
+      <div id="insert-cause" class="draggable-note" role="dialog" aria-labelledby="insert-cause-label" hidden>
+        <div class="note-handle" tabindex="0"><strong id="insert-cause-label">方案二 · 根本原因</strong><button type="button" class="pseudo-trigger note-close" aria-label="关闭">×</button></div>
+        <div class="note-content"><p><strong>第二个错是改用通用表单后，程序回给模型的编号不够。</strong>草稿写了「两片」，制作目标却只登记了 <code>front</code>，程序又把它原样回给模型。<code>front</code> 表示印刷正面，<strong>两块亚克力都可以有自己的正面</strong>，所以这个词没法区分前面那块和后面那块。模型已经写出了两份不同的画面说明，但两份都填成 <code>front</code>，生图前就被 USEIT 拦下了。<a href="#frieren-rounds">芙莉莲逐轮记录</a></p></div>
       </div>
     </section>
   </div>
@@ -420,7 +438,7 @@ for (const option of document.querySelectorAll('.context-choice')) {
   });
 }
 
-for (const button of document.querySelectorAll('.pseudo-trigger')) {
+for (const button of document.querySelectorAll('.pseudo-trigger[popovertarget]')) {
   const note = document.getElementById(button.getAttribute('popovertarget'));
   let closeTimer;
   const cancelClose = () => clearTimeout(closeTimer);
@@ -453,6 +471,75 @@ for (const button of document.querySelectorAll('.pseudo-trigger')) {
   note.addEventListener('pointerenter', cancelClose);
   note.addEventListener('pointerleave', queueClose);
 }
+
+const comparison = document.getElementById('b04-fix-details');
+const notes = comparison.querySelectorAll('.draggable-note');
+let noteLayer = 100;
+function moveNote(note, left, top) {
+  note.style.left = `${Math.max(12, Math.min(left, innerWidth - note.offsetWidth - 12))}px`;
+  note.style.top = `${Math.max(12, Math.min(top, innerHeight - note.offsetHeight - 12))}px`;
+}
+
+for (const button of comparison.querySelectorAll('button[aria-haspopup="dialog"]')) {
+  const note = document.getElementById(button.getAttribute('aria-controls'));
+  const handle = note.querySelector('.note-handle');
+  const raise = () => { note.style.zIndex = String(++noteLayer); };
+  function close() {
+    note.hidden = true;
+    button.setAttribute('aria-expanded', 'false');
+    button.focus({preventScroll: true});
+  }
+  button.addEventListener('click', () => {
+    if (note.hidden) {
+      const count = [...notes].filter(item => !item.hidden).length;
+      const table = comparison.querySelector('.ctx-table').getBoundingClientRect();
+      note.hidden = false;
+      button.setAttribute('aria-expanded', 'true');
+      const width = note.offsetWidth + 12;
+      const columns = Math.max(1, Math.floor((innerWidth - 12) / width));
+      const top = table.bottom + note.offsetHeight + 24 <= innerHeight
+        ? table.bottom + 12 : table.top - note.offsetHeight - 12;
+      moveNote(note, 12 + (count % columns) * width, top + Math.floor(count / columns) * 36);
+    }
+    raise();
+    handle.focus({preventScroll: true});
+  });
+  note.querySelector('.note-close').addEventListener('click', close);
+  note.addEventListener('focusin', raise);
+  note.addEventListener('pointerdown', raise);
+  note.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      close();
+      return;
+    }
+    if (event.target !== handle) return;
+    const offsets = {ArrowLeft: [-16, 0], ArrowRight: [16, 0], ArrowUp: [0, -16], ArrowDown: [0, 16]};
+    if (!(event.key in offsets)) return;
+    event.preventDefault();
+    const [dx, dy] = offsets[event.key];
+    const bounds = note.getBoundingClientRect();
+    moveNote(note, bounds.left + dx, bounds.top + dy);
+  });
+  let drag;
+  handle.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || event.target.closest('button')) return;
+    const bounds = note.getBoundingClientRect();
+    drag = {pointer: event.pointerId, x: event.clientX - bounds.left, y: event.clientY - bounds.top};
+    handle.setPointerCapture(event.pointerId);
+  });
+  handle.addEventListener('pointermove', event => {
+    if (drag?.pointer === event.pointerId) moveNote(note, event.clientX - drag.x, event.clientY - drag.y);
+  });
+  handle.addEventListener('lostpointercapture', () => { drag = null; });
+}
+addEventListener('resize', () => {
+  for (const note of notes) {
+    if (!note.offsetWidth) continue;
+    const bounds = note.getBoundingClientRect();
+    moveNote(note, bounds.left, bounds.top);
+  }
+});
 
 function openLinkedAnalysis() {
   const target = document.getElementById(location.hash.slice(1));
