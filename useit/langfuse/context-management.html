@@ -38,18 +38,36 @@
 .task-ref button{font:inherit;color:var(--u-accent);background:var(--u-paper);border:1px solid var(--u-border);border-radius:5px;padding:.12em .5em;cursor:pointer}
 .task-rounds summary{cursor:pointer;color:var(--u-accent)}
 .task-rounds ol{padding-left:1.5em}
+.b04-analysis{padding:16px 20px;border:1px solid var(--u-border);border-radius:8px;background:var(--u-paper)}
+.b04-analysis-options{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.b04-analysis [hidden]{display:none}
+.b04-option,.pseudo-trigger{font:inherit;color:var(--u-accent);background:var(--u-paper);border:1px solid var(--u-border);cursor:pointer}
+.b04-option{padding:.55em 1em;border-radius:8px;font-weight:650}
+.b04-option::before{content:"▸";margin-inline-end:.45em}
+.b04-option[aria-expanded=true]::before{content:"▾"}
+.b04-option[aria-expanded=true],.b04-option:hover,.pseudo-trigger:hover{background:var(--u-soft)}
+.b04-analysis button:focus-visible{outline:2px solid var(--u-accent);outline-offset:2px}
+.b04-fix-table thead th:first-child{width:18%}
+.b04-fix-table thead th:nth-child(2){width:41%}
+.pseudo-trigger{display:inline-flex;align-items:center;justify-content:center;min-width:24px;min-height:24px;margin-inline-start:.22em;padding:0 .25em;border-radius:5px;font:650 11px/1 ui-monospace,monospace;vertical-align:middle}
+.pseudo-note{box-sizing:border-box;position:fixed;width:min(32rem,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:14px 16px;overflow:auto;border:1px solid var(--u-border);border-radius:10px;background:var(--u-paper);color:var(--u-ink,CanvasText);box-shadow:0 12px 34px #0003}
+.pseudo-note pre{margin:8px 0 0;padding:12px;border-radius:6px;background:var(--u-soft);white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.65 ui-monospace,monospace}
 </style></head><body class="useit useit-home-page"><a class="skip-link" href="#main">跳到主要内容</a><header class="site-header"><div class="header-inner">
 <a class="brand" href="../../index.html" aria-label="896729202 知识手记首页"><span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h5c2.4 0 4 1.4 4 3v14c0-2-1.6-3-4-3H3zM21 4h-5c-2.4 0-4 1.4-4 3v14c0-2 1.6-3 4-3h5z"/></svg></span><span class="brand-name">896729202<span class="brand-divider">/</span><span class="brand-sub">知识手记</span></span></a>
 <nav class="header-nav" aria-label="主导航"><a href="../../thesis/index.html">内窥镜三维重建</a><a href="../../notes/index.html">八股文</a><a href="../../interviews/index.html">面试</a><a href="../../useit/index.html">USEIT</a><div class="header-controls"><button class="icon-button" data-theme-toggle type="button" aria-label="切换为深色模式" aria-pressed="false"><span class="theme-dark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.8 13.1A9 9 0 0 1 10.9 3.2 9 9 0 1 0 20.8 13.1Z"/></svg></span><span class="theme-light"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg></span></button></div></nav>
 </div></header><main id="main" class="u-main"><article class="context-plan">
   <nav class="crumb" aria-label="当前位置"><a href="../index.html#langfuse">USEIT</a><span>/</span><a href="index.html">Langfuse</a><span>/</span>长上下文管理</nav>
   <header class="report-hero">
-    <p class="eyebrow">更新于 <time datetime="2026-12-08">2026.12.08</time> · 本地版本对照</p>
+    <p class="eyebrow">更新于 <time datetime="2026-12-09">2026.12.09</time> · 本地版本对照</p>
     <h1>长上下文管理</h1>
     <p><a href="#cost">做完一件制品花多少钱</a> · <a href="#canvas-receipt">画布回执为什么能少 93.7%</a> · <a href="#overview">四项上下文改动</a></p>
   </header>
-  <details id="b04-system-rules" class="cx-report measured">
-    <summary><time datetime="2026-12-08">12 月 8 日</time> · B04 选款上下文分析</summary>
+  <div class="b04-analysis measured">
+    <div class="b04-analysis-options">
+      <button type="button" class="b04-option" aria-controls="b04-system-rules" aria-expanded="false"><time datetime="2026-12-08">12 月 8 日</time> · B04 选款上下文分析</button>
+      <button type="button" class="b04-option" aria-controls="b04-fix-details" aria-expanded="false">详细解释</button>
+    </div>
+    <div id="b04-system-rules" hidden>
     <section aria-labelledby="b04-rules-title">
     <h2 id="b04-rules-title">B04 选款时多读了什么，可以怎么改？</h2>
     <p><time datetime="2026-12-08">2026 年 12 月 8 日</time> · 本地 B04 多插片亚克力立牌。用户说「做个双亚克力牌子」时，结构还没定，模型已经读到了装配和交付说明。复现的系统提示词共 <strong>59,695 字符</strong>，下表三部分占 <strong>43,651 字符（约 73%）</strong>。左列按提示词原文统计字符，工具定义另计。下方本地改版复测记录了这三项调整的结果。</p>
@@ -92,10 +110,79 @@
 </details>
     <p><strong>如何控制缓存。</strong>10 条短句均与上一批不同。旧版与最终新版逐条使用相同文字、目录、模型和结构选择策略。测试端关闭显式缓存，并在每轮系统提示词开头加入新的等长随机标记。两版回执中的缓存命中合计为 0 → 2,667 token。九个默认规格案例前后均为零。新版的命中全部来自芙莉莲第 4 轮，已包含在输入中。换动漫仍可能命中相同规则或工具的前缀，第二次的耗时也取决于模型输出和重试。<a href="b04-paired-20261208.json">查看逐轮输入、等待、缓存及工具清单</a></p>
   </details>
-    <p><strong>当前已实现</strong>的是 B04 标准新建流程按阶段提供候选款式、规格及工具定义。特殊板厚、刀线、白墨等要求仍进入完整规划。<strong>上表的三项调整已在本地 B04 改版中复测</strong>。产品目录、毫米尺寸和生产校验保留在制作流程中。<a href="../tests/2026-11-13/B04.html#b04-stage-routing">查看 B04 此前两组版本对照</a></p>
+    <p><strong>12 月 8 日这组上下文复测</strong>为 B04 标准新建流程按阶段提供候选款式、规格及工具定义。该次版本仍将特殊板厚、刀线、白墨等要求交给完整规划。产品目录、毫米尺寸和生产校验保留在制作流程中。<a href="../tests/2026-11-13/B04.html#b04-stage-routing">查看 B04 此前两组版本对照</a></p>
     <p>版本范围：初始十例使用本地 <code>bc757156</code>，配对复测的新版为本地 <code>5df174c6</code>。12 月 8 日核对的 Agent 仓库 <code>staging</code>（<code>7ef48e21</code>）尚未包含这套 B04 分派代码。更早的画布回执精简和工具摘要属于共用机制。</p>
   </section>
-  </details>
+    </div>
+    <section id="b04-fix-details" aria-labelledby="b04-fixes-title" hidden>
+      <h2 id="b04-fixes-title">芙莉莲与魔导书 · 改前改后</h2>
+      <p class="cx-note">把鼠标放到句末的代码标记上查看伪代码，手机可点按。</p>
+      <div class="ctx-table">
+        <table class="b04-fix-table" aria-label="B04 两项修复的改前改后对照">
+          <thead><tr><th scope="col">改动</th><th scope="col">改前</th><th scope="col">改后</th></tr></thead>
+          <tbody>
+            <tr>
+              <th scope="row">① 标题只填一次</th>
+              <td data-label="改前">模型把同一个标题填在项目计划外层和立牌配置里，快捷入口发现外层多了一个 <code>title</code> 就拒绝保存。<button type="button" class="pseudo-trigger" popovertarget="title-before" aria-label="查看标题重复时的伪代码">&lt;/&gt;</button></td>
+              <td data-label="改后">新建立牌只给模型一个标题栏，程序自动填好项目名和制品名，并校验用户指定的 4 毫米板厚。<button type="button" class="pseudo-trigger" popovertarget="title-after" aria-label="查看标题只填一次的伪代码">&lt;/&gt;</button></td>
+            </tr>
+            <tr>
+              <th scope="row">② 每张图绑定到对应插片</th>
+              <td data-label="改前">模型给两份生图指令都填了 <code>front</code>，这是印刷正面，缺少前片和后片各自的编号，程序因此拒绝生图。<button type="button" class="pseudo-trigger" popovertarget="insert-before" aria-label="查看两张图都指向 front 的伪代码">&lt;/&gt;</button></td>
+              <td data-label="改后">程序先列好前片和后片的编号、尺寸与顺序，模型只填每片画什么和怎么摆，程序按对应位置绑定画稿。<button type="button" class="pseudo-trigger" popovertarget="insert-after" aria-label="查看画稿按插片绑定的伪代码">&lt;/&gt;</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="title-before" class="pseudo-note" popover>
+        <strong>方案一 · 改前</strong>
+        <pre><code>保存项目计划({
+  mode: "create",
+  title: "芙莉莲与魔导书",       // 外层多填了一次
+  new_standee: {
+    title: "芙莉莲与魔导书"      // 标题应该填在这里
+  }
+})
+
+程序检查：外层只允许 mode 和 new_standee
+发现了多余的 title → 拒绝保存</code></pre>
+      </div>
+      <div id="title-after" class="pseudo-note" popover>
+        <strong>方案一 · 改后</strong>
+        <pre><code>新建双插立牌({
+  title: "芙莉莲与魔导书",
+  板厚: 4 毫米
+})
+
+程序：
+  项目名 = title
+  立牌名 = title
+  校验板厚和其他规格后保存</code></pre>
+      </div>
+      <div id="insert-before" class="pseudo-note" popover>
+        <strong>方案二 · 改前</strong>
+        <pre><code>提交生图指令([
+  { 目标: "front", 画什么: "魔导书" },
+  { 目标: "front", 画什么: "芙莉莲" }
+])
+
+应有：前片 insert-1、后片 insert-2
+实收：front、front
+缺少两个插片编号 → 拒绝生图</code></pre>
+      </div>
+      <div id="insert-after" class="pseudo-note" popover>
+        <strong>方案二 · 改后</strong>
+        <pre><code>提交生图指令({
+  "insert-1": { 画什么: "魔导书", 摆放: "前方" },
+  "insert-2": { 画什么: "芙莉莲", 摆放: "后方" }
+})
+
+程序：魔导书绑定前片，芙莉莲绑定后片
+两片校验通过 → 分别生图
+若漏填后片 → 提示缺少 insert-2</code></pre>
+      </div>
+    </section>
+  </div>
   <section id="cost" class="measured" aria-labelledby="cost-title">
     <h2 id="cost-title">做完一件双插片立牌，Agent 花多少钱？</h2>
     <p>同一句「做个小狐狸和森林的双插片立牌」，旧版 <strong>$0.2144</strong>，新版 <strong>$0.2029</strong>，单件省下 <strong>$0.0115（5.38%）</strong>。按两次本地制作记录的模型用量和供应商标准 API 单价估算。</p><div class="task-ref">改前任务 ID <code>15c8097a-e07a-45fd-9331-47041857226d</code> <button type="button" data-copy-task aria-label="复制改前任务 ID 15c8097a-e07a-45fd-9331-47041857226d">复制</button></div><div class="task-ref">改后任务 ID <code>011e89f7-4e27-4f87-8f7e-994bd179fba5</code> <button type="button" data-copy-task aria-label="复制改后任务 ID 011e89f7-4e27-4f87-8f7e-994bd179fba5">复制</button></div><p class="cx-note">本地分段制作记录，未分配聊天 ID。</p>
@@ -195,10 +282,63 @@ document.addEventListener('click', async event => {
   setTimeout(() => { button.textContent = '复制'; }, 2000);
 });
 
+const analysisOptions = document.querySelectorAll('.b04-option');
+function setAnalysisPanel(id) {
+  for (const option of analysisOptions) {
+    const panel = document.getElementById(option.getAttribute('aria-controls'));
+    const expanded = panel.id === id;
+    option.setAttribute('aria-expanded', String(expanded));
+    panel.hidden = !expanded;
+  }
+}
+
+for (const option of analysisOptions) {
+  option.addEventListener('click', () => {
+    const expanded = option.getAttribute('aria-expanded') === 'true';
+    setAnalysisPanel(expanded ? null : option.getAttribute('aria-controls'));
+  });
+}
+
+for (const button of document.querySelectorAll('.pseudo-trigger')) {
+  const note = document.getElementById(button.getAttribute('popovertarget'));
+  let closeTimer;
+  const cancelClose = () => clearTimeout(closeTimer);
+  const queueClose = event => {
+    if (event.pointerType !== 'mouse') return;
+    cancelClose();
+    closeTimer = setTimeout(() => {
+      if (note.matches(':popover-open')) note.hidePopover();
+    }, 220);
+  };
+  note.addEventListener('beforetoggle', event => {
+    if (event.newState !== 'open') return;
+    const bounds = button.getBoundingClientRect();
+    const width = Math.min(512, innerWidth - 24);
+    const below = innerHeight - bounds.bottom - 14;
+    const above = bounds.top - 14;
+    const openAbove = below < 250 && above > below;
+    note.style.inset = openAbove
+      ? `auto auto ${innerHeight - bounds.top + 6}px 0`
+      : `${bounds.bottom + 6}px auto auto 0`;
+    note.style.margin = `0 0 0 ${Math.max(12, Math.min(bounds.left, innerWidth - width - 12))}px`;
+    note.style.maxHeight = `${Math.min(380, openAbove ? above : below)}px`;
+  });
+  button.addEventListener('pointerenter', event => {
+    if (event.pointerType !== 'mouse' || typeof note.showPopover !== 'function') return;
+    cancelClose();
+    if (!note.matches(':popover-open')) note.showPopover({source: button});
+  });
+  button.addEventListener('pointerleave', queueClose);
+  note.addEventListener('pointerenter', cancelClose);
+  note.addEventListener('pointerleave', queueClose);
+}
+
 function openLinkedAnalysis() {
   const target = document.getElementById(location.hash.slice(1));
-  if (!target || !target.closest("#b04-system-rules")) return;
-  let expanded = false;
+  const panel = target?.closest('#b04-system-rules, #b04-fix-details');
+  if (!panel) return;
+  let expanded = panel.hidden;
+  setAnalysisPanel(panel.id);
   for (let node = target; node; node = node.parentElement) {
     if (node.tagName === "DETAILS" && !node.open) {
       node.open = true;
