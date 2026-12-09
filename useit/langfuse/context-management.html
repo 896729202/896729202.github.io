@@ -87,16 +87,44 @@
 .context-archive time{margin-inline-end:.4em;white-space:nowrap;font-weight:650;color:var(--u-muted)}
 .context-archive .cx-report>summary{cursor:pointer;color:var(--u-accent);font-weight:650}
 .context-archive .archive-topic section{margin:12px 0 0}
+.context-input-group.context-switcher{background:transparent;border:0;padding:0}
+.context-input-heading{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem 1.25rem}
+.context-input-heading .context-choice{font-size:1rem}
+.context-input-group .context-panel{margin-block:1.25rem 2rem}
+@media(min-width:761px){.context-plan .input-sources thead th:first-child{width:16%}.context-plan .input-sources thead th:nth-child(2){width:15%}.context-plan .input-sources thead th:nth-child(3){width:42%}}
 </style></head><body class="useit useit-home-page"><a class="skip-link" href="#main">跳到主要内容</a><header class="site-header"><div class="header-inner">
 <a class="brand" href="../../index.html" aria-label="896729202 知识手记首页"><span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h5c2.4 0 4 1.4 4 3v14c0-2-1.6-3-4-3H3zM21 4h-5c-2.4 0-4 1.4-4 3v14c0-2 1.6-3 4-3h5z"/></svg></span><span class="brand-name">896729202<span class="brand-divider">/</span><span class="brand-sub">知识手记</span></span></a>
 <nav class="header-nav" aria-label="主导航"><a href="../../thesis/index.html">内窥镜三维重建</a><a href="../../notes/index.html">八股文</a><a href="../../interviews/index.html">面试</a><a href="../../useit/index.html">USEIT</a><div class="header-controls"><button class="icon-button" data-theme-toggle type="button" aria-label="切换为深色模式" aria-pressed="false"><span class="theme-dark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.8 13.1A9 9 0 0 1 10.9 3.2 9 9 0 1 0 20.8 13.1Z"/></svg></span><span class="theme-light"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg></span></button></div></nav>
 </div></header><main id="main" class="u-main"><article class="context-plan">
   <nav class="crumb" aria-label="当前位置"><a href="../index.html#langfuse">USEIT</a><span>/</span><a href="index.html">Langfuse</a><span>/</span>长上下文管理</nav>
+  <div class="context-switcher context-input-group">
   <header class="report-hero">
     <p class="eyebrow">更新于 <time datetime="2026-12-09">2026.12.09</time> · 本地版本对照</p>
-    <h1>长上下文管理</h1>
+    <div class="context-input-heading"><h1>长上下文管理</h1><button type="button" class="context-choice" aria-controls="current-context-input" aria-expanded="false">当前上下文输入方案</button></div>
     <p><a href="#cost">制作与规划费用</a> · <a href="#canvas-receipt">画布回执精简</a> · <a href="#overview">四项上下文方案</a> · <a href="#evaluation">验收方法</a></p>
   </header>
+  <section id="current-context-input" class="context-panel measured" aria-labelledby="context-input-title" hidden>
+    <h2 id="context-input-title">一轮请求里，模型实际读到了什么？</h2>
+    <p><time datetime="2026-12-09">12 月 9 日整理</time> · 取 12 月 8 日 B04「鸣人与木叶」第 2 轮为例。用户只写了 17 token。此时计划已保存，模型要写前、后两片的生图指令，整轮实际输入 <strong>25,813 token</strong>。下面的占比以这次请求为分母，随制作阶段和版本变化。</p>
+    <div class="ctx-table"><table class="input-sources">
+      <thead><tr><th scope="col">上下文来源</th><th scope="col">token / 占本轮</th><th scope="col">这轮具体读到了什么</th><th scope="col">通过哪个 Gemini API 字段传入</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">系统工作规则</th><td data-label="token / 占本轮">13,322 / 51.6%</td><td data-label="本轮内容">USEIT 如何回复和选工具，如何认准工作区、制品和图层，能读写哪些文件，如何建计划、查询装配任务，以及何时可以向用户报告已保存。</td><td data-label="API 形式"><code>systemInstruction</code>。USEIT 的 <code>system_prompt</code> 主体。</td></tr>
+        <tr><th scope="row">技能说明</th><td data-label="token / 占本轮">1,777 / 6.9%</td><td data-label="本轮内容">实物设计技能的入口和正文。设计师要考虑观看距离、透明板材如何透色、前后片怎样产生纵深，以及画稿、预览和印刷文件各自的交付要求。</td><td data-label="API 形式">接在同一份 <code>systemInstruction</code> 末尾。</td></tr>
+        <tr><th scope="row">本轮工具定义</th><td data-label="token / 占本轮">6,575 / 25.5%</td><td data-label="本轮内容">六个工具各自的名称、用途和参数。分别用于提问、回复、列出工具包、加载工具包、读资料、写制品生图指令。生图工具定义了每片的提示词和摆放字段。</td><td data-label="API 形式"><code>tools[].functionDeclarations</code>。这是模型可以调用的函数清单。</td></tr>
+        <tr><th scope="row">项目与候选产品</th><td data-label="token / 占本轮">2,165 / 8.4%</td><td data-label="本轮内容">程序填入当前计划、制品编号和规格。立牌为 63 × 95 mm、厚 3 mm、两片相距 8 mm。还有 UV 印刷、透明留边、待确认工艺、13 个目录分类名和回复语种。</td><td data-label="API 形式">程序追加一条 <code>contents[]</code> 消息，角色为 <code>user</code>，内容放在 <code>parts[].text</code>。</td></tr>
+        <tr><th scope="row">用户消息</th><td data-label="token / 占本轮">17 / 0.1%</td><td data-label="本轮内容">用户原话「做个鸣人与木叶村的双插片亚克力立牌。」</td><td data-label="API 形式"><code>contents[]</code> 中用户发言的 <code>user</code> 文本。</td></tr>
+        <tr><th scope="row">此前模型回复与调用</th><td data-label="token / 占本轮">202 / 0.8%</td><td data-label="本轮内容">上轮模型说明要把鸣人放在前景、木叶村放在背景，并调用建计划工具，填写立牌名称、两片结构和设计要求。</td><td data-label="API 形式"><code>contents[]</code> 的 <code>model</code> 消息，包含 <code>text</code> 和 <code>functionCall</code>。</td></tr>
+        <tr><th scope="row">工具回执</th><td data-label="token / 占本轮">435 / 1.7%</td><td data-label="本轮内容">建计划工具回传两个真实目标 <code>insert-1</code>、<code>insert-2</code>、尺寸及无印刷底座。下一步给每片一份独立透明画稿指令。</td><td data-label="API 形式"><code>contents[].parts[].functionResponse</code>，与上一轮的工具调用配对。</td></tr>
+        <tr><th scope="row">分项与回执差额</th><td data-label="token / 占本轮">1,320 / 5.1%</td><td data-label="本轮内容">七项按独立文本复点合计 24,493。整包回执为 25,813，两者相差 1,320。现有记录无法把差额逐项分摊。</td><td data-label="API 形式">统计差额，没有对应的请求字段。</td></tr>
+      </tbody>
+    </table></div>
+    <h3>哪些 token 按十分之一收费？</h3>
+    <p><strong>命中缓存的输入才享受缓存价。</strong>把规则放进 <code>system_prompt</code> 本身不会打折。每轮按回执把输入拆成命中和未命中两部分，分别计价。使用显式缓存时，程序可以把系统说明和工具定义一起保存，后续请求用 <code>cachedContent</code> 引用。</p>
+    <p>本轮回执记录 <strong>22,043 个缓存输入</strong>和 <strong>3,770 个普通输入</strong>，合计 25,813。回执只给整轮命中数。按当日 Gemini 3.8 Flash 标准价，每百万普通输入 $0.75、缓存输入 $0.075，本轮输入约 <strong>$0.00448</strong>。另有 1,195 个输出 token 单独计费。<a href="https://ai.google.dev/gemini-api/docs/pricing#gemini-3.8-flash">Google 标准价</a> · <a href="https://ai.google.dev/gemini-api/docs/caching">缓存说明</a></p>
+    <p class="cx-note">七项分量由同一模型按独立文本计数。真实请求中的函数及历史消息按原生结构传输。总量和缓存命中数取自生成回执。<a href="#b04-anime-01">鸣人逐轮明细</a> · <a href="b04-context-20261208.json">原始用量数据</a></p>
+  </section>
+  </div>
   <div class="context-switcher measured">
     <div class="context-choices">
       <button type="button" class="context-choice" aria-controls="b04-system-rules" aria-expanded="false"><time datetime="2026-12-08">12 月 8 日</time> · B04 选款上下文分析</button>
