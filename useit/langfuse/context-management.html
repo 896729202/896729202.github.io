@@ -57,6 +57,12 @@
 .rules-source--system{--source-color:#2368a8}
 .rules-source--tools{--source-color:#bd651d}
 .rules-source--project{--source-color:#008671}
+.context-archive{display:grid;gap:10px;margin:24px 0}
+.context-archive>details{margin:0;padding:14px 20px;border:1px solid var(--u-border);border-radius:8px;background:var(--u-paper)}
+.context-archive>details>section{margin:20px 0 0}
+.context-archive .cx-report>summary{cursor:pointer;color:var(--u-accent);font-weight:650}
+.context-archive .cx-report>summary time{color:var(--u-muted)}
+.context-archive .archive-topic section{margin:12px 0 0}
 </style></head><body class="useit useit-home-page"><a class="skip-link" href="#main">跳到主要内容</a><header class="site-header"><div class="header-inner">
 <a class="brand" href="../../index.html" aria-label="896729202 知识手记首页"><span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h5c2.4 0 4 1.4 4 3v14c0-2-1.6-3-4-3H3zM21 4h-5c-2.4 0-4 1.4-4 3v14c0-2 1.6-3 4-3h5z"/></svg></span><span class="brand-name">896729202<span class="brand-divider">/</span><span class="brand-sub">知识手记</span></span></a>
 <nav class="header-nav" aria-label="主导航"><a href="../../thesis/index.html">内窥镜三维重建</a><a href="../../notes/index.html">八股文</a><a href="../../interviews/index.html">面试</a><a href="../../useit/index.html">USEIT</a><div class="header-controls"><button class="icon-button" data-theme-toggle type="button" aria-label="切换为深色模式" aria-pressed="false"><span class="theme-dark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.8 13.1A9 9 0 0 1 10.9 3.2 9 9 0 1 0 20.8 13.1Z"/></svg></span><span class="theme-light"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg></span></button></div></nav>
@@ -65,7 +71,7 @@
   <header class="report-hero">
     <p class="eyebrow">更新于 <time datetime="2026-12-09">2026.12.09</time> · 本地版本对照</p>
     <h1>长上下文管理</h1>
-    <p><a href="#cost">做完一件制品花多少钱</a> · <a href="#canvas-receipt">画布回执为什么能少 93.7%</a> · <a href="#overview">四项上下文改动</a></p>
+    <p><a href="#cost">制作与规划费用</a> · <a href="#canvas-receipt">画布回执精简</a> · <a href="#overview">四项上下文方案</a> · <a href="#evaluation">验收方法</a></p>
   </header>
   <div class="b04-analysis measured">
     <div class="b04-analysis-options">
@@ -277,28 +283,37 @@
       </div>
     </section>
   </div>
-  <section id="cost" class="measured" aria-labelledby="cost-title">
+  <div class="context-archive" aria-label="上下文实测与方案">
+  <details class="cx-report archive-report">
+    <summary><time datetime="2026-11-28">11 月 28 日</time> · 制作与规划费用</summary>
+    <section id="cost" class="measured" aria-labelledby="cost-title">
     <h2 id="cost-title">做完一件双插片立牌，Agent 花多少钱？</h2>
     <p>同一句「做个小狐狸和森林的双插片立牌」，旧版 <strong>$0.2144</strong>，新版 <strong>$0.2029</strong>，单件省下 <strong>$0.0115（5.38%）</strong>。按两次本地制作记录的模型用量和供应商标准 API 单价估算。</p><div class="task-ref">改前任务 ID <code>15c8097a-e07a-45fd-9331-47041857226d</code> <button type="button" data-copy-task aria-label="复制改前任务 ID 15c8097a-e07a-45fd-9331-47041857226d">复制</button></div><div class="task-ref">改后任务 ID <code>011e89f7-4e27-4f87-8f7e-994bd179fba5</code> <button type="button" data-copy-task aria-label="复制改后任务 ID 011e89f7-4e27-4f87-8f7e-994bd179fba5">复制</button></div><p class="cx-note">本地分段制作记录，未分配聊天 ID。</p>
     <div class="ctx-table"><table aria-label="狐狸与森林立牌的整件 API 估算"><thead><tr><th scope="col">计费环节</th><th scope="col">旧版（USD）</th><th scope="col">新版（USD）</th><th scope="col">变化</th></tr></thead><tbody><tr><th scope="row">模型规划与编写生图指令</th><td data-label="旧版（USD）">$0.0348</td><td data-label="新版（USD）"><strong>$0.0224</strong></td><td data-label="变化">省 35.57%</td></tr><tr><th scope="row">两张插片生图</th><td data-label="旧版（USD）">$0.1796</td><td data-label="新版（USD）"><strong>$0.1805</strong></td><td data-label="变化">增 0.48%</td></tr><tr><th scope="row">整件 API 费用</th><td data-label="旧版（USD）"><strong>$0.2144</strong></td><td data-label="新版（USD）"><strong>$0.2029</strong></td><td data-label="变化"><strong>省 5.38%</strong></td></tr></tbody></table></div>
     <p>两版都用了 2 次模型规划、生成了 2 张图。省下的钱来自更短的规划输入。两张图的输出 token 一样多，新版生图提示稍长，图像费用反而多了 $0.00086。下方糖果盒的回执是另一项独立测试。</p>
     <p>两版均在本地分段完成装配、切线、白墨和三维，核验时都有两个匹配的槽。旧版有一条「后片被前片完全遮挡」的警告，新版没有这条警告。费用仅覆盖这组任务的 API 调用，本机计算、存储和账单折扣未计入。</p>
-    <details><summary>计价口径与逐次用量</summary>
+    <details class="cx-report"><summary>计价口径与逐次用量</summary>
       <p>Gemini 3.8 Flash 每百万 token 的普通输入、缓存输入、输出分别为 $0.75、$0.075、$3.75。GPT Image 2.6 Flare 本次只含文本输入和图像输出，每百万 token 分别为 $5、$30。先逐次算费，再累加。<a href="https://ai.google.dev/gemini-api/docs/pricing#gemini-3.8-flash">Google 标准价</a> · <a href="https://developers.openai.com/api/docs/pricing">OpenAI 标准价</a></p>
       <p>沿用本博客早期报告的 USEIT 内部参考价，每张原创图固定计 $0.08，同一组的整件参考费为 <strong>$0.1948 → $0.1824（省 6.36%）</strong>。另一次旧版测试因本地测试脚本报错中断在生图前，已发生的 4 轮规划共 $0.0686，单列为评测开销。<a href="context-costs-20261128.json">查看本次用量和两种算法</a> · <a href="../tests/2026-11-13/evidence/costs-2026-11-14.json">博客参考费率</a></p>
     </details>
-    <details><summary>四组建计划任务合计 $0.1455 → $0.0702，省 51.76%</summary>
+    <details class="cx-report"><summary>四组建计划任务合计 $0.1455 → $0.0702，省 51.76%</summary>
       <p>对照范围到建好计划为止。四组输入 token 合计从 320,857 降至 158,794，缓存命中占比从 69.6% 升到 94.8%，模型调用从 7 次降到 5 次。两版都通过了选品和规格检查。</p>
       <div class="ctx-table"><table aria-label="四组规划的参考费用"><thead><tr><th scope="col">规划任务</th><th scope="col">旧版（USD）</th><th scope="col">新版（USD）</th><th scope="col">节省比例</th></tr></thead><tbody><tr><th scope="row">路飞与千阳号双插片</th><td data-label="旧版（USD）">$0.0222</td><td data-label="新版（USD）"><strong>$0.0117</strong></td><td data-label="节省比例">47.4%</td></tr><tr><th scope="row">70 × 95 mm 双面卡，仅做画稿</th><td data-label="旧版（USD）">$0.0507</td><td data-label="新版（USD）"><strong>$0.0274</strong></td><td data-label="节省比例">45.9%</td></tr><tr><th scope="row">同时做卡牌与立牌</th><td data-label="旧版（USD）">$0.0562</td><td data-label="新版（USD）"><strong>$0.0251</strong></td><td data-label="节省比例">55.4%</td></tr><tr><th scope="row">修改已有卡牌的宽度</th><td data-label="旧版（USD）">$0.0163</td><td data-label="新版（USD）"><strong>$0.0060</strong></td><td data-label="节省比例">63.2%</td></tr><tr><th scope="row">四例合计</th><td data-label="旧版（USD）"><strong>$0.1455</strong></td><td data-label="新版（USD）"><strong>$0.0702</strong></td><td data-label="节省比例"><strong>51.8%</strong></td></tr></tbody></table></div>
     </details>
   </section>
-  <section id="canvas-receipt" class="measured" aria-labelledby="receipt-title">
+  </details>
+  <details class="cx-report archive-report">
+    <summary><time datetime="2026-11-28">11 月 28 日</time> · 画布回执精简</summary>
+    <section id="canvas-receipt" class="measured" aria-labelledby="receipt-title">
     <h2 id="receipt-title">画布回执为什么从 79,998 降到 5,027 字符？</h2>
     <p>打开糖果盒画稿时，旧工具把<strong>整份 SVG 源码</strong>随回执发给模型。原稿有 <strong>76,549 字符</strong>，占整条回执约 96%。其中仅「盒型刀版结构」和「产品几何」两个字段，解码后就有 48,985 字符。即使只想查「盒子有哪些面」，模型也会收到这些数据。</p>
     <p><strong>现在先发目录，需要哪块再取哪块。</strong>首次返回文件名、画板尺寸、各面边界、选区和保存状态。这份图有 113 个带 ID 的对象，概览先列 40 个，并附上指向这版原稿的引用。要改正面，模型可以按对象取源码和相关定义。要改整张图，也能按页读全文。</p>
     <p class="check"><strong>首次少发 74,971 字符（93.72%）。</strong>用 Gemini 3.8 Flash 单独计数，同一条工具回执的输入从 <strong>56,088 降到 2,067 token（−96.31%）</strong>。目录由程序直接生成。本次从同一份快照读回 5 页，拼出的 76,549 字符与原 SVG 逐字一致。任务确实要读全文时，后续读取仍会计入模型输入。</p>
   </section>
-  <section aria-labelledby="overview">
+  </details>
+  <details class="cx-report archive-report">
+    <summary><time datetime="2026-11-28">11 月 28 日</time> · 四项上下文方案</summary>
+    <section aria-labelledby="overview">
     <h2 id="overview">四项改动的设计依据</h2>
     <div class="ctx-table"><table aria-labelledby="overview">
       <thead><tr><th scope="col">优先级</th><th scope="col">现在的问题</th><th scope="col">建议改法</th><th scope="col">怎么保住效果</th></tr></thead>
@@ -310,7 +325,9 @@
       </tbody>
     </table></div>
   </section>
-  <section id="plan-1" class="proposal">
+    <details class="cx-report archive-topic">
+      <summary>1．让「完成」有逐项回执</summary>
+      <section id="plan-1" class="proposal">
     <h2>1．让「完成」有逐项回执</h2>
     <p><strong>目标体验</strong>　用户要做三片立牌，回复可以是「前片和中片已保存，后片装配失败。前片切线待审核，三维预览尚未核验。」用户一眼能看出哪些工作完成了、还差哪一步。</p>
     <ol>
@@ -320,7 +337,10 @@
     </ol>
     <p class="check"><strong>如何验收</strong>　在 B04 分别回放全部成功、一片失败、超时后继续保存、同版重复回执、旧版三维图。逐项比对用户看到的文字和重新打开后的母版，既检查虚报成功，也检查把成功误报为失败。 <a href="../tests/2026-11-13/B04.html">B04 实测记录</a></p>
   </section>
-  <section id="plan-2" class="proposal">
+    </details>
+    <details class="cx-report archive-topic">
+      <summary>2．工具先给结果，细节按版本取回</summary>
+      <section id="plan-2" class="proposal">
     <h2>2．工具先给结果，细节按版本取回</h2>
     <p><strong>为什么先改画布读取</strong>　糖果盒历史案例的第 44 次规划中，两条含 SVG 的消息合计 144,123 字符，占当步工具文本约 78%。查看文件和精确编辑对象，需要的内容量相差很大。</p>
     <ol>
@@ -330,7 +350,10 @@
     </ol>
     <p class="check"><strong>如何验收</strong>　用同一份糖果盒 SVG 修改一个带蒙版的对象，核对目标对象、其他图层、渲染结果和文件版本。再试编辑途中用户换图、只读详情失效、装配部分失败，检查模型能否拿到正确证据。 <a href="https://www.anthropic.com/research/writing-tools-for-agents">Anthropic 工具返回设计</a></p>
   </section>
-  <section id="plan-3" class="proposal">
+    </details>
+    <details class="cx-report archive-topic">
+      <summary>3．选款、制作和核验各用一组工具</summary>
+      <section id="plan-3" class="proposal">
     <h2>3．选款、制作和核验各用一组工具</h2>
     <p><strong>为什么先看第一轮</strong>　B04 鸣人快流程首轮尚无工具历史，15 个工具定义已达 74,737 字符，其中建计划工具占 20,799 字符。该请求实际输入 53,858 tokens，其中 31,111 命中缓存。字符和 tokens 是两种计量。</p>
     <ol>
@@ -340,7 +363,10 @@
     </ol>
     <p class="check"><strong>如何验收</strong>　用短句选款、明确自定义参数、一次做两种制品、修改已有制品四组请求比较。看选款和参数是否正确、是否多查一轮、产物是否齐全，同时区分首次请求和缓存命中后的耗时。 <a href="https://www.anthropic.com/research/advanced-tool-use">按需发现工具的做法</a></p>
   </section>
-  <section id="plan-4" class="proposal">
+    </details>
+    <details class="cx-report archive-topic">
+      <summary>4．长对话只记仍然有效的要求</summary>
+      <section id="plan-4" class="proposal">
     <h2>4．长对话只记仍然有效的要求</h2>
     <p><strong>实测改稿</strong>　用户原先要求透明圆底座，直径 40 mm。隔了 24 条消息再改成 45 mm，旧版只答出直径，新版也记住了圆形和透明。这一例多传了 122 个输入 token，保住了两项仍然有效的要求。</p>
     <ol>
@@ -350,12 +376,18 @@
     </ol>
     <p class="check"><strong>如何验收</strong>　把圣诞树案例延长到 20 条消息以外，再分别改直径、切换制品、回到上一版。核对圆形、直径和印色图层，再看实际预览。另测用户从未采纳某版时，Agent 能否准确回答「尚未选择」。 <a href="case-1/index.html">圣诞树九轮图文回放</a> · <a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents">结构化记录与上下文压缩</a></p>
   </section>
-  <section class="proposal" id="evaluation">
+    </details>
+  </details>
+  <details class="cx-report archive-report">
+    <summary><time datetime="2026-11-28">11 月 28 日</time> · 验收方法</summary>
+    <section class="proposal" id="evaluation">
     <h2>怎样判断值得采用</h2>
     <p>从成功和失败的历史会话各取样，固定输入、素材、模型和工具版本，每次只替换一项方案。先用同一份回执回放检查状态和版本，再用完整制作核对保存文件；创意效果请评审者隐藏版本标签看图。将输入、预期结果、实际产物和对应 Trace 放在同一组 Langfuse 实验里。 <a href="https://langfuse.com/docs/evaluation/experiments/datasets">Langfuse 实验数据集</a></p>
     <p><strong>先看质量，再看速度。</strong>逐项核对制品、尺寸、用户原话和保存版本，再比较模型轮数、输入、缓存命中、费用和耗时。本轮四组规划在新旧版本都通过相同的选品和参数检查。<a href="#cost">查看本轮费用对照</a></p>
-    <a class="back-link" href="index.html">← 返回 Langfuse 问题回放</a>
-  </section>
+    </section>
+  </details>
+  </div>
+  <a class="back-link" href="index.html">← 返回 Langfuse 问题回放</a>
 </article></main><footer class="u-footer">USEIT / Langfuse · 上下文工程</footer><script>
 
 document.addEventListener('click', async event => {
@@ -429,10 +461,13 @@ for (const button of document.querySelectorAll('.pseudo-trigger')) {
 
 function openLinkedAnalysis() {
   const target = document.getElementById(location.hash.slice(1));
+  if (!target?.closest('.context-plan')) return;
   const panel = target?.closest('#b04-system-rules, #b04-fix-details');
-  if (!panel) return;
-  let expanded = panel.hidden;
-  setAnalysisPanel(panel.id);
+  let expanded = false;
+  if (panel) {
+    expanded = panel.hidden;
+    setAnalysisPanel(panel.id);
+  }
   for (let node = target; node; node = node.parentElement) {
     if (node.tagName === "DETAILS" && !node.open) {
       node.open = true;
@@ -442,5 +477,9 @@ function openLinkedAnalysis() {
   if (expanded) target.scrollIntoView();
 }
 addEventListener("hashchange", openLinkedAnalysis);
+document.querySelector('.context-plan').addEventListener('click', event => {
+  const link = event.target.closest('a[href^="#"]');
+  if (link?.hash === location.hash) openLinkedAnalysis();
+});
 openLinkedAnalysis();
 </script></body></html>
