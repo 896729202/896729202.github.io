@@ -65,6 +65,8 @@
 .context-mistake{display:block;color:#a42424;font-weight:650;margin-bottom:.25em}
 [data-theme=dark] .context-mistake{color:#ff9c98}
 .context-mistake span{margin-inline-end:.3em}
+.context-inline-flag{color:#a42424;font-weight:700;margin-inline-start:.4em}
+[data-theme=dark] .context-inline-flag{color:#ff9c98}
 .rules-source{display:flex;align-items:center;gap:.4em;margin-top:.35em;font-size:.86em;font-weight:500}
 .rules-source::before{content:"";width:.7em;height:.7em;flex:none;border-radius:2px;background:var(--source-color)}
 .rules-source--system{--source-color:#2368a8}
@@ -131,9 +133,9 @@
 当前要做：确定是双插立牌、整块亚克力立牌还是挂件
 
 【系统工作规则】
-挂件背印时如何处理画面
-贴纸整张切线如何设置
-白墨对应哪个图层
+挂件背印时如何处理画面<span class="context-inline-flag" role="img" aria-label="选款时用不到">×</span>
+贴纸整张切线如何设置<span class="context-inline-flag" role="img" aria-label="选款时用不到">×</span>
+白墨对应哪个图层<span class="context-inline-flag" role="img" aria-label="选款时用不到">×</span>
 
 【项目与候选产品】
 候选款式和规格资料</code></pre>
@@ -157,7 +159,7 @@
     <div id="context-tools-before" class="draggable-note" role="dialog" aria-labelledby="context-tools-before-label" hidden>
       <div class="note-handle" tabindex="0"><strong id="context-tools-before-label">模型能用的工具 · 改前</strong><button type="button" class="pseudo-trigger note-close" aria-label="关闭">×</button></div>
       <div class="note-content">
-        <p class="context-mistake"><span aria-hidden="true">×</span>已经确认双插，读一次单款规格却把可用工具恢复成了整套。</p>
+        <p class="context-mistake"><span aria-hidden="true">×</span>双插立牌的规格已经查完，下一步只需保存制作计划。程序却把发给模型的工具说明从 6 个增到 14 个，还带上了这一步用不到的「写文件」「创建品牌」等说明。</p>
         <pre><code>小樱：单款规格已读完，下一步保存计划
 
 【系统工作规则】
@@ -165,7 +167,7 @@
 
 【本轮工具定义】
 有用：保存产品计划、读取资料等
-多带：查文件、写文件、创建品牌、通用生图等
+多带：查文件、写文件、创建品牌、通用生图等<span class="context-inline-flag" role="img" aria-label="保存计划时用不到">×</span>
 共 14 个工具，独立计数为 18,066 token
 
 本轮模型实际只调用了「保存产品计划」。</code></pre>
@@ -195,10 +197,10 @@
 原装配任务编号：还没有
 
 【系统工作规则／交付流程】
-批量装配还在运行 → 查询原任务
+批量装配还在运行 → 查询原任务<span class="context-inline-flag" role="img" aria-label="此时还没有装配任务">×</span>
 
 【系统工作规则／执行规则】
-批量装配还在运行 → 查询原任务</code></pre>
+批量装配还在运行 → 查询原任务<span class="context-inline-flag" role="img" aria-label="与上面的指令重复">×</span></code></pre>
       </div>
     </div>
     <div id="context-delivery-after" class="draggable-note" role="dialog" aria-labelledby="context-delivery-after-label" hidden>
