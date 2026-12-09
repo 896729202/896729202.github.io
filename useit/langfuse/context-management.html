@@ -50,8 +50,6 @@
 .b04-fix-table thead th:first-child{width:18%}
 .b04-fix-table thead th:nth-child(2){width:41%}
 .pseudo-trigger{display:inline-flex;align-items:center;justify-content:center;min-width:24px;min-height:24px;margin-inline-start:.22em;padding:0 .25em;border-radius:5px;font:650 11px/1 ui-monospace,monospace;vertical-align:middle}
-.pseudo-note{box-sizing:border-box;position:fixed;width:min(32rem,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:14px 16px;overflow:auto;border:1px solid var(--u-border);border-radius:10px;background:var(--u-paper);color:var(--u-ink,CanvasText);box-shadow:0 12px 34px #0003}
-.pseudo-note pre{margin:8px 0 0;padding:12px;border-radius:6px;background:var(--u-soft);white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.65 ui-monospace,monospace}
 .reason-trigger{margin-inline-start:.28em;padding:0 .45em;font:inherit;font-size:.85em}
 .draggable-note{box-sizing:border-box;position:fixed;top:12px;left:12px;display:flex;flex-direction:column;width:min(29rem,calc(100vw - 24px));max-height:min(27rem,calc(100dvh - 24px));overflow:hidden;border:1px solid var(--u-border);border-radius:10px;background:var(--u-paper);box-shadow:0 12px 34px #0003}
 .draggable-note[hidden]{display:none}
@@ -62,6 +60,11 @@
 .note-content{min-height:0;overflow:auto;padding:12px 14px}
 .note-content p,.note-content pre{margin:0;line-height:1.7}
 .note-content pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.65 ui-monospace,monospace}
+.note-content p+pre{margin-top:10px}
+.note-content pre+p{margin-top:10px}
+.context-mistake{display:block;color:#a42424;font-weight:650;margin-bottom:.25em}
+[data-theme=dark] .context-mistake{color:#ff9c98}
+.context-mistake span{margin-inline-end:.3em}
 .rules-source{display:flex;align-items:center;gap:.4em;margin-top:.35em;font-size:.86em;font-weight:500}
 .rules-source::before{content:"";width:.7em;height:.7em;flex:none;border-radius:2px;background:var(--source-color)}
 .rules-source--system{--source-color:#2368a8}
@@ -91,7 +94,7 @@
     <section aria-labelledby="b04-rules-title">
     <h2 id="b04-rules-title">B04 选款时多读了什么，可以怎么改？</h2>
     <p><time datetime="2026-12-08">2026 年 12 月 8 日</time> · 本地 B04 多插片亚克力立牌。用户说「做个双亚克力牌子」时，结构还没定，模型已经读到了装配和交付说明。复现的系统提示词共 <strong>59,695 字符</strong>，下表三部分占 <strong>43,651 字符（约 73%）</strong>。左列按提示词原文统计字符，工具定义另计。下方本地改版复测记录了这三项调整的结果。</p>
-    <p class="cx-note">色标对应下方逐轮明细的「上下文来源」。三行的字符数都来自蓝色<strong>系统工作规则</strong>。橙色的工具定义和绿色的产品资料单独计量。把鼠标移到 <code>&lt;/&gt;</code> 看简化输入示例，手机可点按。</p>
+    <p class="cx-note">色标对应下方逐轮明细的「上下文来源」。三行的字符数都来自蓝色<strong>系统工作规则</strong>。橙色的工具定义和绿色的产品资料单独计量。点 <code>&lt;/&gt;</code> 看简化输入示例。可以同时打开多个窗口，拖动标题栏对照。</p>
     <div class="ctx-table"><table class="rules-review" aria-label="B04 分阶段上下文改前改后">
       <thead><tr><th scope="col">内容、篇幅与上下文来源</th><th scope="col">改前 · 模型看到了什么</th><th scope="col">改后 · 按阶段给什么</th></tr></thead>
       <tbody>
@@ -100,93 +103,118 @@
             <span class="rules-source rules-source--system">系统工作规则</span>
             <span class="rules-source rules-source--project">项目与候选产品</span>
           </th>
-          <td data-label="改前">还在判断做立牌还是挂件，模型已经读到了挂件怎么背印、贴纸怎么切和白墨放哪层。<button type="button" class="pseudo-trigger" popovertarget="context-product-before" aria-label="查看工作区和产品资料改前的输入示例">&lt;/&gt;</button></td>
-          <td data-label="改后"><strong>先给款式差异，选好再给这一款的规格。</strong>选中双插立牌后，模型才看板厚、插片和底座资料，程序继续按目录校验尺寸和工艺。<button type="button" class="pseudo-trigger" popovertarget="context-product-after" aria-label="查看工作区和产品资料改后的输入示例">&lt;/&gt;</button></td>
+          <td data-label="改前"><span class="context-mistake"><span aria-hidden="true">×</span>选款时用不上其他品类的工艺细节。</span>模型只需分清立牌能站、挂件能挂，却提前读到了挂件背印、贴纸切线和白墨图层的做法。<button type="button" class="pseudo-trigger" aria-controls="context-product-before" aria-expanded="false" aria-haspopup="dialog" aria-label="查看工作区和产品资料改前的输入示例">&lt;/&gt;</button></td>
+          <td data-label="改后"><strong>先给款式差异，选好再给这一款的规格。</strong>第一轮用候选款的成品差异帮助用户选择。确认双插后才给板厚、插片和底座资料，程序仍按目录校验尺寸和工艺。<button type="button" class="pseudo-trigger" aria-controls="context-product-after" aria-expanded="false" aria-haspopup="dialog" aria-label="查看工作区和产品资料改后的输入示例">&lt;/&gt;</button></td>
         </tr>
         <tr>
           <th scope="row">工具使用说明<br>10,262 字符
             <span class="rules-source rules-source--system">系统工作规则</span>
             <span class="rules-source rules-source--tools">本轮工具定义</span>
           </th>
-          <td data-label="改前">小樱查完单款规格后，只需要建计划，下一轮却从 6 个工具回到 14 个，工具定义由 <strong>4,374 增至 18,066 token</strong>。<button type="button" class="pseudo-trigger" popovertarget="context-tools-before" aria-label="查看工具说明改前的输入示例">&lt;/&gt;</button></td>
-          <td data-label="改后"><strong>查完同款规格，继续给建计划所需的工具。</strong>用小樱的原回执回放，下一轮只提供 6 个工具，参数说明随这些工具一起传入。<button type="button" class="pseudo-trigger" popovertarget="context-tools-after" aria-label="查看工具说明改后的输入示例">&lt;/&gt;</button></td>
+          <td data-label="改前"><span class="context-mistake"><span aria-hidden="true">×</span>查同一款规格后，用不上写文件和建品牌的工具定义。</span>小樱这轮只调用了保存产品计划，模型却从 6 个工具看到 14 个，工具定义由 <strong>4,374 增至 18,066 token</strong>。<button type="button" class="pseudo-trigger" aria-controls="context-tools-before" aria-expanded="false" aria-haspopup="dialog" aria-label="查看工具说明改前的输入示例">&lt;/&gt;</button></td>
+          <td data-label="改后"><strong>查完同款规格，继续给当前阶段的工具。</strong>用小樱的原回执回放，下一轮保留 6 个工具及其参数说明。这里的 token 统计只算工具定义。<button type="button" class="pseudo-trigger" aria-controls="context-tools-after" aria-expanded="false" aria-haspopup="dialog" aria-label="查看工具说明改后的输入示例">&lt;/&gt;</button></td>
         </tr>
         <tr>
           <th scope="row">交付流程和执行规则<br>10,998 字符
             <span class="rules-source rules-source--system">系统工作规则</span>
           </th>
-          <td data-label="改前">画稿还没生成，选款时的系统规则已经在「交付流程」和「执行规则」里重复写了怎样查询装配任务。<button type="button" class="pseudo-trigger" popovertarget="context-delivery-before" aria-label="查看交付规则改前的输入示例">&lt;/&gt;</button></td>
-          <td data-label="改后"><strong>选款时只保留这一步需要的规则。</strong>结构不清先问，写入前核对目标，保存后再报成功，装配后的逐片检查继续由程序负责。<button type="button" class="pseudo-trigger" popovertarget="context-delivery-after" aria-label="查看交付规则改后的输入示例">&lt;/&gt;</button></td>
+          <td data-label="改前"><span class="context-mistake"><span aria-hidden="true">×</span>画稿都还没生成，选款时用不上装配操作说明。</span>系统在「交付流程」和「执行规则」里重复写了怎么查询原任务，此时连装配任务编号都还没有。<button type="button" class="pseudo-trigger" aria-controls="context-delivery-before" aria-expanded="false" aria-haspopup="dialog" aria-label="查看交付规则改前的输入示例">&lt;/&gt;</button></td>
+          <td data-label="改后"><strong>选款时只给判断规则，画稿就绪后再走装配。</strong>结构不清先问，写入前核对目标。程序批量装配、跟踪原任务并逐片验收，收到真实保存回执才报告成功。<button type="button" class="pseudo-trigger" aria-controls="context-delivery-after" aria-expanded="false" aria-haspopup="dialog" aria-label="查看交付规则改后的输入示例">&lt;/&gt;</button></td>
         </tr>
       </tbody>
     </table></div>
-    <div id="context-product-before" class="pseudo-note" popover>
-      <strong>工作区和产品资料 · 改前</strong>
-      <pre><code>用户：做个双亚克力牌子
-当前要做：确认是双插立牌、夹印牌还是挂件
+    <div id="context-product-before" class="draggable-note" role="dialog" aria-labelledby="context-product-before-label" hidden>
+      <div class="note-handle" tabindex="0"><strong id="context-product-before-label">工作区和产品资料 · 改前</strong><button type="button" class="pseudo-trigger note-close" aria-label="关闭">×</button></div>
+      <div class="note-content">
+        <p class="context-mistake"><span aria-hidden="true">×</span>选择成品结构时，挂件怎么背印、贴纸怎么切都用不上。</p>
+        <pre><code>用户：做个双亚克力牌子
+当前要做：确定是双插立牌、整块亚克力立牌还是挂件
 
 【系统工作规则】
-挂件背印的方法……
-贴纸切线的做法……
-白墨放在哪个图层……
+挂件背印时如何处理画面
+贴纸整张切线如何设置
+白墨对应哪个图层
 
 【项目与候选产品】
 候选款式和规格资料</code></pre>
+      </div>
     </div>
-    <div id="context-product-after" class="pseudo-note" popover>
-      <strong>工作区和产品资料 · 改后</strong>
-      <pre><code>选款时，模型看到：
-【系统工作规则】结构有歧义就问用户
-【项目与候选产品】双插共用底座、夹印两板夹图、挂件带挂扣
+    <div id="context-product-after" class="draggable-note" role="dialog" aria-labelledby="context-product-after-label" hidden>
+      <div class="note-handle" tabindex="0"><strong id="context-product-after-label">工作区和产品资料 · 改后</strong><button type="button" class="pseudo-trigger note-close" aria-label="关闭">×</button></div>
+      <div class="note-content">
+        <pre><code>还没选款
+【系统工作规则】结构不清楚时，先问用户
+【项目与候选产品】
+双插立牌：前后两片共用底座
+整块立牌：一块立片插在底座
+挂件：挂在钥匙圈上，没有底座
 
-确认双插后，模型才看到：
-【项目与候选产品】板厚、插片数量、底座和尺寸范围
-
-做图和保存时，程序按这款的目录规格校验。</code></pre>
+确认做双插后
+【项目与候选产品】给这款的板厚、插片数量、底座和尺寸范围</code></pre>
+        <p>用户指定的尺寸仍要保留。建计划和制作时用产品目录检查尺寸和工艺。</p>
+      </div>
     </div>
-    <div id="context-tools-before" class="pseudo-note" popover>
-      <strong>模型能用的工具 · 改前</strong>
-      <pre><code>小樱，模型刚读完双插立牌的规格
-下一步实际只调用：保存产品计划
+    <div id="context-tools-before" class="draggable-note" role="dialog" aria-labelledby="context-tools-before-label" hidden>
+      <div class="note-handle" tabindex="0"><strong id="context-tools-before-label">模型能用的工具 · 改前</strong><button type="button" class="pseudo-trigger note-close" aria-label="关闭">×</button></div>
+      <div class="note-content">
+        <p class="context-mistake"><span aria-hidden="true">×</span>已经确认双插，读一次单款规格却把可用工具恢复成了整套。</p>
+        <pre><code>小樱：单款规格已读完，下一步保存计划
 
 【系统工作规则】
 通用工具用法随请求一起传入
 
 【本轮工具定义】
-保存产品计划、读取资料、写文件、创建品牌……
-共 14 个工具，独立计数为 18,066 token</code></pre>
+有用：保存产品计划、读取资料等
+多带：查文件、写文件、创建品牌、通用生图等
+共 14 个工具，独立计数为 18,066 token
+
+本轮模型实际只调用了「保存产品计划」。</code></pre>
+      </div>
     </div>
-    <div id="context-tools-after" class="pseudo-note" popover>
-      <strong>模型能用的工具 · 改后</strong>
-      <pre><code>用小樱当时读到的同一份规格回执回放
+    <div id="context-tools-after" class="draggable-note" role="dialog" aria-labelledby="context-tools-after-label" hidden>
+      <div class="note-handle" tabindex="0"><strong id="context-tools-after-label">模型能用的工具 · 改后</strong><button type="button" class="pseudo-trigger note-close" aria-label="关闭">×</button></div>
+      <div class="note-content">
+        <pre><code>回放输入：小樱当时读到的同一份规格回执
 
 【系统工作规则】
-款式已选定，下一步建产品计划
+已确认双插。根据该款规格保存计划。
 
 【本轮工具定义】
-保存产品计划、读取资料、确认需求、回复用户、
+保存产品计划、读取资料、确认需求、回复用户
 查看工具包、加载工具包
 共 6 个工具，独立计数为 4,374 token</code></pre>
+        <p>USEIT 随请求发送可用工具的名字和参数定义。模型返回它选中的工具和填好的参数，再由 USEIT 校验、执行。</p>
+      </div>
     </div>
-    <div id="context-delivery-before" class="pseudo-note" popover>
-      <strong>交付与执行规则 · 改前</strong>
-      <pre><code>模型正在选款，画稿还没生成
+    <div id="context-delivery-before" class="draggable-note" role="dialog" aria-labelledby="context-delivery-before-label" hidden>
+      <div class="note-handle" tabindex="0"><strong id="context-delivery-before-label">交付与执行规则 · 改前</strong><button type="button" class="pseudo-trigger note-close" aria-label="关闭">×</button></div>
+      <div class="note-content">
+        <p class="context-mistake"><span aria-hidden="true">×</span>当前只在选款，重复写装配查询步骤也没有可查询的任务。</p>
+        <pre><code>当前阶段：选款
+画稿：尚未生成
+原装配任务编号：还没有
 
 【系统工作规则／交付流程】
 批量装配还在运行 → 查询原任务
 
 【系统工作规则／执行规则】
 批量装配还在运行 → 查询原任务</code></pre>
+      </div>
     </div>
-    <div id="context-delivery-after" class="pseudo-note" popover>
-      <strong>交付与执行规则 · 改后</strong>
-      <pre><code>选款时，模型看到：
-【系统工作规则】
-结构不清先问。写入前核对制品和面片。
-收到保存回执后再报成功，工艺待确认就如实说明。
+    <div id="context-delivery-after" class="draggable-note" role="dialog" aria-labelledby="context-delivery-after-label" hidden>
+      <div class="note-handle" tabindex="0"><strong id="context-delivery-after-label">交付与执行规则 · 改后</strong><button type="button" class="pseudo-trigger note-close" aria-label="关闭">×</button></div>
+      <div class="note-content">
+        <pre><code>选款时给模型的规则
+结构不清先问，写入前核对制品和面片。
 
-画稿就绪后，程序负责：
-批量装配 → 跟踪原任务 → 核验每片是否保存</code></pre>
+画稿就绪后，程序负责
+提交批量装配 → 记录任务编号
+任务仍在运行 → 继续查询这一个编号
+任务结束 → 核验每片的保存结果
+
+得到回执后，按结果告诉用户
+哪些片已保存，哪些失败，哪些工艺待审核。</code></pre>
+      </div>
     </div>
   <details class="cx-report" id="b04-anime-context">
     <summary>10个案例的评测结果</summary>
@@ -438,49 +466,14 @@ for (const option of document.querySelectorAll('.context-choice')) {
   });
 }
 
-for (const button of document.querySelectorAll('.pseudo-trigger[popovertarget]')) {
-  const note = document.getElementById(button.getAttribute('popovertarget'));
-  let closeTimer;
-  const cancelClose = () => clearTimeout(closeTimer);
-  const queueClose = event => {
-    if (event.pointerType !== 'mouse') return;
-    cancelClose();
-    closeTimer = setTimeout(() => {
-      if (note.matches(':popover-open')) note.hidePopover();
-    }, 220);
-  };
-  note.addEventListener('beforetoggle', event => {
-    if (event.newState !== 'open') return;
-    const bounds = button.getBoundingClientRect();
-    const width = Math.min(512, innerWidth - 24);
-    const below = innerHeight - bounds.bottom - 14;
-    const above = bounds.top - 14;
-    const openAbove = below < 250 && above > below;
-    note.style.inset = openAbove
-      ? `auto auto ${innerHeight - bounds.top + 6}px 0`
-      : `${bounds.bottom + 6}px auto auto 0`;
-    note.style.margin = `0 0 0 ${Math.max(12, Math.min(bounds.left, innerWidth - width - 12))}px`;
-    note.style.maxHeight = `${Math.min(380, openAbove ? above : below)}px`;
-  });
-  button.addEventListener('pointerenter', event => {
-    if (event.pointerType !== 'mouse' || typeof note.showPopover !== 'function') return;
-    cancelClose();
-    if (!note.matches(':popover-open')) note.showPopover({source: button});
-  });
-  button.addEventListener('pointerleave', queueClose);
-  note.addEventListener('pointerenter', cancelClose);
-  note.addEventListener('pointerleave', queueClose);
-}
-
-const comparison = document.getElementById('b04-fix-details');
-const notes = comparison.querySelectorAll('.draggable-note');
+const notes = document.querySelectorAll('.draggable-note');
 let noteLayer = 100;
 function moveNote(note, left, top) {
   note.style.left = `${Math.max(12, Math.min(left, innerWidth - note.offsetWidth - 12))}px`;
   note.style.top = `${Math.max(12, Math.min(top, innerHeight - note.offsetHeight - 12))}px`;
 }
 
-for (const button of comparison.querySelectorAll('button[aria-haspopup="dialog"]')) {
+for (const button of document.querySelectorAll('.ctx-table button[aria-haspopup="dialog"]')) {
   const note = document.getElementById(button.getAttribute('aria-controls'));
   const handle = note.querySelector('.note-handle');
   const raise = () => { note.style.zIndex = String(++noteLayer); };
@@ -491,8 +484,8 @@ for (const button of comparison.querySelectorAll('button[aria-haspopup="dialog"]
   }
   button.addEventListener('click', () => {
     if (note.hidden) {
-      const count = [...notes].filter(item => !item.hidden).length;
-      const table = comparison.querySelector('.ctx-table').getBoundingClientRect();
+      const count = [...notes].filter(item => item.offsetWidth).length;
+      const table = button.closest('.ctx-table').getBoundingClientRect();
       note.hidden = false;
       button.setAttribute('aria-expanded', 'true');
       const width = note.offsetWidth + 12;
