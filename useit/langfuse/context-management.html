@@ -91,6 +91,11 @@
 .context-input-heading{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem 1.25rem}
 .context-input-heading .context-choice{font-size:1rem}
 .context-input-group .context-panel{margin-block:1.25rem 2rem}
+.ask-user-example{position:relative;margin-block:1rem}
+.ask-user-preview{position:absolute;z-index:5;inset-inline-start:0;top:100%;box-sizing:border-box;width:min(100%,52rem);max-height:min(34rem,65dvh);overflow:auto;padding:1rem;border:1px solid var(--u-border);border-radius:10px;background:var(--u-paper);box-shadow:0 12px 34px #0003}
+.ask-user-preview h3:first-child{margin-top:0}
+.ask-user-preview pre{margin-bottom:0;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(min-width:761px){.ask-user-preview th:first-child{width:30%}}
 @media(min-width:761px){.context-plan .input-sources thead th:first-child{width:16%}.context-plan .input-sources thead th:nth-child(2){width:15%}.context-plan .input-sources thead th:nth-child(3){width:42%}}
 </style></head><body class="useit useit-home-page"><a class="skip-link" href="#main">跳到主要内容</a><header class="site-header"><div class="header-inner">
 <a class="brand" href="../../index.html" aria-label="896729202 知识手记首页"><span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h5c2.4 0 4 1.4 4 3v14c0-2-1.6-3-4-3H3zM21 4h-5c-2.4 0-4 1.4-4 3v14c0-2 1.6-3 4-3h5z"/></svg></span><span class="brand-name">896729202<span class="brand-divider">/</span><span class="brand-sub">知识手记</span></span></a>
@@ -127,6 +132,51 @@
   <section id="context-architecture" class="context-panel measured" aria-labelledby="context-architecture-title" hidden>
     <h2 id="context-architecture-title">USEIT Agent 的上下文架构</h2>
     <p>所有品类共用一套 Agent Loop。每次调用模型前，Planner 组装<strong>系统提示词、对话消息和本轮工具定义</strong>。B04 标准新建任务在这套机制里按阶段选择资料和工具。以下以本地 B04 版本为例。</p>
+    <div class="ask-user-example">
+      <button type="button" class="context-choice ask-user-trigger" aria-controls="ask-user-preview" aria-expanded="false">函数 <code>ask_user</code></button>
+      <div id="ask-user-preview" class="ask-user-preview" role="region" aria-label="犬夜叉首轮 ask_user 请求与返回" tabindex="0" hidden>
+        <h3>输入给模型的内容</h3>
+        <div class="ctx-table"><table>
+          <thead><tr><th scope="col">Gemini 请求字段</th><th scope="col">模型从这里知道什么</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>systemInstruction</code></th><td data-label="模型从这里知道什么"><strong>这轮要先确认结构。</strong>系统指令要求用 <code>ask_user</code> 问一道选择题，沿用目录里的 ID，用中文简述实物区别，并允许用户自由填写。这里也带了 USEIT 通用规则和 <code>physical-design</code> 技能正文。</td></tr>
+            <tr><th scope="row"><code>contents[0]</code></th><td data-label="模型从这里知道什么"><strong>用户想做什么。</strong>原话是「帮我做个犬夜叉主题的双亚克力制品」。模型从这里知道主题是犬夜叉，但“双亚克力”具体指什么结构还不清楚。</td></tr>
+            <tr><th scope="row"><code>contents[1]</code></th><td data-label="模型从这里知道什么"><strong>当前有哪些候选。</strong>Python 写入「项目计划为空，还没有选定制品」，并给出三个目录选项。比如 <code>acrylic-multi-insert-standee</code> 是前后两片插在同一个底座上，<code>acrylic-standee</code> 是单插片配底座，<code>acrylic-keychain</code> 是无底座的挂件。这条消息虽然也标为 <code>role: "user"</code>，内容由 Python 生成。</td></tr>
+            <tr><th scope="row"><code>tools[].functionDeclarations</code></th><td data-label="模型从这里知道什么"><strong>提问卡怎么填。</strong><code>ask_user</code> 要求填写 <code>prompt</code> 和 <code>kind</code>。这轮是单选，所以 <code>kind</code> 填 <code>choose</code>，<code>options</code> 里每项要有 <code>id</code> 和 <code>label</code>，还可以填写 <code>description</code>。同一请求也提供了回复、查找工具包、加载工具包和读资料的工具定义。</td></tr>
+          </tbody>
+        </table></div>
+        <h3>模型返回的函数调用</h3>
+        <pre><code>{
+  "functionCall": {
+    "name": "ask_user",
+    "args": {
+      "kind": "choose",
+      "prompt": "你想制作哪种结构形式的犬夜叉主题亚克力制品？",
+      "options": [
+        {
+          "id": "acrylic-multi-insert-standee",
+          "label": "双插层景立牌",
+          "description": "前后两层立牌插在同一共用底座上，呈现前后错落的景深与立体场景效果"
+        },
+        {
+          "id": "acrylic-standee",
+          "label": "单层亚克力立牌",
+          "description": "单个立牌插片搭配底座，结构精简，亦可通过双面或夹层印刷呈现细节"
+        },
+        {
+          "id": "acrylic-keychain",
+          "label": "亚克力挂件",
+          "description": "便携悬挂的钥匙扣/包挂，无需底座，小巧易携带"
+        }
+      ],
+      "default_option_id": "acrylic-multi-insert-standee",
+      "allow_free_text": true,
+      "free_text_placeholder": "其他结构或具体想法（如摇摇乐、流沙亚克力等）"
+    }
+  }
+}</code></pre>
+      </div>
+    </div>
     <div class="ctx-table"><table aria-label="模型请求的上下文来源">
       <thead><tr><th scope="col">来源</th><th scope="col">谁准备、放在哪里</th><th scope="col">犬夜叉双亚克力案例</th></tr></thead>
       <tbody>
@@ -655,20 +705,63 @@ document.addEventListener('click', async event => {
 });
 
 function setContextPanel(group, id) {
-  for (const option of group.querySelectorAll('.context-choice')) {
+  for (const option of group.querySelectorAll('.context-choice:not(.ask-user-trigger)')) {
     const panel = document.getElementById(option.getAttribute('aria-controls'));
     const expanded = panel.id === id;
     option.setAttribute('aria-expanded', String(expanded));
     panel.hidden = !expanded;
   }
+  if (group.contains(askUserExample) && id !== 'context-architecture') closeAskUserPreview();
 }
 
-for (const option of document.querySelectorAll('.context-choice')) {
+for (const option of document.querySelectorAll('.context-choice:not(.ask-user-trigger)')) {
   option.addEventListener('click', () => {
     const expanded = option.getAttribute('aria-expanded') === 'true';
     setContextPanel(option.closest('.context-switcher'), expanded ? null : option.getAttribute('aria-controls'));
   });
 }
+
+const askUserExample = document.querySelector('.ask-user-example');
+const askUserTrigger = askUserExample.querySelector('button');
+const askUserPreview = document.getElementById('ask-user-preview');
+let askUserPreviewPinned = false;
+
+function showAskUserPreview() {
+  askUserPreview.hidden = false;
+  askUserTrigger.setAttribute('aria-expanded', 'true');
+}
+
+function closeAskUserPreview() {
+  askUserPreviewPinned = false;
+  askUserPreview.hidden = true;
+  askUserTrigger.setAttribute('aria-expanded', 'false');
+}
+
+askUserTrigger.addEventListener('pointerenter', event => {
+  if (event.pointerType === 'mouse') showAskUserPreview();
+});
+askUserExample.addEventListener('pointerleave', () => {
+  if (!askUserPreviewPinned && !askUserPreview.contains(document.activeElement)) closeAskUserPreview();
+});
+askUserTrigger.addEventListener('click', () => {
+  if (askUserPreviewPinned) {
+    closeAskUserPreview();
+    return;
+  }
+  askUserPreviewPinned = true;
+  showAskUserPreview();
+});
+askUserExample.addEventListener('focusout', event => {
+  if (!askUserExample.contains(event.relatedTarget)) closeAskUserPreview();
+});
+document.addEventListener('pointerdown', event => {
+  if (!askUserExample.contains(event.target)) closeAskUserPreview();
+});
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || askUserPreview.hidden) return;
+  if (askUserPreview.contains(document.activeElement)) askUserTrigger.focus();
+  closeAskUserPreview();
+});
 
 const notes = document.querySelectorAll('.draggable-note');
 let noteLayer = 100;
