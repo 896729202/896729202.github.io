@@ -199,24 +199,6 @@
       </ol>
     </section>
     </div>
-    <div class="ctx-table"><table aria-label="模型请求的上下文来源">
-      <thead><tr><th scope="col">来源</th><th scope="col">谁准备、放在哪里</th><th scope="col">犬夜叉双亚克力案例</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">系统工作规则</th><td data-label="请求中的位置">Python 将通用规则和本轮阶段指令拼入系统提示词，对应 Gemini 的 <code>systemInstruction</code>。</td><td data-label="案例">“双亚克力”有歧义，阶段指令要求先确认结构。</td></tr>
-        <tr><th scope="row">Skill</th><td data-label="请求中的位置">技能目录列出可读技能。已加载的 <code>SKILL.md</code> 正文也会进入同一份系统提示词。</td><td data-label="案例"><code>physical-design</code> 提供透明板材、观看距离和前后片遮挡等设计知识。</td></tr>
-        <tr><th scope="row">用户消息与对话历史</th><td data-label="请求中的位置">消息列表包含用户原话、此前的模型回复、工具调用及回执。</td><td data-label="案例">首轮带上“帮我做个犬夜叉主题的双亚克力制品”。后续轮次还会带上用户的选款结果。</td></tr>
-        <tr><th scope="row">项目与产品资料</th><td data-label="请求中的位置">Python 每轮生成环境快照，并以 <code>user</code> 角色追加到消息列表。内容由程序生成。</td><td data-label="案例">选款前提供候选款式。选定双插立牌后，提供该款的宽、高、板厚、片数、间距及允许范围。</td></tr>
-        <tr><th scope="row">本轮工具定义</th><td data-label="请求中的位置">工具名、用途和参数通过独立的 <code>tools</code> 字段传入。</td><td data-label="案例">选款时可用 <code>ask_user</code>。选定双插后提供 <code>create_multi_insert_standee</code>，供模型提交计划。</td></tr>
-      </tbody>
-    </table></div>
-    <h3>从选款到制作，每一步由谁负责？</h3>
-    <ol>
-      <li><strong>选款。</strong>Python 根据用户原话、项目状态和选款记录决定本轮给什么。款式有歧义时，模型用候选资料向用户提问。阶段判断在程序内完成，无需额外的模型调用。</li>
-      <li><strong>建计划。</strong>用户选定双插立牌后，模型按该款规格提交主题、片数和用户明确提出的参数，例如 4 mm 板厚。工具在保存时按目录补齐未指定的宽、高和片间距，校验后生成 <code>insert-1</code>、<code>insert-2</code>。</li>
-      <li><strong>写指令与制作。</strong>标准新建任务进入 B04 workflow。模型按已确定的插片编号和规格为前后两片写生图指令，workflow 接着安排生图、装配、切线、白墨核验和三维预览。</li>
-    </ol>
-    <p>B04 的分阶段改动集中在系统规则、产品资料和工具定义。<code>physical-design</code> 继续提供设计知识。其他品类以及未命中 B04 标准新建条件的任务走通用规划。</p>
-    <p>12 月 9 日的犬夜叉对照中，两版首轮都在确认结构，输入从 <strong>19,641 降到 8,099 token</strong>。该次改后样本在用户选款后仍有一轮规格查询，因此首轮变短和到计划保存的总耗时要分别看。<a href="#b04-pair-04">查看犬夜叉逐轮对照</a></p>
   </section>
   </div>
   <div class="context-switcher measured">
