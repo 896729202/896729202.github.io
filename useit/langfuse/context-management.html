@@ -104,9 +104,28 @@
 .ask-user-transition::after{width:.55em;height:.55em;border-inline-end:2px solid;border-block-end:2px solid;transform:rotate(45deg);margin-block-end:.35rem}
 .ask-user-next{padding:clamp(.9rem,3vw,1.4rem);border:1px solid var(--u-border);border-block-start:2px solid var(--u-accent);border-radius:10px;background:var(--u-paper);overflow-wrap:anywhere}
 .ask-user-next h3{margin:0 0 .65rem}
-.ask-user-next ol{margin:0;padding-inline-start:1.6em}
-.ask-user-next li+li{margin-block-start:.75rem}
-.ask-user-next li::marker{color:var(--u-accent);font-weight:700}
+.ask-user-next-flow{--flow-line:var(--u-accent);--flow-gap:1.5rem}
+.ask-user-flow-node{padding:.8rem 1rem;border:1px solid var(--u-border);border-radius:8px;background:var(--u-paper)}
+.ask-user-flow-node p,.ask-user-flow-node ul,.ask-user-flow-node ol{margin:.35rem 0 0}
+.ask-user-flow-node ul,.ask-user-flow-node ol{padding-inline-start:1.4em}
+.ask-user-flow-node li+li{margin-block-start:.3rem}
+.ask-user-flow-node h4,.ask-user-flow-node h5{margin:0;color:inherit;font-size:1rem}
+.ask-user-flow-arrow{height:var(--flow-gap);display:grid;justify-items:center;align-items:end;color:var(--flow-line);background:linear-gradient(var(--flow-line),var(--flow-line)) center top/1px calc(100% - .45rem) no-repeat}
+.ask-user-flow-arrow::after{content:"";width:.45rem;height:.45rem;border-inline-end:2px solid;border-block-end:2px solid;transform:translateY(-.4rem) rotate(45deg)}
+.ask-user-tool-choice,.ask-user-flow-saved{background:var(--u-soft)}
+.ask-user-branches{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.ask-user-branches>.ask-user-flow-node{position:relative}
+.ask-user-branches>.ask-user-flow-node::before,.ask-user-branches>.ask-user-flow-node::after{content:"";position:absolute;left:50%;width:1px;height:calc(var(--flow-gap) / 2);background:var(--flow-line)}
+.ask-user-branches>.ask-user-flow-node::before{bottom:100%}
+.ask-user-branches>.ask-user-flow-node::after{top:100%}
+.ask-user-fork-line,.ask-user-join-line{height:calc(var(--flow-gap) / 2);margin-inline:calc(25% - .25rem);background:linear-gradient(var(--flow-line),var(--flow-line)) center/1px 100% no-repeat}
+.ask-user-fork-line{border-block-end:1px solid var(--flow-line);margin-block-end:calc(var(--flow-gap) / 2)}
+.ask-user-join-line{border-block-start:1px solid var(--flow-line);margin-block-start:calc(var(--flow-gap) / 2)}
+@media(max-width:600px){
+  .ask-user-branches{grid-template-columns:1fr;gap:.6rem}
+  .ask-user-branches>.ask-user-flow-node::before,.ask-user-branches>.ask-user-flow-node::after{display:none}
+  .ask-user-fork-line,.ask-user-join-line{margin:0 auto;border:0;height:var(--flow-gap);width:1px;background:var(--flow-line)}
+}
 @media(min-width:761px){.context-plan .input-sources thead th:first-child{width:16%}.context-plan .input-sources thead th:nth-child(2){width:15%}.context-plan .input-sources thead th:nth-child(3){width:42%}}
 </style></head><body class="useit useit-home-page"><a class="skip-link" href="#main">跳到主要内容</a><header class="site-header"><div class="header-inner">
 <a class="brand" href="../../index.html" aria-label="896729202 知识手记首页"><span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h5c2.4 0 4 1.4 4 3v14c0-2-1.6-3-4-3H3zM21 4h-5c-2.4 0-4 1.4-4 3v14c0-2 1.6-3 4-3h5z"/></svg></span><span class="brand-name">896729202<span class="brand-divider">/</span><span class="brand-sub">知识手记</span></span></a>
@@ -189,13 +208,47 @@
       </div>
     </div>
     <div class="ask-user-transition" aria-hidden="true">用户点击「双插层景立牌」</div>
-    <section class="ask-user-next" aria-labelledby="ask-user-next-title">
+    <section class="ask-user-next ask-user-next-flow" aria-labelledby="ask-user-next-title">
       <h3 id="ask-user-next-title">用户点了「双插层景立牌」之后呢？</h3>
-      <ol>
-        <li><strong>程序收到按钮的产品 ID</strong> <code>acrylic-multi-insert-standee</code>，核对它确实来自刚刚展示的选项，记住选项。</li>
-        <li><strong>程序组装下一次模型请求。</strong><code>messages</code> 保留「犬夜叉」的原始需求，并带上用户选中双插的回执。程序还会追加这款立牌的参数范围和默认值，比如板厚、插片数和间距。<code>system_prompt</code> 随之切成「结构已确认，接下来建计划」，<code>tools</code> 提供建计划工具。</li>
-        <li><strong>模型提交计划后，程序补齐参数并保存。</strong>模型负责写主题、设计简述和用户明确指定的参数。程序补齐未指定的尺寸，校验后返回前后两个插片目标 <code>insert-1</code>、<code>insert-2</code>，供后续写生图指令使用。</li>
-      </ol>
+      <div class="ask-user-flow-node">
+        <h4>Python 核对并记住选项</h4>
+        <p>程序收到 <code>acrylic-multi-insert-standee</code>，核对这个产品 ID 来自刚才展示的选项。</p>
+      </div>
+      <div class="ask-user-flow-arrow" aria-hidden="true"></div>
+      <div class="ask-user-flow-node">
+        <h4>Python 组装下一次模型请求</h4>
+        <ul>
+          <li><code>messages</code> 保留「犬夜叉」原话和选款回执，并带上双插规格、参数范围和默认值，例如板厚、插片数和间距。</li>
+          <li><code>system_prompt</code> 切成「结构已确认，接下来建计划」。</li>
+          <li><code>tools</code> 提供建计划工具 <code>create_multi_insert_standee</code> 和资料读取工具 <code>read</code>。</li>
+        </ul>
+      </div>
+      <div class="ask-user-flow-arrow" aria-hidden="true"></div>
+      <div class="ask-user-flow-node ask-user-tool-choice">
+        <h4>模型返回工具名和参数</h4>
+        <p>模型根据当前资料决定直接提交计划，还是先查询这一款的规格。</p>
+      </div>
+      <div class="ask-user-fork-line" aria-hidden="true"></div>
+      <div class="ask-user-branches">
+        <div class="ask-user-flow-node">
+          <h5>资料够 · 直接建计划</h5>
+          <p>模型返回 <code>create_multi_insert_standee</code>，提交犬夜叉主题、设计简述和用户明确指定的参数。</p>
+        </div>
+        <div class="ask-user-flow-node">
+          <h5>觉得缺资料 · 先查规格</h5>
+          <ol>
+            <li>模型返回 <code>read</code>，指定要读的双插规格。</li>
+            <li>Python 执行查询，把结果作为工具回执发给模型。</li>
+            <li>模型读到规格后，再返回 <code>create_multi_insert_standee</code>，提交同样的计划字段。</li>
+          </ol>
+        </div>
+      </div>
+      <div class="ask-user-join-line" aria-hidden="true"></div>
+      <div class="ask-user-flow-arrow" aria-hidden="true"></div>
+      <div class="ask-user-flow-node ask-user-flow-saved">
+        <h4>Python 建计划、补参数、校验并保存</h4>
+        <p>两条路径都在这里保存计划。程序按目录补齐未指定的尺寸，校验后返回 <code>insert-1</code> 和 <code>insert-2</code>，供后续写前后两片的生图指令。</p>
+      </div>
     </section>
     </div>
   </section>
