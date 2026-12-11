@@ -91,11 +91,22 @@
 .context-input-heading{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem 1.25rem}
 .context-input-heading .context-choice{font-size:1rem}
 .context-input-group .context-panel{margin-block:1.25rem 2rem}
-.ask-user-example{position:relative;margin-block:1rem}
+.ask-user-flow{max-width:52rem;margin:1.25rem auto 1.75rem}
+.ask-user-example{position:relative;text-align:center}
 .ask-user-preview{position:absolute;z-index:5;inset-inline-start:0;top:100%;box-sizing:border-box;width:min(100%,52rem);max-height:min(34rem,65dvh);overflow:auto;padding:1rem;border:1px solid var(--u-border);border-radius:10px;background:var(--u-paper);box-shadow:0 12px 34px #0003}
+.ask-user-preview{text-align:start}
 .ask-user-preview h3:first-child{margin-top:0}
 .ask-user-preview pre{margin-bottom:0;white-space:pre-wrap;overflow-wrap:anywhere}
 @media(min-width:761px){.ask-user-preview th:first-child{width:30%}}
+.ask-user-transition{display:grid;justify-items:center;gap:.3rem;margin:.3rem auto;color:var(--u-accent);font-size:.875rem;font-weight:650;text-align:center}
+.ask-user-transition::before,.ask-user-transition::after{content:"";display:block}
+.ask-user-transition::before{width:1px;height:1rem;background:currentColor}
+.ask-user-transition::after{width:.55em;height:.55em;border-inline-end:2px solid;border-block-end:2px solid;transform:rotate(45deg);margin-block-end:.35rem}
+.ask-user-next{padding:clamp(.9rem,3vw,1.4rem);border:1px solid var(--u-border);border-block-start:2px solid var(--u-accent);border-radius:10px;background:var(--u-paper);overflow-wrap:anywhere}
+.ask-user-next h3{margin:0 0 .65rem}
+.ask-user-next ol{margin:0;padding-inline-start:1.6em}
+.ask-user-next li+li{margin-block-start:.75rem}
+.ask-user-next li::marker{color:var(--u-accent);font-weight:700}
 @media(min-width:761px){.context-plan .input-sources thead th:first-child{width:16%}.context-plan .input-sources thead th:nth-child(2){width:15%}.context-plan .input-sources thead th:nth-child(3){width:42%}}
 </style></head><body class="useit useit-home-page"><a class="skip-link" href="#main">跳到主要内容</a><header class="site-header"><div class="header-inner">
 <a class="brand" href="../../index.html" aria-label="896729202 知识手记首页"><span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h5c2.4 0 4 1.4 4 3v14c0-2-1.6-3-4-3H3zM21 4h-5c-2.4 0-4 1.4-4 3v14c0-2 1.6-3 4-3h5z"/></svg></span><span class="brand-name">896729202<span class="brand-divider">/</span><span class="brand-sub">知识手记</span></span></a>
@@ -132,6 +143,7 @@
   <section id="context-architecture" class="context-panel measured" aria-labelledby="context-architecture-title" hidden>
     <h2 id="context-architecture-title">USEIT Agent 的上下文架构</h2>
     <p>所有品类共用一套 Agent Loop。每次调用模型前，Planner 组装<strong>系统提示词、对话消息和本轮工具定义</strong>。B04 标准新建任务在这套机制里按阶段选择资料和工具。以下以本地 B04 版本为例。</p>
+    <div class="ask-user-flow">
     <div class="ask-user-example">
       <button type="button" class="context-choice ask-user-trigger" aria-controls="ask-user-preview" aria-expanded="false">函数 <code>ask_user</code></button>
       <div id="ask-user-preview" class="ask-user-preview" role="region" aria-label="犬夜叉首轮 ask_user 请求与返回" tabindex="0" hidden>
@@ -176,6 +188,16 @@
   }
 }</code></pre>
       </div>
+    </div>
+    <div class="ask-user-transition" aria-hidden="true">用户点击「双插层景立牌」</div>
+    <section class="ask-user-next" aria-labelledby="ask-user-next-title">
+      <h3 id="ask-user-next-title">用户点了「双插层景立牌」之后呢？</h3>
+      <ol>
+        <li><strong>程序收到按钮的产品 ID</strong> <code>acrylic-multi-insert-standee</code>，核对它确实来自刚刚展示的选项，然后记下这个选择。这一步由 Python 完成。</li>
+        <li><strong>程序组装下一次模型请求。</strong><code>messages</code> 保留「犬夜叉」的原始需求，并带上用户选中双插的回执。程序还会追加这款立牌的参数范围和默认值，比如板厚、插片数和间距。<code>system_prompt</code> 随之切成「结构已确认，接下来建计划」，<code>tools</code> 提供建计划工具。</li>
+        <li><strong>模型提交计划后，程序补齐参数并保存。</strong>模型负责写主题、设计简述和用户明确指定的参数。程序补齐未指定的尺寸，校验后返回前后两个插片目标 <code>insert-1</code>、<code>insert-2</code>，供后续写生图指令使用。</li>
+      </ol>
+    </section>
     </div>
     <div class="ctx-table"><table aria-label="模型请求的上下文来源">
       <thead><tr><th scope="col">来源</th><th scope="col">谁准备、放在哪里</th><th scope="col">犬夜叉双亚克力案例</th></tr></thead>
