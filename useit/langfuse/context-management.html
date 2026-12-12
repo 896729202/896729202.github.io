@@ -92,6 +92,12 @@
 .context-input-heading .context-choice{font-size:1rem}
 .context-input-group .context-panel{margin-block:1.25rem 2rem}
 .ask-user-flow{max-width:52rem;margin:1.25rem auto 1.75rem}
+.intake-start{text-align:center;padding:1rem;background:color-mix(in srgb,var(--u-accent) 6%,var(--u-paper));border:1px solid var(--u-border);border-radius:10px}
+.intake-start small{color:var(--u-accent);font-weight:700;letter-spacing:.08em}
+.intake-start p{margin:.25rem 0;font-size:1.15rem;font-weight:700}
+.intake-caption{text-align:center;font-size:.88rem;margin:.6rem auto;color:var(--u-accent)}
+.intake-step .ask-user-trigger{white-space:normal;justify-content:center;max-width:100%;line-height:1.5}
+.intake-step pre{font-size:.9rem;line-height:1.8}
 .ask-user-example{position:relative;text-align:center}
 .ask-user-preview{position:absolute;z-index:5;inset-inline-start:0;top:100%;box-sizing:border-box;width:min(100%,52rem);max-height:min(34rem,65dvh);overflow:auto;padding:1rem;border:1px solid var(--u-border);border-radius:10px;background:var(--u-paper);box-shadow:0 12px 34px #0003}
 .ask-user-preview{text-align:start}
@@ -162,6 +168,56 @@
   <section id="context-architecture" class="context-panel measured" aria-labelledby="context-architecture-title" hidden>
     <h2 id="context-architecture-title">USEIT Agent 的上下文架构</h2>
     <div class="ask-user-flow">
+    <div class="intake-start"><small>B04 · 用户输入</small><p>帮我做个犬夜叉主题的双亚克力制品</p></div>
+    <p class="intake-caption">前两步由 Python 判断，模型调用 0 次。悬停查看伪代码，点击可固定。</p>
+    <div class="ask-user-transition" aria-hidden="true"></div>
+    <div class="ask-user-example intake-step">
+      <button type="button" class="context-choice ask-user-trigger" aria-controls="intake-scope" aria-expanded="false">第一层硬编码判断 · 能走快捷流程吗？</button>
+      <div id="intake-scope" class="ask-user-preview" role="region" aria-label="快捷流程条件伪代码" tabindex="0" hidden>
+        <h3>先排除需要完整规划的任务</h3>
+        <pre><code>原话 = 最近一条用户消息，去掉首尾空格
+
+如果 快捷流程关闭 或 缺少项目、任务编号
+    → 通用规划
+如果 已有制品、交付计划或正在编辑的目标
+    → 通用规划
+如果 带附件、图片或来自画布编辑等特殊入口
+    → 通用规划
+如果 原话为空、超过 160 字符或开头不匹配新建用语
+    → 通用规划
+
+去掉句末标点，单独提取目录支持的板厚要求
+如果 剩余文字含修改、其他品类、多件、特殊工艺或分句
+    → 通用规划
+否则 → 继续判断结构</code></pre>
+        <p><strong>本例通过。</strong>空项目、无附件，「帮我做」匹配新建用语，「犬夜叉」是主题。</p>
+      </div>
+    </div>
+    <div class="ask-user-transition">通过 · 简短的新建需求</div>
+    <div class="ask-user-example intake-step">
+      <button type="button" class="context-choice ask-user-trigger" aria-controls="intake-kind" aria-expanded="false">第二层硬编码判断 · 结构说清楚了吗？</button>
+      <div id="intake-kind" class="ask-user-preview" role="region" aria-label="制品结构判断伪代码" tabindex="0" hidden>
+        <h3>看用户有没有说清插片结构</h3>
+        <pre><code>如果 只匹配一次多插款式，且在句尾
+    例如「做个犬夜叉双插片立牌」
+    → 结构明确，准备建计划
+否则如果 句尾匹配「双亚克力制品」等模糊说法
+    且没有指定插片款式或板厚
+    → 结构待确认，准备选项
+否则 → 通用规划
+
+如果 客户端缺少制作工具、目录缺少多插款式
+    或 需要确认时可选款式少于两种
+    → 通用规划</code></pre>
+        <p><strong>本例需要问。</strong>「双亚克力」没有说明怎么装。指定「双插片立牌」就能跳过这道结构选择题。</p>
+      </div>
+    </div>
+    <div class="ask-user-transition">结构待确认 · 本例进入提问流程</div>
+    <div class="ask-user-flow-node">
+      <h4>Python 组装首轮请求</h4>
+      <p>带上原话和目录里的双插立牌、单插立牌、挂件三个选项。系统提示词要求只问一道结构选择题，并提供 <code>ask_user</code> 等工具的参数说明。</p>
+    </div>
+    <div class="ask-user-transition">第一次调用 Gemini · 模型写出问题和选项，返回工具调用</div>
     <div class="ask-user-example">
       <button type="button" class="context-choice ask-user-trigger" aria-controls="ask-user-preview" aria-expanded="false">函数 <code>ask_user</code></button>
       <div id="ask-user-preview" class="ask-user-preview" role="region" aria-label="犬夜叉首轮 ask_user 请求与返回" tabindex="0" hidden>
@@ -762,7 +818,7 @@ function setContextPanel(group, id) {
     option.setAttribute('aria-expanded', String(expanded));
     panel.hidden = !expanded;
   }
-  if (group.contains(askUserExample) && id !== 'context-architecture') closeAskUserPreview();
+  if (group.querySelector('.ask-user-example') && id !== 'context-architecture') closeFlowPreviews();
 }
 
 for (const option of document.querySelectorAll('.context-choice:not(.ask-user-trigger)')) {
@@ -772,13 +828,22 @@ for (const option of document.querySelectorAll('.context-choice:not(.ask-user-tr
   });
 }
 
-const askUserExample = document.querySelector('.ask-user-example');
+const flowClosers = [];
+function closeFlowPreviews() { for (const close of flowClosers) close(); }
+for (const askUserExample of document.querySelectorAll('.ask-user-example')) {
+flowClosers.push(closeAskUserPreview);
 const askUserTrigger = askUserExample.querySelector('button');
-const askUserPreview = document.getElementById('ask-user-preview');
+const askUserPreview = askUserExample.querySelector('.ask-user-preview');
 let askUserPreviewPinned = false;
 
 function showAskUserPreview() {
   askUserPreview.hidden = false;
+  const bounds = askUserTrigger.getBoundingClientRect();
+  const below = innerHeight - bounds.bottom;
+  const above = below < 340 && bounds.top > below;
+  askUserPreview.style.top = above ? 'auto' : '100%';
+  askUserPreview.style.bottom = above ? '100%' : 'auto';
+  askUserPreview.style.maxHeight = Math.max(100, Math.min(520, (above ? bounds.top : below) - 14)) + 'px';
   askUserTrigger.setAttribute('aria-expanded', 'true');
 }
 
@@ -789,7 +854,7 @@ function closeAskUserPreview() {
 }
 
 askUserTrigger.addEventListener('pointerenter', event => {
-  if (event.pointerType === 'mouse') showAskUserPreview();
+  if (event.pointerType === 'mouse' && !document.querySelector('.ask-user-preview:not([hidden])')) showAskUserPreview();
 });
 askUserExample.addEventListener('pointerleave', () => {
   if (!askUserPreviewPinned && !askUserPreview.contains(document.activeElement)) closeAskUserPreview();
@@ -813,6 +878,8 @@ document.addEventListener('keydown', event => {
   if (askUserPreview.contains(document.activeElement)) askUserTrigger.focus();
   closeAskUserPreview();
 });
+
+}
 
 const notes = document.querySelectorAll('.draggable-note');
 let noteLayer = 100;
