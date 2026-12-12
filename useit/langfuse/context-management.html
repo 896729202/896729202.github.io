@@ -108,29 +108,72 @@
 .ask-user-transition::before,.ask-user-transition::after{content:"";display:block}
 .ask-user-transition::before{width:1px;height:1rem;background:currentColor}
 .ask-user-transition::after{width:.55em;height:.55em;border-inline-end:2px solid;border-block-end:2px solid;transform:rotate(45deg);margin-block-end:.35rem}
-.ask-user-next{padding:clamp(.9rem,3vw,1.4rem);border:1px solid var(--u-border);border-block-start:2px solid var(--u-accent);border-radius:10px;background:var(--u-paper);overflow-wrap:anywhere}
-.ask-user-next h3{margin:0 0 .65rem}
-.ask-user-next-flow{--flow-line:var(--u-accent);--flow-gap:1.5rem}
-.ask-user-flow-node{padding:.8rem 1rem;border:1px solid var(--u-border);border-radius:8px;background:var(--u-paper)}
-.ask-user-flow-node p,.ask-user-flow-node ul,.ask-user-flow-node ol{margin:.35rem 0 0}
-.ask-user-flow-node ul,.ask-user-flow-node ol{padding-inline-start:1.4em}
-.ask-user-flow-node li+li{margin-block-start:.3rem}
-.ask-user-flow-node h4,.ask-user-flow-node h5{margin:0;color:inherit;font-size:1rem}
-.ask-user-flow-arrow{height:var(--flow-gap);display:grid;justify-items:center;align-items:end;color:var(--flow-line);background:linear-gradient(var(--flow-line),var(--flow-line)) center top/1px calc(100% - .45rem) no-repeat}
-.ask-user-flow-arrow::after{content:"";width:.45rem;height:.45rem;border-inline-end:2px solid;border-block-end:2px solid;transform:translateY(-.4rem) rotate(45deg)}
-.ask-user-tool-choice,.ask-user-flow-saved{background:var(--u-soft)}
-.ask-user-branches{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
-.ask-user-branches>.ask-user-flow-node{position:relative}
-.ask-user-branches>.ask-user-flow-node::before,.ask-user-branches>.ask-user-flow-node::after{content:"";position:absolute;left:50%;width:1px;height:calc(var(--flow-gap) / 2);background:var(--flow-line)}
-.ask-user-branches>.ask-user-flow-node::before{bottom:100%}
-.ask-user-branches>.ask-user-flow-node::after{top:100%}
-.ask-user-fork-line,.ask-user-join-line{height:calc(var(--flow-gap) / 2);margin-inline:calc(25% - .25rem);background:linear-gradient(var(--flow-line),var(--flow-line)) center/1px 100% no-repeat}
-.ask-user-fork-line{border-block-end:1px solid var(--flow-line);margin-block-end:calc(var(--flow-gap) / 2)}
-.ask-user-join-line{border-block-start:1px solid var(--flow-line);margin-block-start:calc(var(--flow-gap) / 2)}
-@media(max-width:600px){
-  .ask-user-branches{grid-template-columns:1fr;gap:.6rem}
-  .ask-user-branches>.ask-user-flow-node::before,.ask-user-branches>.ask-user-flow-node::after{display:none}
-  .ask-user-fork-line,.ask-user-join-line{margin:0 auto;border:0;height:var(--flow-gap);width:1px;background:var(--flow-line)}
+
+.af-pseudo,.af-pseudo code{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.86rem;line-height:1.75}
+.af-jumps{display:flex;justify-content:center;gap:.5rem 1.3rem;flex-wrap:wrap;margin:.85rem 0;font-size:.9rem}
+.af-jumps a{color:var(--u-accent)}
+.af-map,.af-view,.af-node{scroll-margin-top:118px}
+.context-plan .af-map .af-loop{margin-top:1rem;font-size:.92rem}
+.af-sibling{cursor:pointer;white-space:nowrap;flex-shrink:0;border:1px solid var(--u-border);color:var(--u-accent);background:var(--u-paper);border-radius:6px;padding:.3rem .48rem;font:inherit}
+.af-note .note-handle strong{margin-inline-end:auto}
+.context-plan .af-intro,.context-plan .af-help{margin-inline:auto;max-width:none;text-wrap:pretty}
+.af-map,.af-node{border:1px solid var(--u-border);background:var(--u-paper);padding:clamp(.9rem,2.5vw,1.35rem);border-radius:12px;overflow-wrap:anywhere}
+.af-map{margin-top:1.25rem}
+.af-map h3{font-size:1.04rem;margin:0 0 .9rem}
+.af-parts,.af-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem}
+.af-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.2rem 1rem}
+.af-parts>div{background:var(--u-soft);padding:.8rem;border-radius:8px;display:flex;flex-direction:column;gap:.2rem;font-size:.9rem}
+.af-parts code,.af-meta b,.af-field strong{color:var(--u-accent)}
+.af-parts small,.af-meta span,.af-foot,.af-field small{font-size:.8rem;color:var(--u-muted);font-weight:400}
+.af-parts small{margin-top:auto}
+.context-plan .af-map p,.context-plan .af-node p,.context-plan .af-field p{margin:0;line-height:1.65}
+.context-plan .af-map details,.context-plan .af-node details{margin:.85rem 0 0;font-size:.9rem}
+.af-map summary,.af-node summary{width:fit-content}
+.context-plan .af-map details p,.context-plan .af-node details p{margin-top:.45rem}
+.af-pick{display:flex;align-items:stretch;gap:5px;background:var(--u-soft);padding:5px;border-radius:10px;margin-top:1.45rem;flex-wrap:wrap}
+.af-pick button,.af-open{cursor:pointer;font:inherit;font-size:.92rem;line-height:1.45;font-weight:650;color:var(--u-accent);border:1px solid transparent;padding:.62rem .9rem;border-radius:7px;background:transparent}
+.af-pick button{flex:1 1 12rem}
+.af-pick button[aria-pressed=true]{background:var(--u-paper);border-color:var(--u-border);box-shadow:0 2px 5px #0000000a}
+.af-pick button[aria-pressed=true]::before{content:"● ";font-size:.72em}
+.af-intro,.af-help{font-size:.88rem;color:var(--u-muted);text-align:center}
+.af-node{border-inline-start:3px solid var(--u-accent)}
+.af-meta,.af-actions{display:flex;flex-wrap:wrap;gap:.55rem 1rem;align-items:center;justify-content:space-between;font-variant-numeric:tabular-nums}
+.af-meta b{font-size:.85rem;letter-spacing:.04em}
+.af-node h4{margin:.38rem 0;font-size:1.15rem;line-height:1.45}
+.af-actions{justify-content:flex-start;gap:.6rem;margin-top:.9rem}
+.af-open{background:var(--u-paper);border-color:var(--u-border)}
+.af-in{color:#fff;background:#17695d;border-color:#17695d}
+.af-open:hover,.af-open[aria-expanded=true]{border-color:var(--u-accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--u-accent) 22%,transparent)}
+.af-host,.af-focus{border-radius:7px;background:var(--u-soft);padding:.65rem .85rem;line-height:1.7;font-size:.92rem}
+.af-host{margin-top:1rem}
+.af-image{border-inline-start-color:#bd7e27}
+.af-end{border-inline-start-color:#ad6437}
+.af-branch{margin:.8rem 0 0 1.3rem;padding-inline-start:.9rem;border-inline-start:1px dashed var(--u-border)}
+.af-branch .af-node{border:1px dashed var(--u-border)}
+.af-result{display:grid;grid-template-columns:minmax(0,32%) 1fr;align-items:center;gap:1.15rem;margin:.7rem 0}
+.af-result img{display:block;width:100%;border-radius:8px}
+.af-note{width:min(32rem,calc(100vw - 24px));max-height:min(40rem,calc(100dvh - 32px));font-weight:400;font-size:.92rem;text-align:start;line-height:1.6;box-shadow:0 14px 46px #0002}
+.af-note .note-handle{padding:.7rem .9rem;font-size:.88rem;line-height:1.4;color:var(--u-accent)}
+.af-note .note-handle strong::before{content:"⠿ ";opacity:.75}
+.af-note .note-content{padding:1rem;overscroll-behavior:contain}
+.af-note .note-close{min-width:32px;min-height:32px;flex-shrink:0}
+.af-count{font-size:.82rem;color:var(--u-muted);margin-bottom:.6rem}
+.af-note h5{margin:1rem 0 .1rem;font:600 .85rem/1.6 ui-monospace,monospace;color:var(--u-muted)}
+.af-field{padding:.65rem 0;border-bottom:1px solid var(--u-border)}
+.af-field small{display:inline-block;margin-inline-start:.25rem}
+.af-node pre,.af-note .note-content pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;background:var(--u-soft);color:inherit;padding:.8rem;border-radius:6px;margin:.55rem 0}
+.af-node pre code,.af-map code,.af-node code{white-space:normal;overflow-wrap:anywhere}
+.af-node pre code{white-space:pre-wrap;padding:0}
+.af-view[hidden]{display:none}
+@media(max-width:650px){
+ .af-parts,.af-grid,.af-result{grid-template-columns:1fr}
+ .af-parts>div{display:block}
+ .af-parts code{margin-left:.6rem}
+ .af-result img{max-width:280px;margin:auto}
+ .af-branch{margin-left:.4rem;padding-left:.6rem}
+ .af-actions{gap:.35rem}
+ .af-open{flex:1;padding:.6rem .15rem;font-size:.85rem}
+ .af-note .note-handle{font-size:.81rem}
 }
 @media(min-width:761px){.context-plan .input-sources thead th:first-child{width:16%}.context-plan .input-sources thead th:nth-child(2){width:15%}.context-plan .input-sources thead th:nth-child(3){width:42%}}
 </style></head><body class="useit useit-home-page"><a class="skip-link" href="#main">跳到主要内容</a><header class="site-header"><div class="header-inner">
@@ -140,7 +183,7 @@
   <nav class="crumb" aria-label="当前位置"><a href="../index.html#langfuse">USEIT</a><span>/</span><a href="index.html">Langfuse</a><span>/</span>长上下文管理</nav>
   <div class="context-switcher context-input-group">
   <header class="report-hero">
-    <p class="eyebrow">更新于 <time datetime="2026-12-09">2026.12.09</time> · 本地版本对照</p>
+    <p class="eyebrow">更新于 <time datetime="2026-12-12">2026.12.12</time> · 本地版本对照</p>
     <div class="context-input-heading"><h1>长上下文管理</h1><button type="button" class="context-choice" aria-controls="current-context-input" aria-expanded="false">当前上下文输入方案</button><button type="button" class="context-choice" aria-controls="context-architecture" aria-expanded="false">上下文架构</button></div>
     <p><a href="#cost">制作与规划费用</a> · <a href="#canvas-receipt">画布回执精简</a> · <a href="#overview">四项上下文方案</a> · <a href="#evaluation">验收方法</a></p>
   </header>
@@ -169,7 +212,8 @@
     <h2 id="context-architecture-title">USEIT Agent 的上下文架构</h2>
     <div class="ask-user-flow">
     <div class="intake-start"><small>B04 · 用户输入</small><p>帮我做个犬夜叉主题的双亚克力制品</p></div>
-    <p class="intake-caption">前两步由 Python 判断，模型调用 0 次。悬停查看伪代码，点击可固定。</p>
+    <nav class="af-jumps" aria-label="架构图目录"><a href="#af-fields">请求结构</a><a href="#af-record">逐轮实测</a><a href="#af-current">当前源码</a><a href="#af-product">三维结果</a></nav>
+    <p class="intake-caption">B04 快捷流程 · 前两步由同一个 Python 函数判断，不调用模型。悬停或点击看伪代码。</p>
     <div class="ask-user-transition" aria-hidden="true"></div>
     <div class="ask-user-example intake-step">
       <button type="button" class="context-choice ask-user-trigger" aria-controls="intake-scope" aria-expanded="false">第一层硬编码判断 · 能走快捷流程吗？</button>
@@ -212,95 +256,378 @@
         <p><strong>本例需要问。</strong>「双亚克力」没有说明怎么装。指定「双插片立牌」就能跳过这道结构选择题。</p>
       </div>
     </div>
-    <div class="ask-user-transition">结构待确认 · 本例进入提问流程</div>
-    <div class="ask-user-flow-node">
-      <h4>Python 组装首轮请求</h4>
-      <p>带上原话和目录里的双插立牌、单插立牌、挂件三个选项。系统提示词要求只问一道结构选择题，并提供 <code>ask_user</code> 等工具的参数说明。</p>
+    <div class="ask-user-transition">结构待确认 · 开始组装首轮请求</div><div class="af-map" id="af-fields">
+<h3>一次 Gemini 规划请求包含什么？</h3>
+<div class="af-parts">
+<div><b>01　系统指令</b><code>system_prompt</code><p>工作规则、当前步骤、技能说明</p><small>→ systemInstruction</small></div>
+<div><b>02　对话与项目状态</b><code>messages</code><p>原话、历史调用、工具回执、本轮项目快照</p><small>→ contents[].parts[]</small></div>
+<div><b>03　可调用工具</b><code>tools</code><p>函数名、用途和参数格式（JSON Schema）</p><small>→ tools[].functionDeclarations[]</small></div>
+</div>
+<p class="af-loop"><b>模型返回</b>　<code>functionCall</code> 指定工具名和参数 → <b>Python 执行</b> → 将结果作为 <code>functionResponse</code> 带入下一轮。</p>
+<details><summary>为什么统计表有七项？看源码如何拆分和重组</summary>
+<p><strong>七项是评测时的分类。</strong>调用方还指定模型和工具选择方式等配置。以下按 Gemini 常规请求展示字段对应关系，省略 SDK 包装和传输细节。</p>
+<div class="af-grid">
+<div class="af-field"><strong>① 系统工作规则 → systemInstruction</strong><p>身份、语气、项目操作边界及本轮任务。选款时要求先问结构，建计划时要求保留用户指定参数。</p></div><div class="af-field"><strong>② 技能说明 → 同一个 systemInstruction</strong><p>可发现的技能目录加上已加载的 physical-design 正文，讲用途、视觉、材料、结构、工艺和验收。评测脚本从 “## Discoverable Skills” 标题处切开计数。技能没有单独的 API 字段，选款分流由 Python 执行。</p></div><div class="af-field"><strong>③ 工具定义 → tools[].functionDeclarations[]</strong><p>只列本轮允许模型调用的工具。每项包含 name、description、parameters。定义说明怎么填，模型在返回的 args 里填写实际值。</p></div><div class="af-field"><strong>④ 项目与候选产品 → contents · user / text</strong><p>Python 每轮重建一条环境消息，放在 messages 末尾。标为 user，来源是程序。它含计划、当前制品、候选或规格、语言要求。上一轮快照不会作为历史逐轮累加。</p></div><div class="af-field"><strong>⑤ 用户消息 → contents · user / text</strong><p>用户亲自输入的需求。用户点击选项产生的结果归入工具回执。</p></div><div class="af-field"><strong>⑥ 此前模型回复与调用 → contents · model</strong><p>USEIT 保存 assistant 文本和 tool_calls，转成 text 和 functionCall。下一轮可据此知道先前问过什么、调用了哪个工具。</p></div><div class="af-field"><strong>⑦ 工具回执 → contents · functionResponse</strong><p>Python 将 tool 消息与对应的调用配对。包含选择结果、查到的规格、计划是否保存等。回执由工具执行后产生。</p></div></div>
+<p>“分项与回执差额”是分开计数与实际请求统计的差值，没有第八段提示词。下方各轮列出七项字符数，整轮 token 直接取模型用量回执。</p>
+<h4>以第 2 轮为例，看看各段怎样拼起来</h4>
+<p>下面是 Python 调用前的简化结构。历史提问与选择回执靠同一个调用 ID 配对。最后一条 user 是项目快照。</p>
+<pre class="af-pseudo"><code>system_prompt = 通用规则 + 建计划要求 + 技能目录与正文
+messages = [
+  {role: "user",      content: "帮我做个犬夜叉主题的双亚克力制品"},
+  {role: "assistant", tool_calls: [{id: "A", name: "ask_user", args: 结构选择题}]},
+  {role: "tool",      tool_call_id: "A", content: "已选双插层景立牌"},
+  {role: "user",      content: 当前项目状态 + 双插规格摘要 + 回复语言}
+]
+tools = [提问, 建计划, 回复, 列出工具包, 加载工具包, 读取资料]  # 每项含参数定义
+
+模型返回 → read(双插款式路径)
+程序执行 → 得到规格
+第 3 轮 → 保留原话和历史，追加 read 调用与回执，末尾重建项目快照</code></pre>
+<h4>源码阅读顺序</h4>
+<ol>
+<li><code>agent/agent_loop/context/product_preload.py</code> · <code>_b04_request()</code> 判断范围与结构，<code>accept_b04_intake_answer()</code> 核对所选 ID。</li>
+<li><code>agent/agent_loop/planning/planner.py</code> · <code>plan_one_turn()</code> 先选本轮工具，再组装系统指令和消息，调用 <code>call_with_tools_stream(..., tool_choice="auto")</code>。提示词指导模型选工具，代码仍会检查调用是否在允许范围内。</li>
+<li><code>capabilities/b04_stage_tools.py</code> · <code>scope_b04_tool_definitions()</code> 筛选工具。新版的 <code>bind_b04_artwork_slots()</code> 还把已保存的插片编号写入生图参数定义。</li>
+<li><code>context/prompt.py</code> · <code>build_system_prompt()</code> 拼接规则、<code>_b04_step_instructions()</code> 和技能。<code>models/session.py</code> 的 <code>get_skills_prompt()</code> 提供已加载的技能正文。</li>
+<li><code>context/messages.py</code> · <code>build_planning_chat_messages()</code> 还原历史，末尾加 <code>context/environment.py</code> 组装的项目快照。</li>
+<li><code>execution/actions/ask_user.py</code> 和 <code>project_plan.py</code> 执行提问和计划写入。<code>product_workflows/multi_insert_standee.py</code> 根据保存结果推进制作。以上相对路径均从 <code>agent/agent_loop/</code> 开始。</li>
+</ol></details></div>
+    <div class="af-pick" role="group" aria-label="选择架构版本">
+      <button type="button" aria-controls="af-record" aria-pressed="true">犬夜叉实测 · 12 月 9 日</button>
+      <button type="button" aria-controls="af-current" aria-pressed="false">当前源码 · 12 月 12 日</button>
     </div>
-    <div class="ask-user-transition">第一次调用 Gemini · 模型写出问题和选项，返回工具调用</div>
-    <div class="ask-user-example">
-      <button type="button" class="context-choice ask-user-trigger" aria-controls="ask-user-preview" aria-expanded="false">函数 <code>ask_user</code></button>
-      <div id="ask-user-preview" class="ask-user-preview" role="region" aria-label="犬夜叉首轮 ask_user 请求与返回" tabindex="0" hidden>
-        <h3>输入给模型的内容</h3>
-        <div class="ctx-table"><table>
-          <thead><tr><th scope="col">Gemini 请求字段</th><th scope="col">模型从这里知道什么</th></tr></thead>
-          <tbody>
-            <tr><th scope="row"><code>systemInstruction</code></th><td data-label="模型从这里知道什么"><strong>这轮要先确认结构。</strong>系统指令要求用 <code>ask_user</code> 问一道选择题，沿用目录里的 ID，用中文简述实物区别，并允许用户自由填写。这里也带了 USEIT 通用规则和 <code>physical-design</code> 技能正文。</td></tr>
-            <tr><th scope="row"><code>contents[0]</code></th><td data-label="模型从这里知道什么"><strong>用户想做什么。</strong>原话是「帮我做个犬夜叉主题的双亚克力制品」。模型从这里知道主题是犬夜叉，但“双亚克力”具体指什么结构还不清楚。</td></tr>
-            <tr><th scope="row"><code>contents[1]</code></th><td data-label="模型从这里知道什么"><strong>当前有哪些候选。</strong>Python 写入「项目计划为空，还没有选定制品」，并给出三个目录选项。比如 <code>acrylic-multi-insert-standee</code> 是前后两片插在同一个底座上，<code>acrylic-standee</code> 是单插片配底座，<code>acrylic-keychain</code> 是无底座的挂件。这条消息虽然也标为 <code>role: "user"</code>，内容由 Python 生成。</td></tr>
-            <tr><th scope="row"><code>tools[].functionDeclarations</code></th><td data-label="模型从这里知道什么"><strong>提问卡怎么填。</strong><code>ask_user</code> 要求填写 <code>prompt</code> 和 <code>kind</code>。这轮是单选，所以 <code>kind</code> 填 <code>choose</code>，<code>options</code> 里每项要有 <code>id</code> 和 <code>label</code>，还可以填写 <code>description</code>。同一请求也提供了回复、查找工具包、加载工具包和读资料的工具定义。</td></tr>
-          </tbody>
-        </table></div>
-        <h3>模型返回的函数调用</h3>
-        <pre><code>{
-  "functionCall": {
-    "name": "ask_user",
-    "args": {
-      "kind": "choose",
-      "prompt": "你想制作哪种结构形式的犬夜叉主题亚克力制品？",
-      "options": [
+    <p class="af-help">电脑上拖动标题栏可并排看输入与返回，手机上点窗口内的「看返回」或「看输入」切换。</p>
+    <div id="af-record" class="af-view"><p class="af-intro"><strong>2026.12.09 · 本地实测</strong>　版本 5df174c6 · Gemini 3.8 Flash<br>确认结构 → 查规格 → 存计划 → 写生图指令 → 并行生图 → 本地三维预览</p><div class="ask-user-transition">Python 组装首轮请求</div><div class="af-node " id="turn-1">
+    <div class="af-meta"><b>第 1 轮</b><span>输入 8,099 · 输出 935 token · 8.55 秒</span></div>
+    <h4>先问用户要哪种结构</h4><p>模型返回一道选择题。Python 调用 <code>ask_user</code> 后，界面才会显示按钮。</p>
+    <div class="af-actions"><button type="button" class="af-open af-in" aria-controls="flow-1-in" aria-expanded="false" aria-haspopup="dialog">发给模型<span aria-hidden="true"> ↗</span></button>
+    <div class="draggable-note af-note" id="flow-1-in" role="dialog" aria-labelledby="flow-1-in-title" hidden>
+      <div class="note-handle" tabindex="0"><strong id="flow-1-in-title">第 1 轮 · 先问用户要哪种结构 · 发给模型</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭发给模型">×</button></div>
+      <div class="note-content"><div class="af-count">犬夜叉实测 · 本轮输入 8,099 token · 模型等待 8.55 秒</div><p class="af-focus">结构还没定。只给候选区别，不开放建计划工具。</p><h5>system_prompt → systemInstruction</h5><div class="af-field"><strong>系统工作规则 <small>7,441 字符</small></strong><p>通用身份、回复语气、写入前核对目标、保存后才能报成功。<b>本轮要求</b>　只问一道结构选择题，使用目录的原始 ID。用用户的语言解释实物差别，保留主题，并允许自由填写。</p></div><div class="af-field"><strong>技能说明 <small>3,585 字符</small></strong><p>技能目录和 physical-design 正文，涵盖材料、结构、视觉、工艺与交付。四轮都带了同一份。</p></div><h5>messages → contents</h5><div class="af-field"><strong>用户原话 · user <small>16 字符</small></strong><p>「帮我做个犬夜叉主题的双亚克力制品」</p></div><div class="af-field"><strong>此前模型调用 · assistant <small>0 字符</small></strong><p>无。</p></div><div class="af-field"><strong>工具回执 · tool <small>0 字符</small></strong><p>无。</p></div><div class="af-field"><strong>末尾项目快照 · user（Python 写入） <small>2,376 字符</small></strong><p>空项目，尚无计划。可选双插层景立牌（前后两片共用底座）、单层立牌（单片配底座）、亚克力挂件（悬挂，无底座）。</p></div><h5>tools → functionDeclarations</h5><div class="af-field"><strong>本轮 5 个工具的定义 <small>16,017 字符</small></strong><p>提问、回复用户、列出工具包、加载工具包、读资料。</p></div><details><summary>查看函数名及必填参数</summary><pre><code>ask_user(prompt, kind)
+respond_to_user(message)
+list_packs()
+load_pack(pack_name)
+read(paths)</code></pre><p>括号中仅列顶层必填项，实际定义还含用途、可选参数和取值限制。</p></details><p class="af-foot">中文摘要。字符数按本地评测脚本分组，工具及历史调用按序列化文本计数。</p></div>
+    </div><button type="button" class="af-open af-out" aria-controls="flow-1-out" aria-expanded="false" aria-haspopup="dialog">模型返回<span aria-hidden="true"> ↗</span></button>
+    <div class="draggable-note af-note" id="flow-1-out" role="dialog" aria-labelledby="flow-1-out-title" hidden>
+      <div class="note-handle" tabindex="0"><strong id="flow-1-out-title">第 1 轮 · 先问用户要哪种结构 · 模型返回</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭模型返回">×</button></div>
+      <div class="note-content"><div class="af-count">犬夜叉实测 · 本轮输出 935 token · 模型等待 8.55 秒</div><p class="af-focus">请用户选结构。三项分别是双插层景立牌、单层亚克力立牌、亚克力挂件。默认推荐双插，允许自由输入。</p><div class="af-field"><strong>下一步由程序执行</strong><p>Python 执行 ask_user，前端展示选项。下一轮才会有用户的选择。</p></div><h5>从下一轮历史还原的调用</h5><pre><code>{
+  &quot;functionCall&quot;: {
+    &quot;name&quot;: &quot;ask_user&quot;,
+    &quot;args&quot;: {
+      &quot;kind&quot;: &quot;choose&quot;,
+      &quot;allow_free_text&quot;: true,
+      &quot;default_option_id&quot;: &quot;acrylic-multi-insert-standee&quot;,
+      &quot;free_text_placeholder&quot;: &quot;其他结构或具体想法（如摇摇乐、流沙亚克力等）&quot;,
+      &quot;options&quot;: [
         {
-          "id": "acrylic-multi-insert-standee",
-          "label": "双插层景立牌",
-          "description": "前后两层立牌插在同一共用底座上，呈现前后错落的景深与立体场景效果"
+          &quot;label&quot;: &quot;双插层景立牌&quot;,
+          &quot;description&quot;: &quot;前后两层立牌插在同一共用底座上，呈现前后错落的景深与立体场景效果&quot;,
+          &quot;id&quot;: &quot;acrylic-multi-insert-standee&quot;
         },
         {
-          "id": "acrylic-standee",
-          "label": "单层亚克力立牌",
-          "description": "单个立牌插片搭配底座，结构精简，亦可通过双面或夹层印刷呈现细节"
+          &quot;id&quot;: &quot;acrylic-standee&quot;,
+          &quot;description&quot;: &quot;单个立牌插片搭配底座，结构精简，亦可通过双面或夹层印刷呈现细节&quot;,
+          &quot;label&quot;: &quot;单层亚克力立牌&quot;
         },
         {
-          "id": "acrylic-keychain",
-          "label": "亚克力挂件",
-          "description": "便携悬挂的钥匙扣/包挂，无需底座，小巧易携带"
+          &quot;description&quot;: &quot;便携悬挂的钥匙扣/包挂，无需底座，小巧易携带&quot;,
+          &quot;id&quot;: &quot;acrylic-keychain&quot;,
+          &quot;label&quot;: &quot;亚克力挂件&quot;
         }
       ],
-      "default_option_id": "acrylic-multi-insert-standee",
-      "allow_free_text": true,
-      "free_text_placeholder": "其他结构或具体想法（如摇摇乐、流沙亚克力等）"
+      &quot;prompt&quot;: &quot;你想制作哪种结构形式的犬夜叉主题亚克力制品？&quot;
     }
   }
-}</code></pre>
-      </div>
-    </div>
-    <div class="ask-user-transition" aria-hidden="true">用户点击「双插层景立牌」</div>
-    <section class="ask-user-next ask-user-next-flow" aria-labelledby="ask-user-next-title">
-      <h3 id="ask-user-next-title">用户点了「双插层景立牌」之后呢？</h3>
-      <div class="ask-user-flow-node">
-        <h4>Python 组装下一次模型请求</h4>
-        <ul>
-          <li><code>messages</code> 保留「犬夜叉」原话和选款回执，并带上双插规格、参数范围和默认值，例如板厚、插片数和间距。</li>
-          <li><code>system_prompt</code> 切成「结构已确认，接下来建计划」。</li>
-          <li><code>tools</code> 提供建计划工具 <code>create_multi_insert_standee</code> 和资料读取工具 <code>read</code>。</li>
-        </ul>
-      </div>
-      <div class="ask-user-flow-arrow" aria-hidden="true"></div>
-      <div class="ask-user-flow-node ask-user-tool-choice">
-        <h4>模型返回工具名和参数</h4>
-        <p>模型根据当前资料决定直接提交计划，还是先查询这一款的规格。</p>
-      </div>
-      <div class="ask-user-fork-line" aria-hidden="true"></div>
-      <div class="ask-user-branches">
-        <div class="ask-user-flow-node">
-          <h5>资料够 · 直接建计划</h5>
-          <p>模型返回 <code>create_multi_insert_standee</code>，提交犬夜叉主题、设计简述和用户明确指定的参数。</p>
-        </div>
-        <div class="ask-user-flow-node">
-          <h5>觉得缺资料 · 先查规格</h5>
-          <ol>
-            <li>模型返回 <code>read</code>，指定要读的双插规格。</li>
-            <li>Python 执行查询，把结果作为工具回执发给模型。</li>
-            <li>模型读到规格后，再返回 <code>create_multi_insert_standee</code>，提交同样的计划字段。</li>
-          </ol>
-        </div>
-      </div>
-      <div class="ask-user-join-line" aria-hidden="true"></div>
-      <div class="ask-user-flow-arrow" aria-hidden="true"></div>
-      <div class="ask-user-flow-node ask-user-flow-saved">
-        <h4>Python 建计划、补参数、校验并保存</h4>
-        <p>两条路径都在这里保存计划。程序按目录补齐未指定的尺寸，校验后返回 <code>insert-1</code> 和 <code>insert-2</code>，供后续写前后两片的生图指令。</p>
-      </div>
-    </section>
+}</code></pre><p class="af-foot">按 Gemini functionCall 格式展示名称和参数。省略调用 ID 等元数据。输出 token 是整轮回执数，不能用这段 JSON 的长度反推。</p></div>
+    </div></div>
+    <div class="af-host"><strong>选择回执</strong>　测试端选择「双插层景立牌」。下一轮会带上这次选择，Python 把三款候选换成双插的规格摘要。</div></div><div class="ask-user-transition"></div><div class="af-node " id="turn-2">
+    <div class="af-meta"><b>第 2 轮</b><span>输入 9,894 · 输出 533 token · 5.85 秒</span></div>
+    <h4>读取双插立牌的完整规格</h4><p>模型已收到尺寸范围，仍选择调用 <code>read</code> 查询单款。工具表也允许它直接提交计划。</p>
+    <div class="af-actions"><button type="button" class="af-open af-in" aria-controls="flow-2-in" aria-expanded="false" aria-haspopup="dialog">发给模型<span aria-hidden="true"> ↗</span></button>
+    <div class="draggable-note af-note" id="flow-2-in" role="dialog" aria-labelledby="flow-2-in-title" hidden>
+      <div class="note-handle" tabindex="0"><strong id="flow-2-in-title">第 2 轮 · 读取双插立牌的完整规格 · 发给模型</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭发给模型">×</button></div>
+      <div class="note-content"><div class="af-count">犬夜叉实测 · 本轮输入 9,894 token · 模型等待 5.85 秒</div><p class="af-focus">用户选择双插后，候选清单换成该款规格摘要，并开放建计划工具。</p><h5>system_prompt → systemInstruction</h5><div class="af-field"><strong>系统工作规则 <small>7,497 字符</small></strong><p>通用身份、回复语气、写入前核对目标、保存后才能报成功。<b>本轮要求</b>　结构已确认。用 project_plan_write 和 new_standee 建计划，保留插片数量及用户明确提出的规格。缺少必要资料时才读单款目录，其余默认值由程序补齐。</p></div><div class="af-field"><strong>技能说明 <small>3,585 字符</small></strong><p>技能目录和 physical-design 正文，涵盖材料、结构、视觉、工艺与交付。四轮都带了同一份。</p></div><h5>messages → contents</h5><div class="af-field"><strong>用户原话 · user <small>16 字符</small></strong><p>「帮我做个犬夜叉主题的双亚克力制品」</p></div><div class="af-field"><strong>此前模型调用 · assistant <small>524 字符</small></strong><p>ask_user</p></div><div class="af-field"><strong>工具回执 · tool <small>154 字符</small></strong><p>测试端选择了双插层景立牌，选中 ID 为 acrylic-multi-insert-standee。</p></div><div class="af-field"><strong>末尾项目快照 · user（Python 写入） <small>2,721 字符</small></strong><p>项目仍为空，已选多插亚克力立牌。目录宽 20–300 mm、高 20–400 mm、厚 2–5 mm、可做 2–5 片、层距 4–30 mm。目录默认 80 × 120 mm、厚 3 mm、3 片、层距 8 mm。双插要求填写 2 片。</p></div><details><summary>按真实顺序看历史消息</summary><pre><code>用户原话 → ask_user → 选中双插层景立牌 → 本轮项目快照</code></pre></details><h5>tools → functionDeclarations</h5><div class="af-field"><strong>本轮 6 个工具的定义 <small>18,568 字符</small></strong><p>提问、保存计划、回复用户、列出工具包、加载工具包、读资料。</p></div><details><summary>查看函数名及必填参数</summary><pre><code>ask_user(prompt, kind)
+project_plan_write(mode, new_standee)
+respond_to_user(message)
+list_packs()
+load_pack(pack_name)
+read(paths)</code></pre><p>括号中仅列顶层必填项，实际定义还含用途、可选参数和取值限制。</p></details><p class="af-foot">中文摘要。字符数按本地评测脚本分组，工具及历史调用按序列化文本计数。</p></div>
+    </div><button type="button" class="af-open af-out" aria-controls="flow-2-out" aria-expanded="false" aria-haspopup="dialog">模型返回<span aria-hidden="true"> ↗</span></button>
+    <div class="draggable-note af-note" id="flow-2-out" role="dialog" aria-labelledby="flow-2-out-title" hidden>
+      <div class="note-handle" tabindex="0"><strong id="flow-2-out-title">第 2 轮 · 读取双插立牌的完整规格 · 模型返回</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭模型返回">×</button></div>
+      <div class="note-content"><div class="af-count">犬夜叉实测 · 本轮输出 533 token · 模型等待 5.85 秒</div><p class="af-focus">要求读取多插立牌这一款的目录。模型返回了路径，12,444 字符的规格要等 Python 读取后才有。</p><div class="af-field"><strong>下一步由程序执行</strong><p>Python 读取指定路径，把读到的内容作为 read 的工具回执写回历史。</p></div><h5>从下一轮历史还原的调用</h5><pre><code>{
+  &quot;functionCall&quot;: {
+    &quot;name&quot;: &quot;read&quot;,
+    &quot;args&quot;: {
+      &quot;paths&quot;: [
+        &quot;catalog/merchandise/acrylic-multi-insert-standee&quot;
+      ]
+    }
+  }
+}</code></pre><p class="af-foot">按 Gemini functionCall 格式展示名称和参数。省略调用 ID 等元数据。输出 token 是整轮回执数，不能用这段 JSON 的长度反推。</p></div>
+    </div></div>
+    <div class="af-host"><strong>查询回执</strong>　Python 查回 12,444 字符。第 3 轮仍有同样的 6 个工具，输入多了 5,179 token。</div><details><summary>有了尺寸，为什么还查？</summary><p>摘要已列尺寸，但没有列全工艺选项。通用目录说明要求选用 ID 时查询，阶段指令又要求只在缺资料时查询。记录能确认发出了 read，无法断定哪句话触发了查询。</p></details></div><div class="ask-user-transition"></div><div class="af-node " id="turn-3">
+    <div class="af-meta"><b>第 3 轮</b><span>输入 15,073 · 输出 740 token · 6.53 秒</span></div>
+    <h4>提交前后片的制作计划</h4><p>模型返回 <code>project_plan_write</code>，指定双插、透明留边和 UV 印刷。尺寸和插片编号随后由程序确定。</p>
+    <div class="af-actions"><button type="button" class="af-open af-in" aria-controls="flow-3-in" aria-expanded="false" aria-haspopup="dialog">发给模型<span aria-hidden="true"> ↗</span></button>
+    <div class="draggable-note af-note" id="flow-3-in" role="dialog" aria-labelledby="flow-3-in-title" hidden>
+      <div class="note-handle" tabindex="0"><strong id="flow-3-in-title">第 3 轮 · 提交前后片的制作计划 · 发给模型</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭发给模型">×</button></div>
+      <div class="note-content"><div class="af-count">犬夜叉实测 · 本轮输入 15,073 token · 模型等待 6.53 秒</div><p class="af-focus">比上一轮多 5,179 个输入 token。系统指令、技能、项目摘要和六个工具都没变，新增的是 read 调用与规格回执。</p><h5>system_prompt → systemInstruction</h5><div class="af-field"><strong>系统工作规则 <small>7,497 字符</small></strong><p>通用身份、回复语气、写入前核对目标、保存后才能报成功。<b>本轮要求</b>　仍然要求建立双插计划。沿用已读取的同款规格，保留用户的片数和定制要求，不必重复查询。</p></div><div class="af-field"><strong>技能说明 <small>3,585 字符</small></strong><p>技能目录和 physical-design 正文，涵盖材料、结构、视觉、工艺与交付。四轮都带了同一份。</p></div><h5>messages → contents</h5><div class="af-field"><strong>用户原话 · user <small>16 字符</small></strong><p>「帮我做个犬夜叉主题的双亚克力制品」</p></div><div class="af-field"><strong>此前模型调用 · assistant <small>644 字符</small></strong><p>ask_user → read</p></div><div class="af-field"><strong>工具回执 · tool <small>12,599 字符</small></strong><p>保留选款回执。查询返回 12,444 字符，含工艺可用性、参数范围与适配要求。例如透明留边和满版出血可选，这一款不开放椴木工艺。</p></div><div class="af-field"><strong>末尾项目快照 · user（Python 写入） <small>2,721 字符</small></strong><p>项目仍为空，已选双插。保留上一轮的尺寸范围、默认值和双插要求。新查到的完整规格在工具回执里。</p></div><details><summary>按真实顺序看历史消息</summary><pre><code>用户原话 → ask_user → 选中双插层景立牌 → read → 返回双插款完整规格 → 本轮项目快照</code></pre></details><h5>tools → functionDeclarations</h5><div class="af-field"><strong>本轮 6 个工具的定义 <small>18,568 字符</small></strong><p>提问、保存计划、回复用户、列出工具包、加载工具包、读资料。</p></div><details><summary>查看函数名及必填参数</summary><pre><code>ask_user(prompt, kind)
+project_plan_write(mode, new_standee)
+respond_to_user(message)
+list_packs()
+load_pack(pack_name)
+read(paths)</code></pre><p>括号中仅列顶层必填项，实际定义还含用途、可选参数和取值限制。</p></details><p class="af-foot">中文摘要。字符数按本地评测脚本分组，工具及历史调用按序列化文本计数。</p></div>
+    </div><button type="button" class="af-open af-out" aria-controls="flow-3-out" aria-expanded="false" aria-haspopup="dialog">模型返回<span aria-hidden="true"> ↗</span></button>
+    <div class="draggable-note af-note" id="flow-3-out" role="dialog" aria-labelledby="flow-3-out-title" hidden>
+      <div class="note-handle" tabindex="0"><strong id="flow-3-out-title">第 3 轮 · 提交前后片的制作计划 · 模型返回</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭模型返回">×</button></div>
+      <div class="note-content"><div class="af-count">犬夜叉实测 · 本轮输出 740 token · 模型等待 6.53 秒</div><p class="af-focus">提交一个新制品。前片是犬夜叉，后片是御神木与残月樱花。明确填了 2 片、透明留边、UV 印刷，没填宽高、厚度或层距。</p><div class="af-field"><strong>下一步由程序执行</strong><p>Python 检查产品、片数和工艺，补齐默认值并保存。最终尺寸与编号见下一轮的输入。</p></div><h5>从下一轮历史还原的调用</h5><pre><code>{
+  &quot;functionCall&quot;: {
+    &quot;name&quot;: &quot;project_plan_write&quot;,
+    &quot;args&quot;: {
+      &quot;new_standee&quot;: {
+        &quot;product_id&quot;: &quot;acrylic-multi-insert-standee&quot;,
+        &quot;category_id&quot;: &quot;merchandise&quot;,
+        &quot;crafts&quot;: [
+          {
+            &quot;craft_id&quot;: &quot;acrylic-print-mode&quot;,
+            &quot;params&quot;: {
+              &quot;mode&quot;: &quot;clear-border&quot;
+            }
+          },
+          {
+            &quot;craft_id&quot;: &quot;print-method&quot;,
+            &quot;params&quot;: {
+              &quot;method&quot;: &quot;UV 印刷&quot;
+            }
+          }
+        ],
+        &quot;standard_manufacturing&quot;: true,
+        &quot;title&quot;: &quot;犬夜叉双插层景亚克力立牌&quot;,
+        &quot;product_parameters&quot;: {
+          &quot;insertCount&quot;: 2
+        },
+        &quot;brief&quot;: &quot;《犬夜叉》主题双插层景亚克力立牌。前插片为犬夜叉手持铁碎牙的人物立绘，后插片为战国时代御神木与残月樱花背景，两片错落插在共用透明底座上，营造前后纵深的立体场景感。&quot;
+      },
+      &quot;mode&quot;: &quot;create&quot;
+    }
+  }
+}</code></pre><p class="af-foot">按 Gemini functionCall 格式展示名称和参数。省略调用 ID 等元数据。输出 token 是整轮回执数，不能用这段 JSON 的长度反推。</p></div>
+    </div></div>
+    <div class="af-host"><strong>保存回执</strong>　计划第 1 版已保存。画板 63 × 95 mm，厚 3 mm，层距 8 mm。返回前片 <code>insert-1</code>、后片 <code>insert-2</code>。</div><details><summary>目录默认 80 × 120 mm，为什么保存成 63 × 95 mm？</summary><p>用户没指定尺寸。<code>apply_acrylic_default_size()</code> 把默认长边缩到 95 mm，宽度按比例取整。用户选了双插，所以片数也从目录默认 3 片变成 2 片。</p></details></div><div class="ask-user-transition"></div><div class="af-node " id="turn-4">
+    <div class="af-meta"><b>第 4 轮</b><span>输入 19,914 · 输出 1,657 token · 13.65 秒</span></div>
+    <h4>一次写出两张图的生图指令</h4><p>模型返回 <code>tool_product_image_gen</code>。前片画犬夜叉，后片画御神木、弯月和樱花。两片共享风格，各有坐标。</p>
+    <div class="af-actions"><button type="button" class="af-open af-in" aria-controls="flow-4-in" aria-expanded="false" aria-haspopup="dialog">发给模型<span aria-hidden="true"> ↗</span></button>
+    <div class="draggable-note af-note" id="flow-4-in" role="dialog" aria-labelledby="flow-4-in-title" hidden>
+      <div class="note-handle" tabindex="0"><strong id="flow-4-in-title">第 4 轮 · 一次写出两张图的生图指令 · 发给模型</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭发给模型">×</button></div>
+      <div class="note-content"><div class="af-count">犬夜叉实测 · 本轮输入 19,914 token · 模型等待 13.65 秒</div><p class="af-focus">计划已保存。系统任务切到画稿设计，工具表用制品生图替换建计划，历史中仍带着之前查到的规格。</p><h5>system_prompt → systemInstruction</h5><div class="af-field"><strong>系统工作规则 <small>7,513 字符</small></strong><p>通用身份、回复语气、写入前核对目标、保存后才能报成功。<b>本轮要求</b>　按保存回执中的尺寸与编号设计两片画稿。印刷尺寸下角色和场景要清楚，配色统一，正面组合后给关键细节留空间。生图后的装配与核验交给程序。</p></div><div class="af-field"><strong>技能说明 <small>3,585 字符</small></strong><p>技能目录和 physical-design 正文，涵盖材料、结构、视觉、工艺与交付。四轮都带了同一份。</p></div><h5>messages → contents</h5><div class="af-field"><strong>用户原话 · user <small>16 字符</small></strong><p>「帮我做个犬夜叉主题的双亚克力制品」</p></div><div class="af-field"><strong>此前模型调用 · assistant <small>1,140 字符</small></strong><p>ask_user → read → project_plan_write</p></div><div class="af-field"><strong>工具回执 · tool <small>14,266 字符</small></strong><p>保留选款和规格回执，再加保存结果。计划为 active，执行方式 host_after_artwork，前片 insert-1、后片 insert-2，底座开槽且不印刷。要求一次提交两片的风格、内容和坐标。</p></div><div class="af-field"><strong>末尾项目快照 · user（Python 写入） <small>7,178 字符</small></strong><p>项目已有第 1 版计划。当前制品是犬夜叉双插层景亚克力立牌，画板 63 × 95 mm，板厚 3 mm，层距 8 mm，透明留边、UV 印刷。</p></div><details><summary>按真实顺序看历史消息</summary><pre><code>用户原话 → ask_user → 选中双插层景立牌 → read → 返回双插款完整规格 → project_plan_write → 保存计划，返回两片编号和尺寸 → 本轮项目快照</code></pre></details><h5>tools → functionDeclarations</h5><div class="af-field"><strong>本轮 6 个工具的定义 <small>28,747 字符</small></strong><p>提问、回复用户、列出工具包、加载工具包、读资料、制品生图。</p></div><details><summary>查看函数名及必填参数</summary><pre><code>ask_user(prompt, kind)
+respond_to_user(message)
+list_packs()
+load_pack(pack_name)
+read(paths)
+tool_product_image_gen(prompt, insert_artwork)</code></pre><p>括号中仅列顶层必填项，实际定义还含用途、可选参数和取值限制。</p></details><p class="af-foot">中文摘要。字符数按本地评测脚本分组，工具及历史调用按序列化文本计数。</p></div>
+    </div><button type="button" class="af-open af-out" aria-controls="flow-4-out" aria-expanded="false" aria-haspopup="dialog">模型返回<span aria-hidden="true"> ↗</span></button>
+    <div class="draggable-note af-note" id="flow-4-out" role="dialog" aria-labelledby="flow-4-out-title" hidden>
+      <div class="note-handle" tabindex="0"><strong id="flow-4-out-title">第 4 轮 · 一次写出两张图的生图指令 · 模型返回</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭模型返回">×</button></div>
+      <div class="note-content"><div class="af-count">犬夜叉实测 · 本轮输出 1,657 token · 模型等待 13.65 秒</div><p class="af-focus">一次提交两片的设计。共用日系赛璐璐风格和红、靛蓝、银白配色。前片为犬夜叉，后片为御神木、弯月和樱花。坐标单位为毫米，正 z 朝向观看者。</p><div class="af-field"><strong>下一步由程序执行</strong><p>Python 按两片编号拆成两个生图任务。这里只返回生图参数，图片由后面的图像模型生成。</p></div><h5>实际交给生图工具的参数</h5><pre><code>{
+  &quot;functionCall&quot;: {
+    &quot;name&quot;: &quot;tool_product_image_gen&quot;,
+    &quot;args&quot;: {
+      &quot;prompt&quot;: &quot;Classic Japanese anime fantasy art style, rich cel-shaded illustration with modern refined rendering. Palette features vivid vermilion red, deep indigo night blue, moonlight gold, silver white, and soft sakura pink. Clean sharp silhouette contours, transparent background, designed for layered acrylic standee printing.&quot;,
+      &quot;insert_artwork&quot;: [
+        {
+          &quot;x_mm&quot;: 0,
+          &quot;z_mm&quot;: 4,
+          &quot;prompt&quot;: &quot;Foreground acrylic standee insert: Full body anime illustration of Inuyasha, the half-demon youth with long flowing silver-white hair, iconic white dog ears, golden amber eyes, wearing his signature vibrant crimson Robe of the Fire-Rat (火鼠裘) and bead necklace. He grips the massive Tessaiga (铁碎牙) sword with a confident and fierce expression, standing in a dynamic ready stance. Clean crisp character contour, grounded at bottom, isolated on transparent background.&quot;,
+          &quot;face&quot;: &quot;insert-1&quot;
+        },
+        {
+          &quot;x_mm&quot;: 0,
+          &quot;z_mm&quot;: -4,
+          &quot;face&quot;: &quot;insert-2&quot;,
+          &quot;prompt&quot;: &quot;Backdrop acrylic standee insert: Atmospheric Sengoku fantasy scenic layer featuring the ancient Sacred Tree (御神木 Goshinboku) with sacred shimenawa rope, a luminous glowing crescent moon, drifting delicate cherry blossom petals (sakura), and subtle ethereal twilight mist. Taller arched backdrop composition framing the character, isolated on transparent background.&quot;
+        }
+      ],
+      &quot;deliverable_id&quot;: &quot;standee-731a112f2af1&quot;,
+      &quot;background&quot;: &quot;transparent&quot;
+    }
+  }
+}</code></pre><p class="af-foot">按 Gemini functionCall 格式展示名称和参数。省略调用 ID 等元数据。输出 token 是整轮回执数，不能用这段 JSON 的长度反推。</p></div>
+    </div></div>
+    <div class="af-host"><strong>程序校验</strong>　两张图都能对应保存的插片编号。前片 x = 0、z = 4，后片 x = 0、z = −4，前后相隔 8 mm。</div></div><div class="ask-user-transition">规划结束 · 生图工具开始执行</div><div class="af-node af-image" id="turn-images">
+    <div class="af-meta"><b>图像模型</b><span>GPT Image 2.6 Flare · 合计 28.37 秒</span></div>
+    <h4>并行生成两张透明画稿</h4><p>一次工具调用拆成两次图像请求。每次只画一片，底座与槽位交给后续工序。</p>
+    <div class="af-actions"><button type="button" class="af-open af-in" aria-controls="flow-images-in" aria-expanded="false" aria-haspopup="dialog">发给模型<span aria-hidden="true"> ↗</span></button>
+    <div class="draggable-note af-note" id="flow-images-in" role="dialog" aria-labelledby="flow-images-in-title" hidden>
+      <div class="note-handle" tabindex="0"><strong id="flow-images-in-title">图像模型 · 并行生成两张透明画稿 · 发给模型</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭发给模型">×</button></div>
+      <div class="note-content"><p class="af-focus">图像模型收到每片专用的生图请求。以下根据工具参数和源码归纳，未保存供应商完整请求报文。</p><div class="af-field"><strong>两份请求共有</strong><p>统一的画风与配色，加上透明背景、独立轮廓、底边稳定、印刷尺寸下清晰。排除底座、插槽、五金、展示样机和另一片。制品工具按规格添加画幅与工艺要求。</p></div><div class="af-field"><strong>前片 · insert-1</strong><p>犬夜叉全身、银发、红衣、手持铁碎牙，独立透明背景。</p></div><div class="af-field"><strong>后片 · insert-2</strong><p>战国时期的御神木、弯月和樱花，拱形构图，在人物身后形成框景。</p></div><div class="af-field"><strong>源码</strong><p>agent/core/standee_artwork_set.py 的 generate() 组合共同风格与单片提示词，ProductImageGenTool 按制品规格准备生图。</p></div></div>
+    </div><button type="button" class="af-open af-out" aria-controls="flow-images-out" aria-expanded="false" aria-haspopup="dialog">模型返回<span aria-hidden="true"> ↗</span></button>
+    <div class="draggable-note af-note" id="flow-images-out" role="dialog" aria-labelledby="flow-images-out-title" hidden>
+      <div class="note-handle" tabindex="0"><strong id="flow-images-out-title">图像模型 · 并行生成两张透明画稿 · 模型返回</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭模型返回">×</button></div>
+      <div class="note-content"><p class="af-focus">两次请求都返回了图片。工具分别保存原图，按插片编号交给后续工序。</p><div class="af-field"><strong>insert-1.png · 28.36 秒</strong><p>1856 × 2800 像素。输入 1,699 文本 token，输出 4,837 图像 token。</p></div><div class="af-field"><strong>insert-2.png · 23.38 秒</strong><p>1856 × 2800 像素。输入 1,671 文本 token，输出 2,723 图像 token。</p></div><div class="af-field"><strong>为什么总共只等 28.37 秒？</strong><p>两张图并行生成，耗时重叠。这里包含生图工具执行和原图保存，未把两次耗时相加。</p></div></div>
+    </div></div>
+    <div class="af-host"><strong>交给本地制作脚本</strong>　两张原图已保存。后续在本地分段运行，并非一次在线聊天的端到端计时。</div></div><div class="ask-user-transition">以下是制作与核验，未再调用规划模型</div><div id="af-product" class="af-node af-end">
+    <div class="af-meta"><b>本地成品</b><span>各环节合计 89.21 秒</span></div>
+    <div class="af-result"><a href="images/b04-project-comparison-20261209/case-04-final.webp" target="_blank" rel="noopener"><img src="images/b04-project-comparison-20261209/case-04-final.webp" loading="lazy" alt="犬夜叉双插立牌实测三维预览，点击放大"></a>
+    <div><h4>两片画稿已保存，后片遮挡待复核</h4>
+    <p>两片切线状态均为 ok，原图和母版核对通过，底座有两个槽。装配检查提示后片被前片完全遮挡。已有三维预览，仍需检查正面构图。</p>
+    <details><summary>查看总时间和用量</summary>
+    <p>输入到生图指令 38.96 秒，含主模型等待 34.59 秒。生图 28.37 秒，装配、切线与回读 11.99 秒，白墨 3.14 秒，三维渲染 6.76 秒。按未四舍五入的分段相加为 89.21 秒。</p>
+    <p>本地脚本含排队和环境准备共 370.08 秒，其中排队 223.14 秒。4 轮规划合计 56,845 token，生图 10,930 token，合计 67,775 token。</p>
+    </details></div></div>
+    <p class="af-foot">本次记录到三维预览为止，没有实测的最终聊天回复。<a href="#turn-reply">查看当前源码怎样把核验结果交回模型</a>。</p></div></div>
+    <div id="af-current" class="af-view" hidden><p class="af-intro"><strong>2026.12.12 · 本地源码示意</strong>　沿用犬夜叉原话，按阶段展示可能的调用。<br>新版用专门的立牌工具建计划，程序预填插片编号。下列参数均为示例，没有套用旧版实测数据。</p><div class="ask-user-transition">结构未明确时才问</div><div class="af-node " id="turn-ask">
+    <div class="af-meta"><b>选款</b><span>Gemini · ask_user</span></div>
+    <h4>让用户确认结构</h4><p>模型把候选写成一道选择题。Python 展示按钮、等待用户回答，核对选项 ID 后再继续。</p>
+    <div class="af-actions"><button type="button" class="af-open af-in" aria-controls="flow-ask-in" aria-expanded="false" aria-haspopup="dialog">发给模型<span aria-hidden="true"> ↗</span></button>
+    <div class="draggable-note af-note" id="flow-ask-in" role="dialog" aria-labelledby="flow-ask-in-title" hidden>
+      <div class="note-handle" tabindex="0"><strong id="flow-ask-in-title">选款 · 让用户确认结构 · 发给模型</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭发给模型">×</button></div>
+      <div class="note-content"><p class="af-focus">“双亚克力”还不能确定产品结构。本轮没有开放新建立牌工具。</p><div class="af-field"><strong>system_prompt → systemInstruction</strong><p>USEIT 通用要求和已加载的实物设计技能。要求用目录里的原始 ID 问一道结构单选题，允许自由输入。</p></div><div class="af-field"><strong>messages → contents · 原话</strong><p>帮我做个犬夜叉主题的双亚克力制品</p></div><div class="af-field"><strong>messages · 历史调用与回执</strong><p>首轮没有历史调用和工具回执。</p></div><div class="af-field"><strong>messages · 本轮环境快照</strong><p>空项目，当前目录可用的多插立牌、单插立牌、挂件及实物区别。</p></div><div class="af-field"><strong>tools · 本轮工具定义</strong><p>ask_user、respond_to_user、list_packs、load_pack、read</p></div></div>
+    </div><button type="button" class="af-open af-out" aria-controls="flow-ask-out" aria-expanded="false" aria-haspopup="dialog">模型返回<span aria-hidden="true"> ↗</span></button>
+    <div class="draggable-note af-note" id="flow-ask-out" role="dialog" aria-labelledby="flow-ask-out-title" hidden>
+      <div class="note-handle" tabindex="0"><strong id="flow-ask-out-title">选款 · 让用户确认结构 · 模型返回</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭模型返回">×</button></div>
+      <div class="note-content"><p class="af-focus">按本地源码示意调用字段，未实测这次返回。</p><pre><code>{
+  &quot;functionCall&quot;: {
+    &quot;name&quot;: &quot;ask_user&quot;,
+    &quot;args&quot;: {
+      &quot;kind&quot;: &quot;choose&quot;,
+      &quot;prompt&quot;: &quot;你想做哪种结构的犬夜叉亚克力制品？&quot;,
+      &quot;options&quot;: [
+        {
+          &quot;id&quot;: &quot;acrylic-multi-insert-standee&quot;,
+          &quot;label&quot;: &quot;双插层景立牌&quot;
+        },
+        {
+          &quot;id&quot;: &quot;acrylic-standee&quot;,
+          &quot;label&quot;: &quot;单插立牌&quot;
+        },
+        {
+          &quot;id&quot;: &quot;acrylic-keychain&quot;,
+          &quot;label&quot;: &quot;亚克力挂件&quot;
+        }
+      ],
+      &quot;allow_free_text&quot;: true
+    }
+  }
+}</code></pre><div class="af-field"><strong>程序如何处理</strong><p>选中目录里的双插项后继续建计划。用户自由补充、关闭选择题或选择其他款式时，重新按通用流程判断。</p></div></div>
+    </div></div>
+    </div><div class="ask-user-transition">用户选择双插层景立牌</div><div class="af-node " id="turn-plan">
+    <div class="af-meta"><b>建计划</b><span>Gemini · create_multi_insert_standee</span></div>
+    <h4>资料足够时，直接提交计划</h4><p>实测版要求填写 <code>project_plan_write</code> 的 <code>new_standee</code>。新版只让模型填标题、设计简述和必要参数，Python 补产品 ID、标准制作标记和默认项。</p>
+    <div class="af-actions"><button type="button" class="af-open af-in" aria-controls="flow-plan-in" aria-expanded="false" aria-haspopup="dialog">发给模型<span aria-hidden="true"> ↗</span></button>
+    <div class="draggable-note af-note" id="flow-plan-in" role="dialog" aria-labelledby="flow-plan-in-title" hidden>
+      <div class="note-handle" tabindex="0"><strong id="flow-plan-in-title">建计划 · 资料足够时，直接提交计划 · 发给模型</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭发给模型">×</button></div>
+      <div class="note-content"><p class="af-focus">快捷入口只开放一层标题。双插要保留 insertCount = 2。</p><div class="af-field"><strong>system_prompt → systemInstruction</strong><p>USEIT 通用要求和已加载的实物设计技能。根据已有目录信息直接提交计划。仅在必要参数或工艺缺少依据时才读资料。</p></div><div class="af-field"><strong>messages → contents · 原话</strong><p>帮我做个犬夜叉主题的双亚克力制品</p></div><div class="af-field"><strong>messages · 历史调用与回执</strong><p>ask_user → 用户确认双插。若已查单款规格，还会有 read 和它的回执。</p></div><div class="af-field"><strong>messages · 本轮环境快照</strong><p>选中的多插款式、宽高、板厚、插片数和层距的范围与默认值。</p></div><div class="af-field"><strong>tools · 本轮工具定义</strong><p>ask_user、respond_to_user、list_packs、load_pack、read，另加 create_multi_insert_standee。必填 title、brief，可选 product_parameters、crafts。</p></div></div>
+    </div><button type="button" class="af-open af-out" aria-controls="flow-plan-out" aria-expanded="false" aria-haspopup="dialog">模型返回<span aria-hidden="true"> ↗</span></button>
+    <div class="draggable-note af-note" id="flow-plan-out" role="dialog" aria-labelledby="flow-plan-out-title" hidden>
+      <div class="note-handle" tabindex="0"><strong id="flow-plan-out-title">建计划 · 资料足够时，直接提交计划 · 模型返回</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭模型返回">×</button></div>
+      <div class="note-content"><p class="af-focus">按本地源码示意调用字段，未实测这次返回。</p><pre><code>{
+  &quot;functionCall&quot;: {
+    &quot;name&quot;: &quot;create_multi_insert_standee&quot;,
+    &quot;args&quot;: {
+      &quot;title&quot;: &quot;犬夜叉双插立牌&quot;,
+      &quot;brief&quot;: &quot;前片犬夜叉，后片御神木与残月樱花，人物和背景错开。&quot;,
+      &quot;product_parameters&quot;: {
+        &quot;insertCount&quot;: 2
+      }
+    }
+  }
+}</code></pre><div class="af-field"><strong>程序如何处理</strong><p>project_plan.handle() 检查本轮资格，补产品 ID 并转换为内部 new_standee 结构。expand_selection() 补默认值，经校验后才保存。</p></div></div>
+    </div></div>
+    <div class="af-host"><strong>保存成功后</strong>　回执中的 geometry.insert_targets 逐片列出 ID、前后顺序、画板宽高、板厚和独立透明原稿要求。front 只表示印刷正面，不能代替插片 ID。</div></div><div class="af-branch"><div class="af-node " id="turn-read">
+    <div class="af-meta"><b>可选分支</b><span>Gemini · read</span></div>
+    <h4>需要工艺依据时，先查规格</h4><p>这次模型选择 read 就不会同时完成建计划。Python 返回资料后，下一次请求再回到上面的建计划步骤。</p>
+    <div class="af-actions"><button type="button" class="af-open af-in" aria-controls="flow-read-in" aria-expanded="false" aria-haspopup="dialog">发给模型<span aria-hidden="true"> ↗</span></button>
+    <div class="draggable-note af-note" id="flow-read-in" role="dialog" aria-labelledby="flow-read-in-title" hidden>
+      <div class="note-handle" tabindex="0"><strong id="flow-read-in-title">可选分支 · 需要工艺依据时，先查规格 · 发给模型</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭发给模型">×</button></div>
+      <div class="note-content"><p class="af-focus">与直接提交计划共用同一轮输入。这里展示另一种可能的模型返回。</p><div class="af-field"><strong>system_prompt → systemInstruction</strong><p>USEIT 通用要求和已加载的实物设计技能。只在缺少必要信息时读取相符的目录条目。</p></div><div class="af-field"><strong>messages → contents · 原话</strong><p>帮我做个犬夜叉主题的双亚克力制品</p></div><div class="af-field"><strong>messages · 历史调用与回执</strong><p>保留用户选择双插的回执。</p></div><div class="af-field"><strong>messages · 本轮环境快照</strong><p>双插款式摘要和目录路径。</p></div><div class="af-field"><strong>tools · 本轮工具定义</strong><p>ask_user、respond_to_user、list_packs、load_pack、read、create_multi_insert_standee。</p></div></div>
+    </div><button type="button" class="af-open af-out" aria-controls="flow-read-out" aria-expanded="false" aria-haspopup="dialog">模型返回<span aria-hidden="true"> ↗</span></button>
+    <div class="draggable-note af-note" id="flow-read-out" role="dialog" aria-labelledby="flow-read-out-title" hidden>
+      <div class="note-handle" tabindex="0"><strong id="flow-read-out-title">可选分支 · 需要工艺依据时，先查规格 · 模型返回</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭模型返回">×</button></div>
+      <div class="note-content"><p class="af-focus">按本地源码示意调用字段，未实测这次返回。</p><pre><code>{
+  &quot;functionCall&quot;: {
+    &quot;name&quot;: &quot;read&quot;,
+    &quot;args&quot;: {
+      &quot;paths&quot;: [
+        &quot;catalog/merchandise/acrylic-multi-insert-standee&quot;
+      ]
+    }
+  }
+}</code></pre><div class="af-field"><strong>程序如何处理</strong><p>把查询回执发回模型。匹配同款规格时保留建计划阶段的精简工具表。查询其他款式时可能回到完整规划。</p></div></div>
+    </div></div>
+    </div></div><div class="ask-user-transition">计划已保存，允许设计两片画稿</div><div class="af-node " id="turn-art">
+    <div class="af-meta"><b>设计</b><span>Gemini · tool_product_image_gen</span></div>
+    <h4>按已保存的插片编号填写创意</h4><p>程序把两片编号直接做成必填字段，模型把内容填入对应位置。</p>
+    <div class="af-actions"><button type="button" class="af-open af-in" aria-controls="flow-art-in" aria-expanded="false" aria-haspopup="dialog">发给模型<span aria-hidden="true"> ↗</span></button>
+    <div class="draggable-note af-note" id="flow-art-in" role="dialog" aria-labelledby="flow-art-in-title" hidden>
+      <div class="note-handle" tabindex="0"><strong id="flow-art-in-title">设计 · 按已保存的插片编号填写创意 · 发给模型</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭发给模型">×</button></div>
+      <div class="note-content"><p class="af-focus">插片编号来自计划。两片都可印在正面，必须按物理插片分配画稿。</p><div class="af-field"><strong>system_prompt → systemInstruction</strong><p>USEIT 通用要求和已加载的实物设计技能。根据保存回执设计风格统一、组合后主体可见的独立画稿。</p></div><div class="af-field"><strong>messages → contents · 原话</strong><p>帮我做个犬夜叉主题的双亚克力制品</p></div><div class="af-field"><strong>messages · 历史调用与回执</strong><p>用户选择、可能的规格查询、建计划调用与保存回执，含每片的 ID、顺序、画板大小和厚度。</p></div><div class="af-field"><strong>messages · 本轮环境快照</strong><p>当前制品与已保存的参数。</p></div><div class="af-field"><strong>tools · 本轮工具定义</strong><p>ask_user、respond_to_user、list_packs、load_pack、read、tool_product_image_gen。insert_artwork 下要求同时填写 insert-1 与 insert-2，每片必须填 prompt、x_mm 和 z_mm。</p></div></div>
+    </div><button type="button" class="af-open af-out" aria-controls="flow-art-out" aria-expanded="false" aria-haspopup="dialog">模型返回<span aria-hidden="true"> ↗</span></button>
+    <div class="draggable-note af-note" id="flow-art-out" role="dialog" aria-labelledby="flow-art-out-title" hidden>
+      <div class="note-handle" tabindex="0"><strong id="flow-art-out-title">设计 · 按已保存的插片编号填写创意 · 模型返回</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭模型返回">×</button></div>
+      <div class="note-content"><p class="af-focus">按本地源码示意调用字段，未实测这次返回。</p><pre><code>{
+  &quot;functionCall&quot;: {
+    &quot;name&quot;: &quot;tool_product_image_gen&quot;,
+    &quot;args&quot;: {
+      &quot;prompt&quot;: &quot;日系动画风格，红衣与靛蓝夜色，透明背景&quot;,
+      &quot;background&quot;: &quot;transparent&quot;,
+      &quot;insert_artwork&quot;: {
+        &quot;insert-1&quot;: {
+          &quot;prompt&quot;: &quot;犬夜叉红衣人物，轮廓清晰&quot;,
+          &quot;x_mm&quot;: 0,
+          &quot;z_mm&quot;: 4
+        },
+        &quot;insert-2&quot;: {
+          &quot;prompt&quot;: &quot;更高的御神木与残月，避开前景&quot;,
+          &quot;x_mm&quot;: 0,
+          &quot;z_mm&quot;: -4
+        }
+      }
+    }
+  }
+}</code></pre><div class="af-field"><strong>程序如何处理</strong><p>示例按 8 mm 层距摆放。程序检查目标、编号和坐标，缺片或重复会被拦下。通过后才提交两张生图请求。</p></div></div>
+    </div></div>
+    </div><div class="ask-user-transition">一份工具参数拆成两个生图任务</div><div class="af-node af-image" id="turn-generate">
+    <div class="af-meta"><b>生图</b><span>图像模型 · 并行</span></div>
+    <h4>每个插片各出一张原图</h4><p>两次请求分别只画本片。程序按真实插片编号保存返回的图片。</p>
+    <div class="af-actions"><button type="button" class="af-open af-in" aria-controls="flow-generate-in" aria-expanded="false" aria-haspopup="dialog">发给模型<span aria-hidden="true"> ↗</span></button>
+    <div class="draggable-note af-note" id="flow-generate-in" role="dialog" aria-labelledby="flow-generate-in-title" hidden>
+      <div class="note-handle" tabindex="0"><strong id="flow-generate-in-title">生图 · 每个插片各出一张原图 · 发给模型</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭发给模型">×</button></div>
+      <div class="note-content"><div class="af-field"><strong>共同部分</strong><p>统一画风、色彩、透明背景、稳定的下边缘。工具按产品规格补画幅和工艺约束，不画底座、插槽和其他片。</p></div><div class="af-field"><strong>按片拆分</strong><p>前片请求加犬夜叉人物，后片请求加御神木和弯月。坐标留给程序摆放。</p></div></div>
+    </div><button type="button" class="af-open af-out" aria-controls="flow-generate-out" aria-expanded="false" aria-haspopup="dialog">模型返回<span aria-hidden="true"> ↗</span></button>
+    <div class="draggable-note af-note" id="flow-generate-out" role="dialog" aria-labelledby="flow-generate-out-title" hidden>
+      <div class="note-handle" tabindex="0"><strong id="flow-generate-out-title">生图 · 每个插片各出一张原图 · 模型返回</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭模型返回">×</button></div>
+      <div class="note-content"><div class="af-field"><strong>图像模型</strong><p>每个任务应返回一份图像数据。</p></div><div class="af-field"><strong>程序</strong><p>检查尺寸、比例、透明度并保存，记录素材与插片的关系。两个任务都要有对应原图才能继续完整装配。</p></div></div>
+    </div></div>
+    </div><div class="ask-user-transition">程序按回执推进，不需要模型逐步派工</div><div class="af-node"><div class="af-meta"><b>制作与核验</b><span>Python 与编辑器</span></div><h4>装配 → 切线 → 白墨 → 核对母版 → 三维</h4>
+    <p>两片一起装入。任务仍在运行就查询原任务。逐片处理切线、插脚和槽位，核查白墨与母版，再渲染三维。失败时保留已保存的结果。</p>
+    <details><summary>查看实际调用的程序工具</summary><pre><code>canvas_product_add_batch
+  └─ 仍在运行 → canvas_product_add_status
+dieline_cut（逐片）
+canvas_white_ink（按需）
+canvas_product_inspect
+canvas3d_render</code></pre>
+    <p><code>multi_insert_standee.py</code> 的 <code>_action()</code> 选择动作，<code>_advance()</code> 根据回执推进，<code>_finish()</code> 把完成项、失败原因和待核验事项交回规划器。</p></details></div><div class="ask-user-transition">制作结束或中途停止 → 交回真实状态</div><div class="af-node " id="turn-reply">
+    <div class="af-meta"><b>交付</b><span>Gemini · respond_to_user</span></div>
+    <h4>把已完成和待检查的事项告诉用户</h4><p>最后由模型组织用户能看懂的回复。下方用犬夜叉的遮挡告警示范如何交付。</p>
+    <div class="af-actions"><button type="button" class="af-open af-in" aria-controls="flow-reply-in" aria-expanded="false" aria-haspopup="dialog">发给模型<span aria-hidden="true"> ↗</span></button>
+    <div class="draggable-note af-note" id="flow-reply-in" role="dialog" aria-labelledby="flow-reply-in-title" hidden>
+      <div class="note-handle" tabindex="0"><strong id="flow-reply-in-title">交付 · 把已完成和待检查的事项告诉用户 · 发给模型</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭发给模型">×</button></div>
+      <div class="note-content"><p class="af-focus">这步由新版源码说明。12 月 9 日的分段测试没有这轮实测输入。</p><div class="af-field"><strong>system_prompt → systemInstruction</strong><p>USEIT 通用要求和已加载的实物设计技能。按用户语言交代完成项和未完成项，遵守保存与审核规则。此时不再沿用前面的六工具设计阶段。</p></div><div class="af-field"><strong>messages → contents · 原话</strong><p>帮我做个犬夜叉主题的双亚克力制品</p></div><div class="af-field"><strong>messages · 历史调用与回执</strong><p>已执行的调用及其回执。是否已保存要依据这些记录。</p></div><div class="af-field"><strong>messages · 本轮环境快照</strong><p>_finish() 通过 stage_orchestrator_hint() 把本次结果放入下一轮环境快照。成功时说明画稿、切线、白墨、预览及警告。失败时说明停止原因和保留的结果。</p></div><div class="af-field"><strong>tools · 本轮工具定义</strong><p>使用 respond_to_user，message 里写给用户的文字。</p></div></div>
+    </div><button type="button" class="af-open af-out" aria-controls="flow-reply-out" aria-expanded="false" aria-haspopup="dialog">模型返回<span aria-hidden="true"> ↗</span></button>
+    <div class="draggable-note af-note" id="flow-reply-out" role="dialog" aria-labelledby="flow-reply-out-title" hidden>
+      <div class="note-handle" tabindex="0"><strong id="flow-reply-out-title">交付 · 把已完成和待检查的事项告诉用户 · 模型返回</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭模型返回">×</button></div>
+      <div class="note-content"><p class="af-focus">按本地源码示意调用字段，未实测这次返回。</p><pre><code>{
+  &quot;functionCall&quot;: {
+    &quot;name&quot;: &quot;respond_to_user&quot;,
+    &quot;args&quot;: {
+      &quot;message&quot;: &quot;两片画稿和三维预览已保存。检查提示前片可能完全挡住后片，建议先调整前后片的大小或位置，再确认生产。&quot;
+    }
+  }
+}</code></pre><div class="af-field"><strong>程序如何处理</strong><p>回复工具把文字交给前端。三维已生成与通过生产验收是两个独立状态。</p></div></div>
+    </div></div>
+    </div></div>
     </div>
   </section>
   </div>
@@ -829,7 +1156,7 @@ for (const option of document.querySelectorAll('.context-choice:not(.ask-user-tr
 }
 
 const flowClosers = [];
-function closeFlowPreviews() { for (const close of flowClosers) close(); }
+function closeFlowPreviews() { hideFlowNotes(); for (const close of flowClosers) close(); }
 for (const askUserExample of document.querySelectorAll('.ask-user-example')) {
 flowClosers.push(closeAskUserPreview);
 const askUserTrigger = askUserExample.querySelector('button');
@@ -881,6 +1208,23 @@ document.addEventListener('keydown', event => {
 
 }
 
+function hideFlowNotes() {
+  for (const btn of document.querySelectorAll('.af-open[aria-expanded="true"]')) {
+    document.getElementById(btn.getAttribute('aria-controls')).hidden = true;
+    btn.setAttribute('aria-expanded', 'false');
+  }
+}
+const flowChoices = document.querySelectorAll('.af-pick button');
+for (const choice of flowChoices) {
+  choice.addEventListener('click', () => {
+    hideFlowNotes();
+    for (const btn of flowChoices) {
+      btn.setAttribute('aria-pressed', String(btn === choice));
+      document.getElementById(btn.getAttribute('aria-controls')).hidden = btn !== choice;
+    }
+  });
+}
+
 const notes = document.querySelectorAll('.draggable-note');
 let noteLayer = 100;
 function moveNote(note, left, top) {
@@ -888,9 +1232,21 @@ function moveNote(note, left, top) {
   note.style.top = `${Math.max(12, Math.min(top, innerHeight - note.offsetHeight - 12))}px`;
 }
 
-for (const button of document.querySelectorAll('.ctx-table button[aria-haspopup="dialog"]')) {
+for (const button of document.querySelectorAll('.ctx-table button[aria-haspopup="dialog"], .af-open')) {
   const note = document.getElementById(button.getAttribute('aria-controls'));
   const handle = note.querySelector('.note-handle');
+  if (button.matches('.af-open')) {
+    const other = button.closest('.af-actions').querySelector(button.matches('.af-in') ? '.af-out' : '.af-in');
+    const switcher = document.createElement('button');
+    switcher.type = 'button';
+    switcher.className = 'af-sibling';
+    switcher.textContent = button.matches('.af-in') ? '看返回' : '看输入';
+    switcher.addEventListener('click', () => {
+      if (innerWidth < 2 * (note.offsetWidth + 12) + 12) close();
+      other.click();
+    });
+    handle.querySelector('.note-close').before(switcher);
+  }
   const raise = () => { note.style.zIndex = String(++noteLayer); };
   function close() {
     note.hidden = true;
@@ -900,14 +1256,23 @@ for (const button of document.querySelectorAll('.ctx-table button[aria-haspopup=
   button.addEventListener('click', () => {
     if (note.hidden) {
       const count = [...notes].filter(item => item.offsetWidth).length;
-      const table = button.closest('.ctx-table').getBoundingClientRect();
+      const table = button.closest('.ctx-table, .af-actions').getBoundingClientRect();
       note.hidden = false;
       button.setAttribute('aria-expanded', 'true');
       const width = note.offsetWidth + 12;
       const columns = Math.max(1, Math.floor((innerWidth - 12) / width));
       const top = table.bottom + note.offsetHeight + 24 <= innerHeight
         ? table.bottom + 12 : table.top - note.offsetHeight - 12;
-      moveNote(note, 12 + (count % columns) * width, top + Math.floor(count / columns) * 36);
+      if (button.matches('.af-open')) {
+        const two = columns >= 2;
+        const col = two && button.matches('.af-out') ? 1 : 0;
+        const stacked = [...notes].filter(item => item !== note && item.offsetWidth &&
+          (!two || (item.getBoundingClientRect().left >= innerWidth / 2) === Boolean(col))).length;
+        const left = (innerWidth - width * (two ? 2 : 1)) / 2 + 6 + col * width;
+        moveNote(note, left + stacked * 18, Math.max(16, Math.min(88, (innerHeight - note.offsetHeight) / 2)) + stacked * 30);
+      } else {
+        moveNote(note, 12 + (count % columns) * width, top + Math.floor(count / columns) * 36);
+      }
     }
     raise();
     handle.focus({preventScroll: true});
@@ -952,6 +1317,8 @@ addEventListener('resize', () => {
 function openLinkedAnalysis() {
   const target = document.getElementById(location.hash.slice(1));
   if (!target?.closest('.context-plan')) return;
+  const view = target.closest('.af-view');
+  if (view?.hidden) document.querySelector('.af-pick [aria-controls="' + view.id + '"]').click();
   const panel = target.closest('.context-panel');
   let expanded = false;
   if (panel) {
@@ -964,7 +1331,7 @@ function openLinkedAnalysis() {
       expanded = true;
     }
   }
-  if (expanded) target.scrollIntoView();
+  if (expanded || view) target.scrollIntoView();
 }
 addEventListener("hashchange", openLinkedAnalysis);
 document.querySelector('.context-plan').addEventListener('click', event => {
