@@ -116,7 +116,7 @@
 .context-plan .af-map .af-loop{margin-top:1rem;font-size:.92rem}
 .af-sibling{cursor:pointer;white-space:nowrap;flex-shrink:0;border:1px solid var(--u-border);color:var(--u-accent);background:var(--u-paper);border-radius:6px;padding:.3rem .48rem;font:inherit}
 .af-note .note-handle strong{margin-inline-end:auto}
-.context-plan .af-intro,.context-plan .af-help{margin-inline:auto;max-width:none;text-wrap:pretty}
+.context-plan .af-intro{margin-inline:auto;max-width:none;text-wrap:pretty}
 .af-map,.af-node{border:1px solid var(--u-border);background:var(--u-paper);padding:clamp(.9rem,2.5vw,1.35rem);border-radius:12px;overflow-wrap:anywhere}
 .af-map{margin-top:1.25rem}
 .af-map h3{font-size:1.04rem;margin:0 0 .9rem}
@@ -135,7 +135,7 @@
 .af-pick button{flex:1 1 12rem}
 .af-pick button[aria-pressed=true]{background:var(--u-paper);border-color:var(--u-border);box-shadow:0 2px 5px #0000000a}
 .af-pick button[aria-pressed=true]::before{content:"● ";font-size:.72em}
-.af-intro,.af-help{font-size:.88rem;color:var(--u-muted);text-align:center}
+.af-intro{font-size:.88rem;color:var(--u-muted);text-align:center}
 .af-node{border-inline-start:3px solid var(--u-accent)}
 .af-meta,.af-actions{display:flex;flex-wrap:wrap;gap:.55rem 1rem;align-items:center;justify-content:space-between;font-variant-numeric:tabular-nums}
 .af-meta b{font-size:.85rem;letter-spacing:.04em}
@@ -296,7 +296,6 @@ tools = [提问, 建计划, 回复, 列出工具包, 加载工具包, 读取资�
       <button type="button" aria-controls="af-record" aria-pressed="true">犬夜叉实测 · 12 月 9 日</button>
       <button type="button" aria-controls="af-current" aria-pressed="false">当前源码 · 12 月 12 日</button>
     </div>
-    <p class="af-help">电脑上拖动标题栏可并排看输入与返回，手机上点窗口内的「看返回」或「看输入」切换。</p>
     <div id="af-record" class="af-view"><p class="af-intro"><strong>2026.12.09 · 本地实测</strong>　版本 5df174c6 · Gemini 3.8 Flash<br>确认结构 → 查规格 → 存计划 → 写生图指令 → 并行生图 → 本地三维预览</p><div class="ask-user-transition">Python 组装首轮请求</div><div class="af-node " id="turn-1">
     <div class="af-meta"><b>第 1 轮</b><span>输入 8,099 · 输出 935 token · 8.55 秒</span></div>
     <h4>先问用户要哪种结构</h4><p>模型返回一道选择题。Python 调用 <code>ask_user</code> 后，界面才会显示按钮。</p>
@@ -477,9 +476,9 @@ tool_product_image_gen(prompt, insert_artwork)</code></pre><p>括号中仅列顶
     <p>本地脚本含排队和环境准备共 370.08 秒，其中排队 223.14 秒。4 轮规划合计 56,845 token，生图 10,930 token，合计 67,775 token。</p>
     </details></div></div>
     <p class="af-foot">本次记录到三维预览为止，没有实测的最终聊天回复。<a href="#turn-reply">查看当前源码怎样把核验结果交回模型</a>。</p></div></div>
-    <div id="af-current" class="af-view" hidden><p class="af-intro"><strong>2026.12.12 · 本地源码示意</strong>　沿用犬夜叉原话，按阶段展示可能的调用。<br>新版用专门的立牌工具建计划，程序预填插片编号。下列参数均为示例，没有套用旧版实测数据。</p><div class="ask-user-transition">结构未明确时才问</div><div class="af-node " id="turn-ask">
+    <div id="af-current" class="af-view" hidden><div class="ask-user-transition">结构未明确时才问</div><div class="af-node " id="turn-ask">
     <div class="af-meta"><b>选款</b><span>Gemini · ask_user</span></div>
-    <h4>让用户确认结构</h4><p>模型把候选写成一道选择题。Python 展示按钮、等待用户回答，核对选项 ID 后再继续。</p>
+    <h4>让用户确认结构</h4>
     <div class="af-actions"><button type="button" class="af-open af-in" aria-controls="flow-ask-in" aria-expanded="false" aria-haspopup="dialog">发给模型<span aria-hidden="true"> ↗</span></button>
     <div class="draggable-note af-note" id="flow-ask-in" role="dialog" aria-labelledby="flow-ask-in-title" hidden>
       <div class="note-handle" tabindex="0"><strong id="flow-ask-in-title">选款 · 让用户确认结构 · 发给模型</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭发给模型">×</button></div>
