@@ -130,11 +130,7 @@
 .context-plan .af-map details,.context-plan .af-node details{margin:.85rem 0 0;font-size:.9rem}
 .af-map summary,.af-node summary{width:fit-content}
 .context-plan .af-map details p,.context-plan .af-node details p{margin-top:.45rem}
-.af-pick{display:flex;align-items:stretch;gap:5px;background:var(--u-soft);padding:5px;border-radius:10px;margin-top:1.45rem;flex-wrap:wrap}
-.af-pick button,.af-open{cursor:pointer;font:inherit;font-size:.92rem;line-height:1.45;font-weight:650;color:var(--u-accent);border:1px solid transparent;padding:.62rem .9rem;border-radius:7px;background:transparent}
-.af-pick button{flex:1 1 12rem}
-.af-pick button[aria-pressed=true]{background:var(--u-paper);border-color:var(--u-border);box-shadow:0 2px 5px #0000000a}
-.af-pick button[aria-pressed=true]::before{content:"● ";font-size:.72em}
+.af-open{cursor:pointer;font:inherit;font-size:.92rem;line-height:1.45;font-weight:650;color:var(--u-accent);border:1px solid transparent;padding:.62rem .9rem;border-radius:7px;background:transparent}
 .af-intro{font-size:.88rem;color:var(--u-muted);text-align:center}
 .af-node{border-inline-start:3px solid var(--u-accent)}
 .af-meta,.af-actions{display:flex;flex-wrap:wrap;gap:.55rem 1rem;align-items:center;justify-content:space-between;font-variant-numeric:tabular-nums}
@@ -390,11 +386,10 @@ html[data-theme=dark] #context-architecture{--ds-amber:#f6bd87;--ds-sub:#b7c6be}
     <dt>回复用户</dt><dd>立牌自动流程将结果、待审核项或失败原因交回模型，由模型组织回复。后台同时记录可复核的线索。</dd>
     </dl></div></details>
     </div>
-    <details class="ds-more ds-archive" id="ds-archive"><summary>查看犬夜叉逐轮输入与返回 · 12 月 9 日实测 / 12 月 12 日本地实验</summary>
-    <p class="ds-archive-hint">下面的两层判断和专用建计划工具来自 B04 本地实验分支。staging 的建计划入口见上方说明。</p>
+    <details class="ds-more ds-archive" id="ds-archive"><summary>犬夜叉案例 · 从用户输入到成品回复</summary>
+<p class="ds-archive-hint">12 月 12 日 · B04 本地实验版源码示意。底部可展开 12 月 9 日的实测记录。</p>
     <div class="ask-user-flow">
     <div class="intake-start"><small>B04 · 用户输入</small><p>帮我做个犬夜叉主题的双亚克力制品</p></div>
-    <nav class="af-jumps" aria-label="架构图目录"><a href="#af-fields">请求结构</a><a href="#af-record">逐轮实测</a><a href="#af-experiment">实验版源码</a><a href="#af-product">三维结果</a></nav>
     <p class="intake-caption">B04 快捷流程 · 前两步由同一个 Python 函数判断，不调用模型。悬停或点击看伪代码。</p>
     <div class="ask-user-transition" aria-hidden="true"></div>
     <div class="ask-user-example intake-step">
@@ -439,19 +434,26 @@ html[data-theme=dark] #context-architecture{--ds-amber:#f6bd87;--ds-sub:#b7c6be}
       </div>
     </div>
     <div class="ask-user-transition">结构待确认 · 开始组装首轮请求</div><div class="af-map" id="af-fields">
-<h3>一次 Gemini 规划请求包含什么？</h3>
+<h3>用户只说了一句话，Gemini 还看到了什么？</h3>
+<p>Python 把上下文装进 <b>3 个 API 字段</b>。为了找出每轮多读了什么，我们把同一份内容拆成 <b>7 类</b>统计。下面用犬夜叉的第一轮举例。</p>
 <div class="af-parts">
-<div><b>01　系统指令</b><code>system_prompt</code><p>工作规则、当前步骤、技能说明</p><small>→ systemInstruction</small></div>
-<div><b>02　对话与项目状态</b><code>messages</code><p>原话、历史调用、工具回执、本轮项目快照</p><small>→ contents[].parts[]</small></div>
-<div><b>03　可调用工具</b><code>tools</code><p>函数名、用途和参数格式（JSON Schema）</p><small>→ tools[].functionDeclarations[]</small></div>
+<div><b>怎么做？</b><code>systemInstruction</code><p>① 系统工作规则<br>先问清立牌还是挂件，只问一道结构题。</p><p>② 技能说明<br>提供实物设计、材料和工艺知识。</p></div>
+<div><b>现在知道什么？</b><code>contents</code><p>⑤ 用户原话<br>想做犬夜叉主题的双亚克力制品。</p><p>⑥ 模型历史 · ⑦ 工具回执<br>首轮为空。下一轮会带上问题和用户选的款式。</p><p>④ 项目快照<br>空项目，有双插立牌、单层立牌和挂件可选。</p></div>
+<div><b>能调用什么？</b><code>tools</code><p>③ 本轮工具定义<br>告诉模型每个工具能做什么、参数怎么填。</p><p>这一步可以提问、回复、查工具包、加载工具包和读资料。还不能保存计划。</p></div>
 </div>
-<p class="af-loop"><b>模型返回</b>　<code>functionCall</code> 指定工具名和参数 → <b>Python 执行</b> → 将结果作为 <code>functionResponse</code> 带入下一轮。</p>
-<details><summary>为什么统计表有七项？看源码如何拆分和重组</summary>
+<p class="af-loop"><b>本轮返回</b>　模型用 <code>functionCall</code> 指定 <code>ask_user</code>，写出问题和选项。程序展示选项，把用户的选择作为 <code>functionResponse</code> 放进下一轮。</p>
+<details><summary>想缩短上下文，先查哪几类？</summary>
+<p><b>先看重复项 ①②③。</b> 比较每轮都带的规则、技能和工具参数。选款时用不到的装配说明可以试着推迟加载，保留选款条件和必要校验。</p>
+<p><b>再看增长项 ⑥⑦。</b> 查规格后，检查后续每轮是否都带着整份回执。可试验只传当前参数、警告和原文引用，保留同版详情供核验。</p>
+<p><b>最后核对 ④⑤。</b> 项目快照每轮重建，检查是否重复带入历史资料。用户原话、指定尺寸、插片编号和有效版本要保住。</p>
+<p>每次只改一类。先核对选款、参数和成品，再比较整单轮数、输入与输出 token、缓存命中、费用和等待时间。</p></details>
+<details><summary>查看七类内容、Python 组装示例和源码位置</summary>
+<p>Python 的 system_prompt、messages、tools 分别对应 Gemini 的 systemInstruction、contents、tools。这里省略模型配置等其他字段。</p>
 <p><strong>七项是评测时的分类。</strong>调用方还指定模型和工具选择方式等配置。以下按 Gemini 常规请求展示字段对应关系，省略 SDK 包装和传输细节。</p>
 <div class="af-grid">
 <div class="af-field"><strong>① 系统工作规则 → systemInstruction</strong><p>身份、语气、项目操作边界及本轮任务。选款时要求先问结构，建计划时要求保留用户指定参数。</p></div><div class="af-field"><strong>② 技能说明 → 同一个 systemInstruction</strong><p>可发现的技能目录加上已加载的 physical-design 正文，讲用途、视觉、材料、结构、工艺和验收。评测脚本从 “## Discoverable Skills” 标题处切开计数。技能没有单独的 API 字段，选款分流由 Python 执行。</p></div><div class="af-field"><strong>③ 工具定义 → tools[].functionDeclarations[]</strong><p>只列本轮允许模型调用的工具。每项包含 name、description、parameters。定义说明怎么填，模型在返回的 args 里填写实际值。</p></div><div class="af-field"><strong>④ 项目与候选产品 → contents · user / text</strong><p>Python 每轮重建一条环境消息，放在 messages 末尾。标为 user，来源是程序。它含计划、当前制品、候选或规格、语言要求。上一轮快照不会作为历史逐轮累加。</p></div><div class="af-field"><strong>⑤ 用户消息 → contents · user / text</strong><p>用户亲自输入的需求。用户点击选项产生的结果归入工具回执。</p></div><div class="af-field"><strong>⑥ 此前模型回复与调用 → contents · model</strong><p>USEIT 保存 assistant 文本和 tool_calls，转成 text 和 functionCall。下一轮可据此知道先前问过什么、调用了哪个工具。</p></div><div class="af-field"><strong>⑦ 工具回执 → contents · functionResponse</strong><p>Python 将 tool 消息与对应的调用配对。包含选择结果、查到的规格、计划是否保存等。回执由工具执行后产生。</p></div></div>
 <p>“分项与回执差额”是分开计数与实际请求统计的差值，没有第八段提示词。下方各轮列出七项字符数，整轮 token 直接取模型用量回执。</p>
-<h4>以第 2 轮为例，看看各段怎样拼起来</h4>
+<h4>历史实测 · 12 月 9 日第 2 轮怎样拼起来</h4>
 <p>下面是 Python 调用前的简化结构。历史提问与选择回执靠同一个调用 ID 配对。最后一条 user 是项目快照。</p>
 <pre class="af-pseudo"><code>system_prompt = 通用规则 + 建计划要求 + 技能目录与正文
 messages = [
@@ -474,10 +476,158 @@ tools = [提问, 建计划, 回复, 列出工具包, 加载工具包, 读取资�
 <li><code>context/messages.py</code> · <code>build_planning_chat_messages()</code> 还原历史，末尾加 <code>context/environment.py</code> 组装的项目快照。</li>
 <li><code>execution/actions/ask_user.py</code> 和 <code>project_plan.py</code> 执行提问和计划写入。<code>product_workflows/multi_insert_standee.py</code> 根据保存结果推进制作。以上相对路径均从 <code>agent/agent_loop/</code> 开始。</li>
 </ol></details></div>
-    <div class="af-pick" role="group" aria-label="选择架构版本">
-      <button type="button" aria-controls="af-record" aria-pressed="true">犬夜叉实测 · 12 月 9 日</button>
-      <button type="button" aria-controls="af-experiment" aria-pressed="false">本地实验 · 12 月 12 日</button>
-    </div>
+    <div id="af-experiment" class="af-view"><div class="ask-user-transition">结构未明确时才问</div><div class="af-node " id="turn-ask">
+    <div class="af-meta"><b>选款</b><span>Gemini · ask_user</span></div>
+    <h4>让用户确认结构</h4>
+    <div class="af-actions"><button type="button" class="af-open af-in" aria-controls="flow-ask-in" aria-expanded="false" aria-haspopup="dialog">发给模型<span aria-hidden="true"> ↗</span></button>
+    <div class="draggable-note af-note" id="flow-ask-in" role="dialog" aria-labelledby="flow-ask-in-title" hidden>
+      <div class="note-handle" tabindex="0"><strong id="flow-ask-in-title">选款 · 让用户确认结构 · 发给模型</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭发给模型">×</button></div>
+      <div class="note-content"><p class="af-focus">“双亚克力”还不能确定产品结构。本轮没有开放新建立牌工具。</p><div class="af-field"><strong>system_prompt → systemInstruction</strong><p>USEIT 通用要求和已加载的实物设计技能。要求用目录里的原始 ID 问一道结构单选题，允许自由输入。</p></div><div class="af-field"><strong>messages → contents · 原话</strong><p>帮我做个犬夜叉主题的双亚克力制品</p></div><div class="af-field"><strong>messages · 历史调用与回执</strong><p>首轮没有历史调用和工具回执。</p></div><div class="af-field"><strong>messages · 本轮环境快照</strong><p>空项目，当前目录可用的多插立牌、单插立牌、挂件及实物区别。</p></div><div class="af-field"><strong>tools · 本轮工具定义</strong><p>ask_user、respond_to_user、list_packs、load_pack、read</p></div></div>
+    </div><button type="button" class="af-open af-out" aria-controls="flow-ask-out" aria-expanded="false" aria-haspopup="dialog">模型返回<span aria-hidden="true"> ↗</span></button>
+    <div class="draggable-note af-note" id="flow-ask-out" role="dialog" aria-labelledby="flow-ask-out-title" hidden>
+      <div class="note-handle" tabindex="0"><strong id="flow-ask-out-title">选款 · 让用户确认结构 · 模型返回</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭模型返回">×</button></div>
+      <div class="note-content"><p class="af-focus">按本地实验示意调用字段，未实测这次返回。</p><pre><code>{
+  &quot;functionCall&quot;: {
+    &quot;name&quot;: &quot;ask_user&quot;,
+    &quot;args&quot;: {
+      &quot;kind&quot;: &quot;choose&quot;,
+      &quot;prompt&quot;: &quot;你想做哪种结构的犬夜叉亚克力制品？&quot;,
+      &quot;options&quot;: [
+        {
+          &quot;id&quot;: &quot;acrylic-multi-insert-standee&quot;,
+          &quot;label&quot;: &quot;双插层景立牌&quot;
+        },
+        {
+          &quot;id&quot;: &quot;acrylic-standee&quot;,
+          &quot;label&quot;: &quot;单插立牌&quot;
+        },
+        {
+          &quot;id&quot;: &quot;acrylic-keychain&quot;,
+          &quot;label&quot;: &quot;亚克力挂件&quot;
+        }
+      ],
+      &quot;allow_free_text&quot;: true
+    }
+  }
+}</code></pre><div class="af-field"><strong>程序如何处理</strong><p>选中目录里的双插项后继续建计划。用户自由补充、关闭选择题或选择其他款式时，重新按通用流程判断。</p></div></div>
+    </div></div>
+    </div><div class="ask-user-transition">用户选择双插层景立牌</div><div class="af-node " id="turn-plan">
+    <div class="af-meta"><b>建计划</b><span>Gemini · create_multi_insert_standee</span></div>
+    <h4>资料足够时，直接提交计划</h4><p>实测版要求填写 <code>project_plan_write</code> 的 <code>new_standee</code>。新版只让模型填标题、设计简述和必要参数，Python 补产品 ID、标准制作标记和默认项。</p>
+    <div class="af-actions"><button type="button" class="af-open af-in" aria-controls="flow-plan-in" aria-expanded="false" aria-haspopup="dialog">发给模型<span aria-hidden="true"> ↗</span></button>
+    <div class="draggable-note af-note" id="flow-plan-in" role="dialog" aria-labelledby="flow-plan-in-title" hidden>
+      <div class="note-handle" tabindex="0"><strong id="flow-plan-in-title">建计划 · 资料足够时，直接提交计划 · 发给模型</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭发给模型">×</button></div>
+      <div class="note-content"><p class="af-focus">快捷入口只开放一层标题。双插要保留 insertCount = 2。</p><div class="af-field"><strong>system_prompt → systemInstruction</strong><p>USEIT 通用要求和已加载的实物设计技能。根据已有目录信息直接提交计划。仅在必要参数或工艺缺少依据时才读资料。</p></div><div class="af-field"><strong>messages → contents · 原话</strong><p>帮我做个犬夜叉主题的双亚克力制品</p></div><div class="af-field"><strong>messages · 历史调用与回执</strong><p>ask_user → 用户确认双插。若已查单款规格，还会有 read 和它的回执。</p></div><div class="af-field"><strong>messages · 本轮环境快照</strong><p>选中的多插款式、宽高、板厚、插片数和层距的范围与默认值。</p></div><div class="af-field"><strong>tools · 本轮工具定义</strong><p>ask_user、respond_to_user、list_packs、load_pack、read，另加 create_multi_insert_standee。必填 title、brief，可选 product_parameters、crafts。</p></div></div>
+    </div><button type="button" class="af-open af-out" aria-controls="flow-plan-out" aria-expanded="false" aria-haspopup="dialog">模型返回<span aria-hidden="true"> ↗</span></button>
+    <div class="draggable-note af-note" id="flow-plan-out" role="dialog" aria-labelledby="flow-plan-out-title" hidden>
+      <div class="note-handle" tabindex="0"><strong id="flow-plan-out-title">建计划 · 资料足够时，直接提交计划 · 模型返回</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭模型返回">×</button></div>
+      <div class="note-content"><p class="af-focus">按本地实验示意调用字段，未实测这次返回。</p><pre><code>{
+  &quot;functionCall&quot;: {
+    &quot;name&quot;: &quot;create_multi_insert_standee&quot;,
+    &quot;args&quot;: {
+      &quot;title&quot;: &quot;犬夜叉双插立牌&quot;,
+      &quot;brief&quot;: &quot;前片犬夜叉，后片御神木与残月樱花，人物和背景错开。&quot;,
+      &quot;product_parameters&quot;: {
+        &quot;insertCount&quot;: 2
+      }
+    }
+  }
+}</code></pre><div class="af-field"><strong>程序如何处理</strong><p>project_plan.handle() 检查本轮资格，补产品 ID 并转换为内部 new_standee 结构。expand_selection() 补默认值，经校验后才保存。</p></div></div>
+    </div></div>
+    <div class="af-host"><strong>保存成功后</strong>　回执中的 geometry.insert_targets 逐片列出 ID、前后顺序、画板宽高、板厚和独立透明原稿要求。front 只表示印刷正面，不能代替插片 ID。</div></div><div class="af-branch"><div class="af-node " id="turn-read">
+    <div class="af-meta"><b>可选分支</b><span>Gemini · read</span></div>
+    <h4>需要工艺依据时，先查规格</h4><p>这次模型选择 read 就不会同时完成建计划。Python 返回资料后，下一次请求再回到上面的建计划步骤。</p>
+    <div class="af-actions"><button type="button" class="af-open af-in" aria-controls="flow-read-in" aria-expanded="false" aria-haspopup="dialog">发给模型<span aria-hidden="true"> ↗</span></button>
+    <div class="draggable-note af-note" id="flow-read-in" role="dialog" aria-labelledby="flow-read-in-title" hidden>
+      <div class="note-handle" tabindex="0"><strong id="flow-read-in-title">可选分支 · 需要工艺依据时，先查规格 · 发给模型</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭发给模型">×</button></div>
+      <div class="note-content"><p class="af-focus">与直接提交计划共用同一轮输入。这里展示另一种可能的模型返回。</p><div class="af-field"><strong>system_prompt → systemInstruction</strong><p>USEIT 通用要求和已加载的实物设计技能。只在缺少必要信息时读取相符的目录条目。</p></div><div class="af-field"><strong>messages → contents · 原话</strong><p>帮我做个犬夜叉主题的双亚克力制品</p></div><div class="af-field"><strong>messages · 历史调用与回执</strong><p>保留用户选择双插的回执。</p></div><div class="af-field"><strong>messages · 本轮环境快照</strong><p>双插款式摘要和目录路径。</p></div><div class="af-field"><strong>tools · 本轮工具定义</strong><p>ask_user、respond_to_user、list_packs、load_pack、read、create_multi_insert_standee。</p></div></div>
+    </div><button type="button" class="af-open af-out" aria-controls="flow-read-out" aria-expanded="false" aria-haspopup="dialog">模型返回<span aria-hidden="true"> ↗</span></button>
+    <div class="draggable-note af-note" id="flow-read-out" role="dialog" aria-labelledby="flow-read-out-title" hidden>
+      <div class="note-handle" tabindex="0"><strong id="flow-read-out-title">可选分支 · 需要工艺依据时，先查规格 · 模型返回</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭模型返回">×</button></div>
+      <div class="note-content"><p class="af-focus">按本地实验示意调用字段，未实测这次返回。</p><pre><code>{
+  &quot;functionCall&quot;: {
+    &quot;name&quot;: &quot;read&quot;,
+    &quot;args&quot;: {
+      &quot;paths&quot;: [
+        &quot;catalog/merchandise/acrylic-multi-insert-standee&quot;
+      ]
+    }
+  }
+}</code></pre><div class="af-field"><strong>程序如何处理</strong><p>把查询回执发回模型。匹配同款规格时保留建计划阶段的精简工具表。查询其他款式时可能回到完整规划。</p></div></div>
+    </div></div>
+    </div></div><div class="ask-user-transition">计划已保存，允许设计两片画稿</div><div class="af-node " id="turn-art">
+    <div class="af-meta"><b>设计</b><span>Gemini · tool_product_image_gen</span></div>
+    <h4>按已保存的插片编号填写创意</h4><p>程序把两片编号直接做成必填字段，模型把内容填入对应位置。</p>
+    <div class="af-actions"><button type="button" class="af-open af-in" aria-controls="flow-art-in" aria-expanded="false" aria-haspopup="dialog">发给模型<span aria-hidden="true"> ↗</span></button>
+    <div class="draggable-note af-note" id="flow-art-in" role="dialog" aria-labelledby="flow-art-in-title" hidden>
+      <div class="note-handle" tabindex="0"><strong id="flow-art-in-title">设计 · 按已保存的插片编号填写创意 · 发给模型</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭发给模型">×</button></div>
+      <div class="note-content"><p class="af-focus">插片编号来自计划。两片都可印在正面，必须按物理插片分配画稿。</p><div class="af-field"><strong>system_prompt → systemInstruction</strong><p>USEIT 通用要求和已加载的实物设计技能。根据保存回执设计风格统一、组合后主体可见的独立画稿。</p></div><div class="af-field"><strong>messages → contents · 原话</strong><p>帮我做个犬夜叉主题的双亚克力制品</p></div><div class="af-field"><strong>messages · 历史调用与回执</strong><p>用户选择、可能的规格查询、建计划调用与保存回执，含每片的 ID、顺序、画板大小和厚度。</p></div><div class="af-field"><strong>messages · 本轮环境快照</strong><p>当前制品与已保存的参数。</p></div><div class="af-field"><strong>tools · 本轮工具定义</strong><p>ask_user、respond_to_user、list_packs、load_pack、read、tool_product_image_gen。insert_artwork 下要求同时填写 insert-1 与 insert-2，每片必须填 prompt、x_mm 和 z_mm。</p></div></div>
+    </div><button type="button" class="af-open af-out" aria-controls="flow-art-out" aria-expanded="false" aria-haspopup="dialog">模型返回<span aria-hidden="true"> ↗</span></button>
+    <div class="draggable-note af-note" id="flow-art-out" role="dialog" aria-labelledby="flow-art-out-title" hidden>
+      <div class="note-handle" tabindex="0"><strong id="flow-art-out-title">设计 · 按已保存的插片编号填写创意 · 模型返回</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭模型返回">×</button></div>
+      <div class="note-content"><p class="af-focus">按本地实验示意调用字段，未实测这次返回。</p><pre><code>{
+  &quot;functionCall&quot;: {
+    &quot;name&quot;: &quot;tool_product_image_gen&quot;,
+    &quot;args&quot;: {
+      &quot;prompt&quot;: &quot;日系动画风格，红衣与靛蓝夜色，透明背景&quot;,
+      &quot;background&quot;: &quot;transparent&quot;,
+      &quot;insert_artwork&quot;: {
+        &quot;insert-1&quot;: {
+          &quot;prompt&quot;: &quot;犬夜叉红衣人物，轮廓清晰&quot;,
+          &quot;x_mm&quot;: 0,
+          &quot;z_mm&quot;: 4
+        },
+        &quot;insert-2&quot;: {
+          &quot;prompt&quot;: &quot;更高的御神木与残月，避开前景&quot;,
+          &quot;x_mm&quot;: 0,
+          &quot;z_mm&quot;: -4
+        }
+      }
+    }
+  }
+}</code></pre><div class="af-field"><strong>程序如何处理</strong><p>示例按 8 mm 层距摆放。程序检查目标、编号和坐标，缺片或重复会被拦下。通过后才提交两张生图请求。</p></div></div>
+    </div></div>
+    </div><div class="ask-user-transition">一份工具参数拆成两个生图任务</div><div class="af-node af-image" id="turn-generate">
+    <div class="af-meta"><b>生图</b><span>图像模型 · 并行</span></div>
+    <h4>每个插片各出一张原图</h4><p>两次请求分别只画本片。程序按真实插片编号保存返回的图片。</p>
+    <div class="af-actions"><button type="button" class="af-open af-in" aria-controls="flow-generate-in" aria-expanded="false" aria-haspopup="dialog">发给模型<span aria-hidden="true"> ↗</span></button>
+    <div class="draggable-note af-note" id="flow-generate-in" role="dialog" aria-labelledby="flow-generate-in-title" hidden>
+      <div class="note-handle" tabindex="0"><strong id="flow-generate-in-title">生图 · 每个插片各出一张原图 · 发给模型</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭发给模型">×</button></div>
+      <div class="note-content"><div class="af-field"><strong>共同部分</strong><p>统一画风、色彩、透明背景、稳定的下边缘。工具按产品规格补画幅和工艺约束，不画底座、插槽和其他片。</p></div><div class="af-field"><strong>按片拆分</strong><p>前片请求加犬夜叉人物，后片请求加御神木和弯月。坐标留给程序摆放。</p></div></div>
+    </div><button type="button" class="af-open af-out" aria-controls="flow-generate-out" aria-expanded="false" aria-haspopup="dialog">模型返回<span aria-hidden="true"> ↗</span></button>
+    <div class="draggable-note af-note" id="flow-generate-out" role="dialog" aria-labelledby="flow-generate-out-title" hidden>
+      <div class="note-handle" tabindex="0"><strong id="flow-generate-out-title">生图 · 每个插片各出一张原图 · 模型返回</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭模型返回">×</button></div>
+      <div class="note-content"><div class="af-field"><strong>图像模型</strong><p>每个任务应返回一份图像数据。</p></div><div class="af-field"><strong>程序</strong><p>检查尺寸、比例、透明度并保存，记录素材与插片的关系。两个任务都要有对应原图才能继续完整装配。</p></div></div>
+    </div></div>
+    </div><div class="ask-user-transition">程序按回执推进，不需要模型逐步派工</div><div class="af-node"><div class="af-meta"><b>制作与核验</b><span>Python 与编辑器</span></div><h4>装配 → 切线 → 白墨 → 核对母版 → 三维</h4>
+    <p>两片一起装入。任务仍在运行就查询原任务。逐片处理切线、插脚和槽位，核查白墨与母版，再渲染三维。失败时保留已保存的结果。</p>
+    <details><summary>查看实际调用的程序工具</summary><pre><code>canvas_product_add_batch
+  └─ 仍在运行 → canvas_product_add_status
+dieline_cut（逐片）
+canvas_white_ink（按需）
+canvas_product_inspect
+canvas3d_render</code></pre>
+    <p><code>multi_insert_standee.py</code> 的 <code>_action()</code> 选择动作，<code>_advance()</code> 根据回执推进，<code>_finish()</code> 把完成项、失败原因和待核验事项交回规划器。</p></details></div><div class="ask-user-transition">制作结束或中途停止 → 交回真实状态</div><div class="af-node " id="turn-reply">
+    <div class="af-meta"><b>交付</b><span>Gemini · respond_to_user</span></div>
+    <h4>把已完成和待检查的事项告诉用户</h4><p>最后由模型组织用户能看懂的回复。下方用犬夜叉的遮挡告警示范如何交付。</p>
+    <div class="af-actions"><button type="button" class="af-open af-in" aria-controls="flow-reply-in" aria-expanded="false" aria-haspopup="dialog">发给模型<span aria-hidden="true"> ↗</span></button>
+    <div class="draggable-note af-note" id="flow-reply-in" role="dialog" aria-labelledby="flow-reply-in-title" hidden>
+      <div class="note-handle" tabindex="0"><strong id="flow-reply-in-title">交付 · 把已完成和待检查的事项告诉用户 · 发给模型</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭发给模型">×</button></div>
+      <div class="note-content"><p class="af-focus">这步由新版源码说明。12 月 9 日的分段测试没有这轮实测输入。</p><div class="af-field"><strong>system_prompt → systemInstruction</strong><p>USEIT 通用要求和已加载的实物设计技能。按用户语言交代完成项和未完成项，遵守保存与审核规则。此时不再沿用前面的六工具设计阶段。</p></div><div class="af-field"><strong>messages → contents · 原话</strong><p>帮我做个犬夜叉主题的双亚克力制品</p></div><div class="af-field"><strong>messages · 历史调用与回执</strong><p>已执行的调用及其回执。是否已保存要依据这些记录。</p></div><div class="af-field"><strong>messages · 本轮环境快照</strong><p>_finish() 通过 stage_orchestrator_hint() 把本次结果放入下一轮环境快照。成功时说明画稿、切线、白墨、预览及警告。失败时说明停止原因和保留的结果。</p></div><div class="af-field"><strong>tools · 本轮工具定义</strong><p>使用 respond_to_user，message 里写给用户的文字。</p></div></div>
+    </div><button type="button" class="af-open af-out" aria-controls="flow-reply-out" aria-expanded="false" aria-haspopup="dialog">模型返回<span aria-hidden="true"> ↗</span></button>
+    <div class="draggable-note af-note" id="flow-reply-out" role="dialog" aria-labelledby="flow-reply-out-title" hidden>
+      <div class="note-handle" tabindex="0"><strong id="flow-reply-out-title">交付 · 把已完成和待检查的事项告诉用户 · 模型返回</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭模型返回">×</button></div>
+      <div class="note-content"><p class="af-focus">按本地实验示意调用字段，未实测这次返回。</p><pre><code>{
+  &quot;functionCall&quot;: {
+    &quot;name&quot;: &quot;respond_to_user&quot;,
+    &quot;args&quot;: {
+      &quot;message&quot;: &quot;两片画稿和三维预览已保存。检查提示前片可能完全挡住后片，建议先调整前后片的大小或位置，再确认生产。&quot;
+    }
+  }
+}</code></pre><div class="af-field"><strong>程序如何处理</strong><p>回复工具把文字交给前端。三维已生成与通过生产验收是两个独立状态。</p></div></div>
+    </div></div>
+    </div></div>
+<details class="ds-more" id="af-history"><summary>历史版本对比 · 12 月 9 日犬夜叉实测与三维结果</summary>
     <div id="af-record" class="af-view"><p class="af-intro"><strong>2026.12.09 · 本地实测</strong>　版本 5df174c6 · Gemini 3.8 Flash<br>确认结构 → 查规格 → 存计划 → 写生图指令 → 并行生图 → 本地三维预览</p><div class="ask-user-transition">Python 组装首轮请求</div><div class="af-node " id="turn-1">
     <div class="af-meta"><b>第 1 轮</b><span>输入 8,099 · 输出 935 token · 8.55 秒</span></div>
     <h4>先问用户要哪种结构</h4><p>模型返回一道选择题。Python 调用 <code>ask_user</code> 后，界面才会显示按钮。</p>
@@ -658,157 +808,7 @@ tool_product_image_gen(prompt, insert_artwork)</code></pre><p>括号中仅列顶
     <p>本地脚本含排队和环境准备共 370.08 秒，其中排队 223.14 秒。4 轮规划合计 56,845 token，生图 10,930 token，合计 67,775 token。</p>
     </details></div></div>
     <p class="af-foot">本次记录到三维预览为止，没有实测的最终聊天回复。<a href="#turn-reply">查看实验版源码怎样把核验结果交回模型</a>。</p></div></div>
-    <div id="af-experiment" class="af-view" hidden><div class="ask-user-transition">结构未明确时才问</div><div class="af-node " id="turn-ask">
-    <div class="af-meta"><b>选款</b><span>Gemini · ask_user</span></div>
-    <h4>让用户确认结构</h4>
-    <div class="af-actions"><button type="button" class="af-open af-in" aria-controls="flow-ask-in" aria-expanded="false" aria-haspopup="dialog">发给模型<span aria-hidden="true"> ↗</span></button>
-    <div class="draggable-note af-note" id="flow-ask-in" role="dialog" aria-labelledby="flow-ask-in-title" hidden>
-      <div class="note-handle" tabindex="0"><strong id="flow-ask-in-title">选款 · 让用户确认结构 · 发给模型</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭发给模型">×</button></div>
-      <div class="note-content"><p class="af-focus">“双亚克力”还不能确定产品结构。本轮没有开放新建立牌工具。</p><div class="af-field"><strong>system_prompt → systemInstruction</strong><p>USEIT 通用要求和已加载的实物设计技能。要求用目录里的原始 ID 问一道结构单选题，允许自由输入。</p></div><div class="af-field"><strong>messages → contents · 原话</strong><p>帮我做个犬夜叉主题的双亚克力制品</p></div><div class="af-field"><strong>messages · 历史调用与回执</strong><p>首轮没有历史调用和工具回执。</p></div><div class="af-field"><strong>messages · 本轮环境快照</strong><p>空项目，当前目录可用的多插立牌、单插立牌、挂件及实物区别。</p></div><div class="af-field"><strong>tools · 本轮工具定义</strong><p>ask_user、respond_to_user、list_packs、load_pack、read</p></div></div>
-    </div><button type="button" class="af-open af-out" aria-controls="flow-ask-out" aria-expanded="false" aria-haspopup="dialog">模型返回<span aria-hidden="true"> ↗</span></button>
-    <div class="draggable-note af-note" id="flow-ask-out" role="dialog" aria-labelledby="flow-ask-out-title" hidden>
-      <div class="note-handle" tabindex="0"><strong id="flow-ask-out-title">选款 · 让用户确认结构 · 模型返回</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭模型返回">×</button></div>
-      <div class="note-content"><p class="af-focus">按本地实验示意调用字段，未实测这次返回。</p><pre><code>{
-  &quot;functionCall&quot;: {
-    &quot;name&quot;: &quot;ask_user&quot;,
-    &quot;args&quot;: {
-      &quot;kind&quot;: &quot;choose&quot;,
-      &quot;prompt&quot;: &quot;你想做哪种结构的犬夜叉亚克力制品？&quot;,
-      &quot;options&quot;: [
-        {
-          &quot;id&quot;: &quot;acrylic-multi-insert-standee&quot;,
-          &quot;label&quot;: &quot;双插层景立牌&quot;
-        },
-        {
-          &quot;id&quot;: &quot;acrylic-standee&quot;,
-          &quot;label&quot;: &quot;单插立牌&quot;
-        },
-        {
-          &quot;id&quot;: &quot;acrylic-keychain&quot;,
-          &quot;label&quot;: &quot;亚克力挂件&quot;
-        }
-      ],
-      &quot;allow_free_text&quot;: true
-    }
-  }
-}</code></pre><div class="af-field"><strong>程序如何处理</strong><p>选中目录里的双插项后继续建计划。用户自由补充、关闭选择题或选择其他款式时，重新按通用流程判断。</p></div></div>
-    </div></div>
-    </div><div class="ask-user-transition">用户选择双插层景立牌</div><div class="af-node " id="turn-plan">
-    <div class="af-meta"><b>建计划</b><span>Gemini · create_multi_insert_standee</span></div>
-    <h4>资料足够时，直接提交计划</h4><p>实测版要求填写 <code>project_plan_write</code> 的 <code>new_standee</code>。新版只让模型填标题、设计简述和必要参数，Python 补产品 ID、标准制作标记和默认项。</p>
-    <div class="af-actions"><button type="button" class="af-open af-in" aria-controls="flow-plan-in" aria-expanded="false" aria-haspopup="dialog">发给模型<span aria-hidden="true"> ↗</span></button>
-    <div class="draggable-note af-note" id="flow-plan-in" role="dialog" aria-labelledby="flow-plan-in-title" hidden>
-      <div class="note-handle" tabindex="0"><strong id="flow-plan-in-title">建计划 · 资料足够时，直接提交计划 · 发给模型</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭发给模型">×</button></div>
-      <div class="note-content"><p class="af-focus">快捷入口只开放一层标题。双插要保留 insertCount = 2。</p><div class="af-field"><strong>system_prompt → systemInstruction</strong><p>USEIT 通用要求和已加载的实物设计技能。根据已有目录信息直接提交计划。仅在必要参数或工艺缺少依据时才读资料。</p></div><div class="af-field"><strong>messages → contents · 原话</strong><p>帮我做个犬夜叉主题的双亚克力制品</p></div><div class="af-field"><strong>messages · 历史调用与回执</strong><p>ask_user → 用户确认双插。若已查单款规格，还会有 read 和它的回执。</p></div><div class="af-field"><strong>messages · 本轮环境快照</strong><p>选中的多插款式、宽高、板厚、插片数和层距的范围与默认值。</p></div><div class="af-field"><strong>tools · 本轮工具定义</strong><p>ask_user、respond_to_user、list_packs、load_pack、read，另加 create_multi_insert_standee。必填 title、brief，可选 product_parameters、crafts。</p></div></div>
-    </div><button type="button" class="af-open af-out" aria-controls="flow-plan-out" aria-expanded="false" aria-haspopup="dialog">模型返回<span aria-hidden="true"> ↗</span></button>
-    <div class="draggable-note af-note" id="flow-plan-out" role="dialog" aria-labelledby="flow-plan-out-title" hidden>
-      <div class="note-handle" tabindex="0"><strong id="flow-plan-out-title">建计划 · 资料足够时，直接提交计划 · 模型返回</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭模型返回">×</button></div>
-      <div class="note-content"><p class="af-focus">按本地实验示意调用字段，未实测这次返回。</p><pre><code>{
-  &quot;functionCall&quot;: {
-    &quot;name&quot;: &quot;create_multi_insert_standee&quot;,
-    &quot;args&quot;: {
-      &quot;title&quot;: &quot;犬夜叉双插立牌&quot;,
-      &quot;brief&quot;: &quot;前片犬夜叉，后片御神木与残月樱花，人物和背景错开。&quot;,
-      &quot;product_parameters&quot;: {
-        &quot;insertCount&quot;: 2
-      }
-    }
-  }
-}</code></pre><div class="af-field"><strong>程序如何处理</strong><p>project_plan.handle() 检查本轮资格，补产品 ID 并转换为内部 new_standee 结构。expand_selection() 补默认值，经校验后才保存。</p></div></div>
-    </div></div>
-    <div class="af-host"><strong>保存成功后</strong>　回执中的 geometry.insert_targets 逐片列出 ID、前后顺序、画板宽高、板厚和独立透明原稿要求。front 只表示印刷正面，不能代替插片 ID。</div></div><div class="af-branch"><div class="af-node " id="turn-read">
-    <div class="af-meta"><b>可选分支</b><span>Gemini · read</span></div>
-    <h4>需要工艺依据时，先查规格</h4><p>这次模型选择 read 就不会同时完成建计划。Python 返回资料后，下一次请求再回到上面的建计划步骤。</p>
-    <div class="af-actions"><button type="button" class="af-open af-in" aria-controls="flow-read-in" aria-expanded="false" aria-haspopup="dialog">发给模型<span aria-hidden="true"> ↗</span></button>
-    <div class="draggable-note af-note" id="flow-read-in" role="dialog" aria-labelledby="flow-read-in-title" hidden>
-      <div class="note-handle" tabindex="0"><strong id="flow-read-in-title">可选分支 · 需要工艺依据时，先查规格 · 发给模型</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭发给模型">×</button></div>
-      <div class="note-content"><p class="af-focus">与直接提交计划共用同一轮输入。这里展示另一种可能的模型返回。</p><div class="af-field"><strong>system_prompt → systemInstruction</strong><p>USEIT 通用要求和已加载的实物设计技能。只在缺少必要信息时读取相符的目录条目。</p></div><div class="af-field"><strong>messages → contents · 原话</strong><p>帮我做个犬夜叉主题的双亚克力制品</p></div><div class="af-field"><strong>messages · 历史调用与回执</strong><p>保留用户选择双插的回执。</p></div><div class="af-field"><strong>messages · 本轮环境快照</strong><p>双插款式摘要和目录路径。</p></div><div class="af-field"><strong>tools · 本轮工具定义</strong><p>ask_user、respond_to_user、list_packs、load_pack、read、create_multi_insert_standee。</p></div></div>
-    </div><button type="button" class="af-open af-out" aria-controls="flow-read-out" aria-expanded="false" aria-haspopup="dialog">模型返回<span aria-hidden="true"> ↗</span></button>
-    <div class="draggable-note af-note" id="flow-read-out" role="dialog" aria-labelledby="flow-read-out-title" hidden>
-      <div class="note-handle" tabindex="0"><strong id="flow-read-out-title">可选分支 · 需要工艺依据时，先查规格 · 模型返回</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭模型返回">×</button></div>
-      <div class="note-content"><p class="af-focus">按本地实验示意调用字段，未实测这次返回。</p><pre><code>{
-  &quot;functionCall&quot;: {
-    &quot;name&quot;: &quot;read&quot;,
-    &quot;args&quot;: {
-      &quot;paths&quot;: [
-        &quot;catalog/merchandise/acrylic-multi-insert-standee&quot;
-      ]
-    }
-  }
-}</code></pre><div class="af-field"><strong>程序如何处理</strong><p>把查询回执发回模型。匹配同款规格时保留建计划阶段的精简工具表。查询其他款式时可能回到完整规划。</p></div></div>
-    </div></div>
-    </div></div><div class="ask-user-transition">计划已保存，允许设计两片画稿</div><div class="af-node " id="turn-art">
-    <div class="af-meta"><b>设计</b><span>Gemini · tool_product_image_gen</span></div>
-    <h4>按已保存的插片编号填写创意</h4><p>程序把两片编号直接做成必填字段，模型把内容填入对应位置。</p>
-    <div class="af-actions"><button type="button" class="af-open af-in" aria-controls="flow-art-in" aria-expanded="false" aria-haspopup="dialog">发给模型<span aria-hidden="true"> ↗</span></button>
-    <div class="draggable-note af-note" id="flow-art-in" role="dialog" aria-labelledby="flow-art-in-title" hidden>
-      <div class="note-handle" tabindex="0"><strong id="flow-art-in-title">设计 · 按已保存的插片编号填写创意 · 发给模型</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭发给模型">×</button></div>
-      <div class="note-content"><p class="af-focus">插片编号来自计划。两片都可印在正面，必须按物理插片分配画稿。</p><div class="af-field"><strong>system_prompt → systemInstruction</strong><p>USEIT 通用要求和已加载的实物设计技能。根据保存回执设计风格统一、组合后主体可见的独立画稿。</p></div><div class="af-field"><strong>messages → contents · 原话</strong><p>帮我做个犬夜叉主题的双亚克力制品</p></div><div class="af-field"><strong>messages · 历史调用与回执</strong><p>用户选择、可能的规格查询、建计划调用与保存回执，含每片的 ID、顺序、画板大小和厚度。</p></div><div class="af-field"><strong>messages · 本轮环境快照</strong><p>当前制品与已保存的参数。</p></div><div class="af-field"><strong>tools · 本轮工具定义</strong><p>ask_user、respond_to_user、list_packs、load_pack、read、tool_product_image_gen。insert_artwork 下要求同时填写 insert-1 与 insert-2，每片必须填 prompt、x_mm 和 z_mm。</p></div></div>
-    </div><button type="button" class="af-open af-out" aria-controls="flow-art-out" aria-expanded="false" aria-haspopup="dialog">模型返回<span aria-hidden="true"> ↗</span></button>
-    <div class="draggable-note af-note" id="flow-art-out" role="dialog" aria-labelledby="flow-art-out-title" hidden>
-      <div class="note-handle" tabindex="0"><strong id="flow-art-out-title">设计 · 按已保存的插片编号填写创意 · 模型返回</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭模型返回">×</button></div>
-      <div class="note-content"><p class="af-focus">按本地实验示意调用字段，未实测这次返回。</p><pre><code>{
-  &quot;functionCall&quot;: {
-    &quot;name&quot;: &quot;tool_product_image_gen&quot;,
-    &quot;args&quot;: {
-      &quot;prompt&quot;: &quot;日系动画风格，红衣与靛蓝夜色，透明背景&quot;,
-      &quot;background&quot;: &quot;transparent&quot;,
-      &quot;insert_artwork&quot;: {
-        &quot;insert-1&quot;: {
-          &quot;prompt&quot;: &quot;犬夜叉红衣人物，轮廓清晰&quot;,
-          &quot;x_mm&quot;: 0,
-          &quot;z_mm&quot;: 4
-        },
-        &quot;insert-2&quot;: {
-          &quot;prompt&quot;: &quot;更高的御神木与残月，避开前景&quot;,
-          &quot;x_mm&quot;: 0,
-          &quot;z_mm&quot;: -4
-        }
-      }
-    }
-  }
-}</code></pre><div class="af-field"><strong>程序如何处理</strong><p>示例按 8 mm 层距摆放。程序检查目标、编号和坐标，缺片或重复会被拦下。通过后才提交两张生图请求。</p></div></div>
-    </div></div>
-    </div><div class="ask-user-transition">一份工具参数拆成两个生图任务</div><div class="af-node af-image" id="turn-generate">
-    <div class="af-meta"><b>生图</b><span>图像模型 · 并行</span></div>
-    <h4>每个插片各出一张原图</h4><p>两次请求分别只画本片。程序按真实插片编号保存返回的图片。</p>
-    <div class="af-actions"><button type="button" class="af-open af-in" aria-controls="flow-generate-in" aria-expanded="false" aria-haspopup="dialog">发给模型<span aria-hidden="true"> ↗</span></button>
-    <div class="draggable-note af-note" id="flow-generate-in" role="dialog" aria-labelledby="flow-generate-in-title" hidden>
-      <div class="note-handle" tabindex="0"><strong id="flow-generate-in-title">生图 · 每个插片各出一张原图 · 发给模型</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭发给模型">×</button></div>
-      <div class="note-content"><div class="af-field"><strong>共同部分</strong><p>统一画风、色彩、透明背景、稳定的下边缘。工具按产品规格补画幅和工艺约束，不画底座、插槽和其他片。</p></div><div class="af-field"><strong>按片拆分</strong><p>前片请求加犬夜叉人物，后片请求加御神木和弯月。坐标留给程序摆放。</p></div></div>
-    </div><button type="button" class="af-open af-out" aria-controls="flow-generate-out" aria-expanded="false" aria-haspopup="dialog">模型返回<span aria-hidden="true"> ↗</span></button>
-    <div class="draggable-note af-note" id="flow-generate-out" role="dialog" aria-labelledby="flow-generate-out-title" hidden>
-      <div class="note-handle" tabindex="0"><strong id="flow-generate-out-title">生图 · 每个插片各出一张原图 · 模型返回</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭模型返回">×</button></div>
-      <div class="note-content"><div class="af-field"><strong>图像模型</strong><p>每个任务应返回一份图像数据。</p></div><div class="af-field"><strong>程序</strong><p>检查尺寸、比例、透明度并保存，记录素材与插片的关系。两个任务都要有对应原图才能继续完整装配。</p></div></div>
-    </div></div>
-    </div><div class="ask-user-transition">程序按回执推进，不需要模型逐步派工</div><div class="af-node"><div class="af-meta"><b>制作与核验</b><span>Python 与编辑器</span></div><h4>装配 → 切线 → 白墨 → 核对母版 → 三维</h4>
-    <p>两片一起装入。任务仍在运行就查询原任务。逐片处理切线、插脚和槽位，核查白墨与母版，再渲染三维。失败时保留已保存的结果。</p>
-    <details><summary>查看实际调用的程序工具</summary><pre><code>canvas_product_add_batch
-  └─ 仍在运行 → canvas_product_add_status
-dieline_cut（逐片）
-canvas_white_ink（按需）
-canvas_product_inspect
-canvas3d_render</code></pre>
-    <p><code>multi_insert_standee.py</code> 的 <code>_action()</code> 选择动作，<code>_advance()</code> 根据回执推进，<code>_finish()</code> 把完成项、失败原因和待核验事项交回规划器。</p></details></div><div class="ask-user-transition">制作结束或中途停止 → 交回真实状态</div><div class="af-node " id="turn-reply">
-    <div class="af-meta"><b>交付</b><span>Gemini · respond_to_user</span></div>
-    <h4>把已完成和待检查的事项告诉用户</h4><p>最后由模型组织用户能看懂的回复。下方用犬夜叉的遮挡告警示范如何交付。</p>
-    <div class="af-actions"><button type="button" class="af-open af-in" aria-controls="flow-reply-in" aria-expanded="false" aria-haspopup="dialog">发给模型<span aria-hidden="true"> ↗</span></button>
-    <div class="draggable-note af-note" id="flow-reply-in" role="dialog" aria-labelledby="flow-reply-in-title" hidden>
-      <div class="note-handle" tabindex="0"><strong id="flow-reply-in-title">交付 · 把已完成和待检查的事项告诉用户 · 发给模型</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭发给模型">×</button></div>
-      <div class="note-content"><p class="af-focus">这步由新版源码说明。12 月 9 日的分段测试没有这轮实测输入。</p><div class="af-field"><strong>system_prompt → systemInstruction</strong><p>USEIT 通用要求和已加载的实物设计技能。按用户语言交代完成项和未完成项，遵守保存与审核规则。此时不再沿用前面的六工具设计阶段。</p></div><div class="af-field"><strong>messages → contents · 原话</strong><p>帮我做个犬夜叉主题的双亚克力制品</p></div><div class="af-field"><strong>messages · 历史调用与回执</strong><p>已执行的调用及其回执。是否已保存要依据这些记录。</p></div><div class="af-field"><strong>messages · 本轮环境快照</strong><p>_finish() 通过 stage_orchestrator_hint() 把本次结果放入下一轮环境快照。成功时说明画稿、切线、白墨、预览及警告。失败时说明停止原因和保留的结果。</p></div><div class="af-field"><strong>tools · 本轮工具定义</strong><p>使用 respond_to_user，message 里写给用户的文字。</p></div></div>
-    </div><button type="button" class="af-open af-out" aria-controls="flow-reply-out" aria-expanded="false" aria-haspopup="dialog">模型返回<span aria-hidden="true"> ↗</span></button>
-    <div class="draggable-note af-note" id="flow-reply-out" role="dialog" aria-labelledby="flow-reply-out-title" hidden>
-      <div class="note-handle" tabindex="0"><strong id="flow-reply-out-title">交付 · 把已完成和待检查的事项告诉用户 · 模型返回</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭模型返回">×</button></div>
-      <div class="note-content"><p class="af-focus">按本地实验示意调用字段，未实测这次返回。</p><pre><code>{
-  &quot;functionCall&quot;: {
-    &quot;name&quot;: &quot;respond_to_user&quot;,
-    &quot;args&quot;: {
-      &quot;message&quot;: &quot;两片画稿和三维预览已保存。检查提示前片可能完全挡住后片，建议先调整前后片的大小或位置，再确认生产。&quot;
-    }
-  }
-}</code></pre><div class="af-field"><strong>程序如何处理</strong><p>回复工具把文字交给前端。三维已生成与通过生产验收是两个独立状态。</p></div></div>
-    </div></div>
-    </div></div>
+</details>
     </div>
     </details>
   </section>
@@ -1405,16 +1405,6 @@ function selectDemandExample(active) {
 }
 for (const tab of examples) tab.addEventListener('click', () => selectDemandExample(tab));
 
-const flowChoices = document.querySelectorAll('.af-pick button');
-for (const choice of flowChoices) {
-  choice.addEventListener('click', () => {
-    hideFlowNotes();
-    for (const btn of flowChoices) {
-      btn.setAttribute('aria-pressed', String(btn === choice));
-      document.getElementById(btn.getAttribute('aria-controls')).hidden = btn !== choice;
-    }
-  });
-}
 
 const notes = document.querySelectorAll('.draggable-note');
 let noteLayer = 100;
@@ -1510,7 +1500,6 @@ function openLinkedAnalysis() {
   if (!target?.closest('.context-plan')) return;
   if (target.matches('.ds-example')) selectDemandExample([...examples].find(b => b.getAttribute('aria-controls') === target.id));
   const view = target.closest('.af-view');
-  if (view?.hidden) document.querySelector('.af-pick [aria-controls="' + view.id + '"]').click();
   const panel = target.closest('.context-panel');
   let expanded = false;
   if (panel) {
