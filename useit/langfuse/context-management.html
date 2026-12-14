@@ -176,6 +176,68 @@
  .af-note .note-handle{font-size:.81rem}
 }
 @media(min-width:761px){.context-plan .input-sources thead th:first-child{width:16%}.context-plan .input-sources thead th:nth-child(2){width:15%}.context-plan .input-sources thead th:nth-child(3){width:42%}}
+
+#context-architecture{--ds-amber:#95511d;--ds-sub:#53655c;max-width:960px;margin-inline:auto}
+html[data-theme=dark] #context-architecture{--ds-amber:#f6bd87;--ds-sub:#b7c6be}
+.ds,.ds-more{scroll-margin-top:106px}
+.ds-top,.ds-choices,.ds-query,.ds-store{display:flex;align-items:center;flex-wrap:wrap}
+.ds-top{justify-content:space-between;gap:.35rem 1rem}
+.ds-top h2{margin:0;font-size:clamp(1.34rem,2.1vw,1.7rem);letter-spacing:-.02em}
+.ds-top span,.ds-query small{font-size:.81rem;color:var(--ds-sub)}
+.context-plan .ds p.ds-deck{margin:.45rem 0 1.1rem;font-size:.94rem;max-width:none}
+.ds-deck strong{color:var(--u-accent)}
+.ds-choices{gap:1.25rem;border-bottom:1px solid var(--u-border)}
+.ds-choices button{font:inherit;font-size:.94rem;color:var(--ds-sub);font-weight:600;background:none;padding:.4rem .1rem .55rem;border:none;border-bottom:3px solid transparent;margin-bottom:-1px;cursor:pointer}
+.ds-choices button[aria-pressed=true],.ds-choices button:hover{border-color:var(--u-accent);color:var(--u-accent)}
+.ds-query{margin:1.05rem 0 1.25rem;border-inline-start:3px solid var(--u-accent);padding-left:.8rem;gap:.3rem 1rem}
+.ds-query strong{font-size:1.04rem}
+.ds-example[hidden]{display:none}
+.ds-head,.ds-step{display:grid;grid-template-columns:minmax(0,1fr) 12% minmax(0,1fr)}
+.ds-head{font-size:1rem;align-items:center;color:var(--u-accent);margin-bottom:.75rem}
+.ds-head b:last-child,.ds-watch strong{color:var(--ds-amber)}
+.ds-head span{font-size:.75rem;font-weight:500;text-align:center;color:var(--ds-sub)}
+.context-plan .ds-rows{list-style:none;margin:0;padding:0;width:100%;max-width:none}
+.context-plan .ds-rows .ds-step{max-width:none;padding:0;margin:0;line-height:1.45}
+.ds-run,.ds-watch{position:relative;padding:0 0 1.02rem 1.32rem;min-width:0}
+.ds-run::after,.ds-watch::after{content:"";position:absolute;top:.36rem;left:0;width:.56rem;height:.56rem;background:var(--u-accent);border-radius:50%}
+.ds-watch::after{background:var(--ds-amber);border-radius:1px;transform:rotate(45deg) scale(.85)}
+.ds-step:not(:last-child) .ds-run::before,.ds-step:not(:last-child) .ds-watch::before{content:"";position:absolute;top:.7rem;bottom:-.7rem;left:.27rem;border-left:1px solid color-mix(in srgb,var(--u-accent) 52%,transparent)}
+.ds-step:not(:last-child) .ds-watch::before{border-color:var(--ds-amber);border-left-style:dashed;opacity:.55}
+.ds-step strong{display:block;font-size:.99rem;margin:0 0 .15rem}
+.ds-step span,.ds-views span,.ds-store span{display:block;font-size:.88rem;color:var(--ds-sub);line-height:1.55}
+.ds-cross{padding:.7rem 22% 0 12%}
+.ds-cross i{display:block;border-top:1px dashed var(--ds-amber);position:relative;opacity:.72}
+.ds-cross i::after{content:"";position:absolute;right:0;top:-4px;width:6px;height:6px;border:solid var(--ds-amber);border-width:1px 1px 0 0;transform:rotate(45deg)}
+.context-plan .ds-example .ds-tip{font-size:.87rem;margin:.15rem 0 1rem;padding:.45rem .75rem;line-height:1.65;max-width:none;background:var(--u-soft);border-radius:5px}
+.ds-store{border-top:1px solid var(--u-border);gap:.2rem .8rem;font-size:.93rem;padding-top:.85rem}
+.ds-views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem;margin:.9rem 0 1.15rem}
+.ds-views strong{color:var(--u-accent);font-size:.94rem}
+.ds-views div{border-inline-start:2px solid var(--u-border);padding-left:.8rem}
+.context-plan #context-architecture details.ds-more{border:none;border-top:1px solid var(--u-border);background:none;border-radius:0;margin:0;padding:0;box-shadow:none}
+.context-plan #context-architecture .ds-more>summary{padding:.85rem 0;line-height:1.5;font-size:.92rem;cursor:pointer;color:var(--u-accent)}
+.ds-body,.ds-archive-hint{font-size:.9rem;overflow-wrap:anywhere}
+.ds-body dt{font-weight:700;color:var(--u-accent)}
+.ds-body dd{margin:0;line-height:1.75}
+.ds-body dl{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:.75rem .5rem;margin:.5rem 0 1.1rem}
+.ds-body code{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:710px){
+ .ds-choices{justify-content:space-between;gap:0}
+ .ds-choices button{font-size:.86rem;min-height:42px;padding-inline:0}
+ .ds-head,.ds-step{grid-template-columns:minmax(0,1fr) 8% minmax(0,1fr)}
+ .ds-head{font-size:.87rem}
+ .ds-head span{visibility:hidden}
+ .ds-query{display:block;margin:.85rem 0 1rem}
+ .ds-query strong{display:block;font-size:.98rem}
+ .ds-run,.ds-watch{padding-left:.87rem;padding-bottom:1rem}
+ .ds-step strong{font-size:.9rem}
+ .ds-step span,.ds-views span,.ds-store span{font-size:.82rem}
+ .ds-cross{padding-inline:10% 22%}
+ .ds-views{grid-template-columns:1fr;gap:.5rem}
+ .ds-views div{display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap}
+ .ds-views strong{font-size:.85rem}
+ .ds-body dl{display:block}
+ .ds-body dt{margin-top:.6rem}
+}
 </style></head><body class="useit useit-home-page"><a class="skip-link" href="#main">跳到主要内容</a><header class="site-header"><div class="header-inner">
 <a class="brand" href="../../index.html" aria-label="896729202 知识手记首页"><span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h5c2.4 0 4 1.4 4 3v14c0-2-1.6-3-4-3H3zM21 4h-5c-2.4 0-4 1.4-4 3v14c0-2 1.6-3 4-3h5z"/></svg></span><span class="brand-name">896729202<span class="brand-divider">/</span><span class="brand-sub">知识手记</span></span></a>
 <nav class="header-nav" aria-label="主导航"><a href="../../thesis/index.html">内窥镜三维重建</a><a href="../../notes/index.html">八股文</a><a href="../../interviews/index.html">面试</a><a href="../../useit/index.html">USEIT</a><div class="header-controls"><button class="icon-button" data-theme-toggle type="button" aria-label="切换为深色模式" aria-pressed="false"><span class="theme-dark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.8 13.1A9 9 0 0 1 10.9 3.2 9 9 0 1 0 20.8 13.1Z"/></svg></span><span class="theme-light"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg></span></button></div></nav>
@@ -183,7 +245,7 @@
   <nav class="crumb" aria-label="当前位置"><a href="../index.html#langfuse">USEIT</a><span>/</span><a href="index.html">Langfuse</a><span>/</span>长上下文管理</nav>
   <div class="context-switcher context-input-group">
   <header class="report-hero">
-    <p class="eyebrow">更新于 <time datetime="2026-12-12">2026.12.12</time> · 本地版本对照</p>
+    <p class="eyebrow">更新于 <time datetime="2026-12-14">2026.12.14</time> · 本地版本对照</p>
     <div class="context-input-heading"><h1>长上下文管理</h1><button type="button" class="context-choice" aria-controls="current-context-input" aria-expanded="false">当前上下文输入方案</button><button type="button" class="context-choice" aria-controls="context-architecture" aria-expanded="false">上下文架构</button></div>
     <p><a href="#cost">制作与规划费用</a> · <a href="#canvas-receipt">画布回执精简</a> · <a href="#overview">四项上下文方案</a> · <a href="#evaluation">验收方法</a></p>
   </header>
@@ -209,10 +271,130 @@
     <p class="cx-note">七项分量由同一模型按独立文本计数。真实请求中的函数及历史消息按原生结构传输。总量和缓存命中数取自生成回执。<a href="#b04-anime-01">鸣人逐轮明细</a> · <a href="b04-context-20261208.json">原始用量数据</a></p>
   </section>
   <section id="context-architecture" class="context-panel measured" aria-labelledby="context-architecture-title" hidden>
-    <h2 id="context-architecture-title">USEIT Agent 的上下文架构</h2>
+<div id="af-current" class="ds">
+    <div class="ds-top"><h2 id="context-architecture-title">Agent 制作与需求回流</h2><span>12 月 14 日 · 回流仅在本地，默认关闭</span></div>
+    <p class="ds-deck">Agent 照常制作。开启回流后，后台对照原话、计划和工具回执，<strong>只记录，不拦截，不新增模型调用。</strong></p>
+    <div class="ds-choices" role="group" aria-label="切换示例"><button type="button" aria-controls="ds-ex-0" aria-pressed="true">计划漏项</button><button type="button" aria-controls="ds-ex-1" aria-pressed="false">直接生图</button><button type="button" aria-controls="ds-ex-2" aria-pressed="false">工具失败</button><button type="button" aria-controls="ds-ex-3" aria-pressed="false">效果不符</button></div>
+    <div id="ds-ex-0" class="ds-example">
+    <div class="ds-query"><small>示例原话</small><strong>帮我做一个带 LED 灯的亚克力立牌。</strong></div>
+    <div class="ds-head"><b>Agent 制作流程</b><span aria-hidden="true">事件 →</span><b>后台观察 · 启用后</b></div>
+    <ol class="ds-rows"><li class="ds-step">
+      <div class="ds-run"><strong>用户提出需求</strong><span>想要能实际亮灯的立牌。</span></div>
+      <div class="ds-cross" aria-hidden="true"><i></i></div>
+      <div class="ds-watch"><strong>从原话提取「发光」</strong><span>Python 独立匹配关键词，不依赖模型复述。</span></div>
+    </li><li class="ds-step">
+      <div class="ds-run"><strong>模型提交计划</strong><span>假设模型选了普通立牌，没选灯。</span></div>
+      <div class="ds-cross" aria-hidden="true"><i></i></div>
+      <div class="ds-watch"><strong>对照计划和目录</strong><span>目录中有灯光选项，计划没写，标记「疑似漏选」。</span></div>
+    </li><li class="ds-step">
+      <div class="ds-run"><strong>程序执行制作</strong><span>按原流程生图、装配，接收工具回执。</span></div>
+      <div class="ds-cross" aria-hidden="true"><i></i></div>
+      <div class="ds-watch"><strong>核对生产工具调用</strong><span>同一问题合并记录，保留发现它的环节。</span></div>
+    </li><li class="ds-step">
+      <div class="ds-run"><strong>Agent 回复用户</strong><span>制作结果和警告照常返回。</span></div>
+      <div class="ds-cross" aria-hidden="true"><i></i></div>
+      <div class="ds-watch"><strong>回流给人工复核</strong><span>确认是模型漏选，还是该款不提供灯光工艺。</span></div>
+    </li></ol>
+    <p class="ds-tip">如果目录里也找不到灯光选项，就记录「疑似缺少工艺」。目录可能不完整，仍需复核。</p></div><div id="ds-ex-1" class="ds-example" hidden>
+    <div class="ds-query"><small>示例原话</small><strong>帮我做一份可编辑的 PPT。</strong></div>
+    <div class="ds-head"><b>Agent 制作流程</b><span aria-hidden="true">事件 →</span><b>后台观察 · 启用后</b></div>
+    <ol class="ds-rows"><li class="ds-step">
+      <div class="ds-run"><strong>用户提出需求</strong><span>要交付可编辑的演示文稿。</span></div>
+      <div class="ds-cross" aria-hidden="true"><i></i></div>
+      <div class="ds-watch"><strong>识别交付目标</strong><span>确认 PPT 是成品要求，检查客户端能力。</span></div>
+    </li><li class="ds-step">
+      <div class="ds-run"><strong>未更新计划</strong><span>假设模型直接请求生图。</span></div>
+      <div class="ds-cross" aria-hidden="true"><i></i></div>
+      <div class="ds-watch"><strong>仍可观察生产事件</strong><span>本轮没建计划，不等于违规或失败。</span></div>
+    </li><li class="ds-step">
+      <div class="ds-run"><strong>工具返回图片</strong><span>若只生成图片，仍缺可编辑文件。</span></div>
+      <div class="ds-cross" aria-hidden="true"><i></i></div>
+      <div class="ds-watch"><strong>核对当前入口</strong><span>若没有本机执行引擎，记录 PPT 交付风险。</span></div>
+    </li><li class="ds-step">
+      <div class="ds-run"><strong>Agent 回复用户</strong><span>继续按原流程回复，不因回流而拒绝。</span></div>
+      <div class="ds-cross" aria-hidden="true"><i></i></div>
+      <div class="ds-watch"><strong>记录实际调用</strong><span>复核是否交付了文件，不能把出图当作交付。</span></div>
+    </li></ol>
+    <p class="ds-tip">对照「把 PPT 里的小狗做成挂件」。PPT 在这里是素材，规则不会把它当成要交付的文件。</p></div><div id="ds-ex-2" class="ds-example" hidden>
+    <div class="ds-query"><small>示例原话</small><strong>做一个前后两片的亚克力立牌。</strong></div>
+    <div class="ds-head"><b>Agent 制作流程</b><span aria-hidden="true">事件 →</span><b>后台观察 · 启用后</b></div>
+    <ol class="ds-rows"><li class="ds-step">
+      <div class="ds-run"><strong>用户提出需求</strong><span>前后两片，共用底座。</span></div>
+      <div class="ds-cross" aria-hidden="true"><i></i></div>
+      <div class="ds-watch"><strong>保留本轮信息</strong><span>关联项目、消息、任务和当前产品目录。</span></div>
+    </li><li class="ds-step">
+      <div class="ds-run"><strong>计划保存成功</strong><span>开始处理两片画稿。</span></div>
+      <div class="ds-cross" aria-hidden="true"><i></i></div>
+      <div class="ds-watch"><strong>读取计划更新</strong><span>记录当前制品，便于对照后续制作。</span></div>
+    </li><li class="ds-step">
+      <div class="ds-run"><strong>某片操作失败</strong><span>假设同一工具重试后返回成功。</span></div>
+      <div class="ds-cross" aria-hidden="true"><i></i></div>
+      <div class="ds-watch"><strong>按工具和目标核对</strong><span>记录原失败，并标注「后续成功」。</span></div>
+    </li><li class="ds-step">
+      <div class="ds-run"><strong>Agent 说明进度</strong><span>交付情况仍要看最终的逐片回执。</span></div>
+      <div class="ds-cross" aria-hidden="true"><i></i></div>
+      <div class="ds-watch"><strong>区分重试与交付</strong><span>工具恢复不能证明整件制品已完成。</span></div>
+    </li></ol>
+    <p class="ds-tip">只有同一工具、同一目标的后续成功才能关联这次失败。失败后用户主动停止，会单独标为停止。</p></div><div id="ds-ex-3" class="ds-example" hidden>
+    <div class="ds-query"><small>示例原话</small><strong>底座怎么还是绿色的？</strong></div>
+    <div class="ds-head"><b>Agent 制作流程</b><span aria-hidden="true">事件 →</span><b>后台观察 · 启用后</b></div>
+    <ol class="ds-rows"><li class="ds-step">
+      <div class="ds-run"><strong>用户反馈效果</strong><span>此前要求透明圆底座，这轮指出仍有绿色。</span></div>
+      <div class="ds-cross" aria-hidden="true"><i></i></div>
+      <div class="ds-watch"><strong>查看最近 12 条上下文</strong><span>有过助手回复，再检查纠错和重复修改的说法。</span></div>
+    </li><li class="ds-step">
+      <div class="ds-run"><strong>模型理解修改</strong><span>根据已有项目和本轮要求继续处理。</span></div>
+      <div class="ds-cross" aria-hidden="true"><i></i></div>
+      <div class="ds-watch"><strong>标记疑似效果问题</strong><span>识别「怎么还是绿色」这类明确纠正。</span></div>
+    </li><li class="ds-step">
+      <div class="ds-run"><strong>程序执行修改</strong><span>按原有编辑流程修改制品。</span></div>
+      <div class="ds-cross" aria-hidden="true"><i></i></div>
+      <div class="ds-watch"><strong>保留执行结果线索</strong><span>记录工具异常，不自动判断画面好坏。</span></div>
+    </li><li class="ds-step">
+      <div class="ds-run"><strong>Agent 返回结果</strong><span>用户看到修改结果。</span></div>
+      <div class="ds-cross" aria-hidden="true"><i></i></div>
+      <div class="ds-watch"><strong>交给人工比对</strong><span>按消息定位前后版本，核对底座颜色和形状。</span></div>
+    </li></ol>
+    <p class="ds-tip">效果问题来自用户的反馈。要确认改错了还是用户改变想法，需要人工回看当时的要求与成品。</p></div>
+    <div class="ds-store"><b>本轮结束 · 异步写入</b><span>同一条消息的同一问题只记一次，下方三处共用一份记录。</span></div>
+    <div class="ds-views">
+      <div><strong>人工复核</strong><span>全部线索和抽样对照</span></div>
+      <div><strong>产品需求池</strong><span>筛选品类与能力缺口</span></div>
+      <div><strong>Benchmark 候选</strong><span>复核后再编写测试用例</span></div>
+    </div>
+    <details class="ds-more" id="ds-events"><summary>代码在哪一步检查？</summary>
+      <div class="ds-body">
+      <p>12 月 14 日核对了 Agent staging <code>6e3dabf2</code> 和后端 staging <code>fe11f98b</code>。标准多插立牌的自动制作和通用 Agent 流程都经过同一个后台事件流。右栏的观察逻辑尚未合入后端 staging。直接点击画布抠图、拆图不进入聊天需求回流。</p>
+      <dl>
+      <dt>收到原话</dt><dd><code>workflow_agent_execute.py</code> 在聊天事件流入口调用 <code>start_demand_shadow()</code>。开启后，<code>demand_checks.py → requirements()</code> 用关键词和正则识别 PPT、毛绒玩偶、发光立牌等少数要求，排除部分否定、风格和参考素材说法。</dd>
+      <dt>计划更新</dt><dd><code>project_plan_update</code> 提供最新计划。<code>DeliveryChecks.evaluate()</code> 对照款式、工艺、参数、目录快照和客户端能力。只读这份计划，不修改模型输入。</dd>
+      <dt>工具执行</dt><dd><code>demand_shadow.py → _observe()</code> 读取 <code>tool_call</code> 和 <code>observation</code>。即便本轮没有新计划，也能检查生产操作。部分服务端工具只有执行后才有回执，不能靠此处提前阻止生图。</dd>
+      <dt>本轮结束</dt><dd><code>finish()</code> 汇总正常结束、失败、主动停止或缺少终态，交给独立队列。写入失败不打断对话，队列满时可能丢样本。</dd>
+      </dl>
+      </div>
+    </details>
+    <details class="ds-more" id="ds-views"><summary>哪些需求会进入产品池或 Benchmark？</summary>
+      <div class="ds-body"><p>按对话、消息和问题去重。没有消息 ID 时按任务关联。默认只保留结构化线索与定位信息，另行开启内容采集才保存最多 384 字符的脱敏片段。</p>
+      <dl>
+      <dt>复核视图</dt><dd><code>agent_demand_review</code> 包含全部记录。按消息或任务稳定抽约 1% 做对照，检查漏判。没有命中问题的样本只在正常结束时记录。</dd>
+      <dt>产品需求池</dt><dd><code>agent_product_demand_pool</code> 只看已正常结束的品类或能力缺口。未人工确认时，须满足结束时仍有明确缺口线索且本轮未追问。模型单方面声称做不了，不能直接入池。</dd>
+      <dt>评测候选</dt><dd><code>agent_benchmark_candidates</code> 可筛选品类缺失、能力缺失、执行失败、效果不符。排除已驳回和未标注的对照样本。正式入库前要复核素材权限、脱敏、补期望结果和断言。</dd>
+      </dl>
+      <p>本地回放 117 份日志，4,243 条事件。14 条明确失败回执均被记录，其中 6 条后来成功。仅 81 份能关联原话，75 份缺少终态，不能由此推算线上准确率。</p></div>
+    </details>
+    <details class="ds-more" id="ds-agent"><summary>staging 如何从需求走到成品？</summary>
+    <div class="ds-body"><dl>
+    <dt>组装请求</dt><dd><code>plan_one_turn()</code> 把工作规则和已加载的技能放入 <code>system_prompt</code>，把原话、历史回执与本轮项目状态放入 <code>messages</code>，工具参数定义放入 <code>tools</code>。后台回流不会向这些字段追加内容。</dd>
+    <dt>确认与建计划</dt><dd>结构有歧义时可用 <code>ask_user</code>。以 B04 标准新建为例，选定款式且资料齐全时，可直接调用 <code>project_plan_write</code> 并填写 <code>new_standee</code>。缺少必要参数或工艺依据才查目录。</dd>
+    <dt>分派制作</dt><dd>计划校验后，符合自动制作条件的多插立牌由模型提交逐片画稿指令，程序接续装配、切线、白墨核验和三维渲染。未满足自动制作条件时由 Agent 继续安排工具。</dd>
+    <dt>回复用户</dt><dd>立牌自动流程将结果、待审核项或失败原因交回模型，由模型组织回复。后台同时记录可复核的线索。</dd>
+    </dl></div></details>
+    </div>
+    <details class="ds-more ds-archive" id="ds-archive"><summary>查看犬夜叉逐轮输入与返回 · 12 月 9 日实测 / 12 月 12 日本地实验</summary>
+    <p class="ds-archive-hint">下面的两层判断和专用建计划工具来自 B04 本地实验分支。staging 的建计划入口见上方说明。</p>
     <div class="ask-user-flow">
     <div class="intake-start"><small>B04 · 用户输入</small><p>帮我做个犬夜叉主题的双亚克力制品</p></div>
-    <nav class="af-jumps" aria-label="架构图目录"><a href="#af-fields">请求结构</a><a href="#af-record">逐轮实测</a><a href="#af-current">当前源码</a><a href="#af-product">三维结果</a></nav>
+    <nav class="af-jumps" aria-label="架构图目录"><a href="#af-fields">请求结构</a><a href="#af-record">逐轮实测</a><a href="#af-experiment">实验版源码</a><a href="#af-product">三维结果</a></nav>
     <p class="intake-caption">B04 快捷流程 · 前两步由同一个 Python 函数判断，不调用模型。悬停或点击看伪代码。</p>
     <div class="ask-user-transition" aria-hidden="true"></div>
     <div class="ask-user-example intake-step">
@@ -294,7 +476,7 @@ tools = [提问, 建计划, 回复, 列出工具包, 加载工具包, 读取资�
 </ol></details></div>
     <div class="af-pick" role="group" aria-label="选择架构版本">
       <button type="button" aria-controls="af-record" aria-pressed="true">犬夜叉实测 · 12 月 9 日</button>
-      <button type="button" aria-controls="af-current" aria-pressed="false">当前源码 · 12 月 12 日</button>
+      <button type="button" aria-controls="af-experiment" aria-pressed="false">本地实验 · 12 月 12 日</button>
     </div>
     <div id="af-record" class="af-view"><p class="af-intro"><strong>2026.12.09 · 本地实测</strong>　版本 5df174c6 · Gemini 3.8 Flash<br>确认结构 → 查规格 → 存计划 → 写生图指令 → 并行生图 → 本地三维预览</p><div class="ask-user-transition">Python 组装首轮请求</div><div class="af-node " id="turn-1">
     <div class="af-meta"><b>第 1 轮</b><span>输入 8,099 · 输出 935 token · 8.55 秒</span></div>
@@ -475,8 +657,8 @@ tool_product_image_gen(prompt, insert_artwork)</code></pre><p>括号中仅列顶
     <p>输入到生图指令 38.96 秒，含主模型等待 34.59 秒。生图 28.37 秒，装配、切线与回读 11.99 秒，白墨 3.14 秒，三维渲染 6.76 秒。按未四舍五入的分段相加为 89.21 秒。</p>
     <p>本地脚本含排队和环境准备共 370.08 秒，其中排队 223.14 秒。4 轮规划合计 56,845 token，生图 10,930 token，合计 67,775 token。</p>
     </details></div></div>
-    <p class="af-foot">本次记录到三维预览为止，没有实测的最终聊天回复。<a href="#turn-reply">查看当前源码怎样把核验结果交回模型</a>。</p></div></div>
-    <div id="af-current" class="af-view" hidden><div class="ask-user-transition">结构未明确时才问</div><div class="af-node " id="turn-ask">
+    <p class="af-foot">本次记录到三维预览为止，没有实测的最终聊天回复。<a href="#turn-reply">查看实验版源码怎样把核验结果交回模型</a>。</p></div></div>
+    <div id="af-experiment" class="af-view" hidden><div class="ask-user-transition">结构未明确时才问</div><div class="af-node " id="turn-ask">
     <div class="af-meta"><b>选款</b><span>Gemini · ask_user</span></div>
     <h4>让用户确认结构</h4>
     <div class="af-actions"><button type="button" class="af-open af-in" aria-controls="flow-ask-in" aria-expanded="false" aria-haspopup="dialog">发给模型<span aria-hidden="true"> ↗</span></button>
@@ -486,7 +668,7 @@ tool_product_image_gen(prompt, insert_artwork)</code></pre><p>括号中仅列顶
     </div><button type="button" class="af-open af-out" aria-controls="flow-ask-out" aria-expanded="false" aria-haspopup="dialog">模型返回<span aria-hidden="true"> ↗</span></button>
     <div class="draggable-note af-note" id="flow-ask-out" role="dialog" aria-labelledby="flow-ask-out-title" hidden>
       <div class="note-handle" tabindex="0"><strong id="flow-ask-out-title">选款 · 让用户确认结构 · 模型返回</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭模型返回">×</button></div>
-      <div class="note-content"><p class="af-focus">按本地源码示意调用字段，未实测这次返回。</p><pre><code>{
+      <div class="note-content"><p class="af-focus">按本地实验示意调用字段，未实测这次返回。</p><pre><code>{
   &quot;functionCall&quot;: {
     &quot;name&quot;: &quot;ask_user&quot;,
     &quot;args&quot;: {
@@ -521,7 +703,7 @@ tool_product_image_gen(prompt, insert_artwork)</code></pre><p>括号中仅列顶
     </div><button type="button" class="af-open af-out" aria-controls="flow-plan-out" aria-expanded="false" aria-haspopup="dialog">模型返回<span aria-hidden="true"> ↗</span></button>
     <div class="draggable-note af-note" id="flow-plan-out" role="dialog" aria-labelledby="flow-plan-out-title" hidden>
       <div class="note-handle" tabindex="0"><strong id="flow-plan-out-title">建计划 · 资料足够时，直接提交计划 · 模型返回</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭模型返回">×</button></div>
-      <div class="note-content"><p class="af-focus">按本地源码示意调用字段，未实测这次返回。</p><pre><code>{
+      <div class="note-content"><p class="af-focus">按本地实验示意调用字段，未实测这次返回。</p><pre><code>{
   &quot;functionCall&quot;: {
     &quot;name&quot;: &quot;create_multi_insert_standee&quot;,
     &quot;args&quot;: {
@@ -544,7 +726,7 @@ tool_product_image_gen(prompt, insert_artwork)</code></pre><p>括号中仅列顶
     </div><button type="button" class="af-open af-out" aria-controls="flow-read-out" aria-expanded="false" aria-haspopup="dialog">模型返回<span aria-hidden="true"> ↗</span></button>
     <div class="draggable-note af-note" id="flow-read-out" role="dialog" aria-labelledby="flow-read-out-title" hidden>
       <div class="note-handle" tabindex="0"><strong id="flow-read-out-title">可选分支 · 需要工艺依据时，先查规格 · 模型返回</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭模型返回">×</button></div>
-      <div class="note-content"><p class="af-focus">按本地源码示意调用字段，未实测这次返回。</p><pre><code>{
+      <div class="note-content"><p class="af-focus">按本地实验示意调用字段，未实测这次返回。</p><pre><code>{
   &quot;functionCall&quot;: {
     &quot;name&quot;: &quot;read&quot;,
     &quot;args&quot;: {
@@ -565,7 +747,7 @@ tool_product_image_gen(prompt, insert_artwork)</code></pre><p>括号中仅列顶
     </div><button type="button" class="af-open af-out" aria-controls="flow-art-out" aria-expanded="false" aria-haspopup="dialog">模型返回<span aria-hidden="true"> ↗</span></button>
     <div class="draggable-note af-note" id="flow-art-out" role="dialog" aria-labelledby="flow-art-out-title" hidden>
       <div class="note-handle" tabindex="0"><strong id="flow-art-out-title">设计 · 按已保存的插片编号填写创意 · 模型返回</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭模型返回">×</button></div>
-      <div class="note-content"><p class="af-focus">按本地源码示意调用字段，未实测这次返回。</p><pre><code>{
+      <div class="note-content"><p class="af-focus">按本地实验示意调用字段，未实测这次返回。</p><pre><code>{
   &quot;functionCall&quot;: {
     &quot;name&quot;: &quot;tool_product_image_gen&quot;,
     &quot;args&quot;: {
@@ -617,7 +799,7 @@ canvas3d_render</code></pre>
     </div><button type="button" class="af-open af-out" aria-controls="flow-reply-out" aria-expanded="false" aria-haspopup="dialog">模型返回<span aria-hidden="true"> ↗</span></button>
     <div class="draggable-note af-note" id="flow-reply-out" role="dialog" aria-labelledby="flow-reply-out-title" hidden>
       <div class="note-handle" tabindex="0"><strong id="flow-reply-out-title">交付 · 把已完成和待检查的事项告诉用户 · 模型返回</strong><button class="pseudo-trigger note-close" type="button" aria-label="关闭模型返回">×</button></div>
-      <div class="note-content"><p class="af-focus">按本地源码示意调用字段，未实测这次返回。</p><pre><code>{
+      <div class="note-content"><p class="af-focus">按本地实验示意调用字段，未实测这次返回。</p><pre><code>{
   &quot;functionCall&quot;: {
     &quot;name&quot;: &quot;respond_to_user&quot;,
     &quot;args&quot;: {
@@ -628,6 +810,7 @@ canvas3d_render</code></pre>
     </div></div>
     </div></div>
     </div>
+    </details>
   </section>
   </div>
   <div class="context-switcher measured">
@@ -1213,6 +1396,15 @@ function hideFlowNotes() {
     btn.setAttribute('aria-expanded', 'false');
   }
 }
+const examples = document.querySelectorAll('.ds-choices button');
+function selectDemandExample(active) {
+  for (const tab of examples) {
+    tab.setAttribute('aria-pressed', String(tab === active));
+    document.getElementById(tab.getAttribute('aria-controls')).hidden = tab !== active;
+  }
+}
+for (const tab of examples) tab.addEventListener('click', () => selectDemandExample(tab));
+
 const flowChoices = document.querySelectorAll('.af-pick button');
 for (const choice of flowChoices) {
   choice.addEventListener('click', () => {
@@ -1316,6 +1508,7 @@ addEventListener('resize', () => {
 function openLinkedAnalysis() {
   const target = document.getElementById(location.hash.slice(1));
   if (!target?.closest('.context-plan')) return;
+  if (target.matches('.ds-example')) selectDemandExample([...examples].find(b => b.getAttribute('aria-controls') === target.id));
   const view = target.closest('.af-view');
   if (view?.hidden) document.querySelector('.af-pick [aria-controls="' + view.id + '"]').click();
   const panel = target.closest('.context-panel');
@@ -1330,7 +1523,7 @@ function openLinkedAnalysis() {
       expanded = true;
     }
   }
-  if (expanded || view) target.scrollIntoView();
+  if (expanded || view || target.matches(".ds-example")) target.scrollIntoView();
 }
 addEventListener("hashchange", openLinkedAnalysis);
 document.querySelector('.context-plan').addEventListener('click', event => {
