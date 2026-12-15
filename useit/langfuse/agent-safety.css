@@ -146,3 +146,17 @@
 .filters{scroll-margin-top:130px}
 .safety #tests details summary{padding:12px;font-size:14px;gap:10px}
 .safety #tests details summary:after{flex-shrink:0}
+
+.safety .bench .atlas{display:flex;gap:18px;align-items:center;padding:12px 18px;background:var(--u-soft);color:var(--u-ink);border:1px solid var(--u-border);border-radius:12px;margin:0 0 22px;text-decoration:none}
+.bench .atlas img{width:80px;height:auto;box-shadow:0 2px 7px #17363422}
+.bench .atlas b{font-size:21px}
+.bench .atlas strong{color:var(--u-accent);margin-left:auto;white-space:nowrap;font-size:15px}
+.bench .atlas:hover strong{text-decoration:underline}
+.safety .bench .previous{margin-top:18px}
+.safety .bench .previous[open] summary{margin-bottom:12px}
+@media(max-width:530px){
+.safety .bench .atlas{padding:10px;gap:9px}
+.bench .atlas img{width:48px}
+.bench .atlas b{font-size:16px}
+.bench .atlas strong,.bench .atlas small{font-size:12px}
+}
