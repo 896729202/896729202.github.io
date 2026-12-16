@@ -248,3 +248,21 @@
 .safety .dev .links{gap:0 12px}
 .safety .dev .links a{font-size:13px}
 }
+
+.safety .scope-fix .query55{margin:12px 0 8px;color:var(--u-ink)}
+.scope-result{border-collapse:collapse;width:100%;table-layout:fixed;margin:12px 0 14px;font-size:14px}
+.scope-result th,.scope-result td{border-bottom:1px solid var(--u-border);padding:9px 12px;vertical-align:middle;text-align:left;overflow-wrap:anywhere;white-space:normal}
+.scope-result thead{background:var(--u-soft)}
+.scope-result tr>:first-child{width:35%}
+.scope-result tbody tr:first-child td{font-weight:600}
+.safety .scope-result tr:first-child td:nth-child(2) code{color:var(--u-warm)}
+.safety .scope-fix .prompt-added{margin:8px 0 12px;background:var(--u-soft);padding:12px 16px;font:14px/1.8 system-ui,sans-serif;color:var(--u-ink);border-left:3px solid var(--u-accent)}
+.prompt-added strong{color:var(--u-accent)}
+.safety .scope-fix .logic pre{font-size:13px}
+.safety .scope-fix h3{margin:16px 0 6px}
+@media(max-width:560px){
+.safety .scope-fix .scope-result :is(td,th){font-size:13px;padding:7px 3px}
+.safety .scope-fix .scope-result code,.safety .scope-fix .scope-result small{font-size:12px}
+.safety .scope-result tr>:first-child{width:37%}
+.safety .scope-fix .logic pre{font-size:12px}
+}
