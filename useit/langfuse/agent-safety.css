@@ -210,3 +210,41 @@
 .scope-note.mismatch{color:var(--u-warm)}
 .safety .field-diff .sample-data pre{font-size:12px}
 @media(max-width:385px){.safety .sample-data>div{padding:10px 7px}.scope-line{gap:0 4px}.safety .field-diff .sample-data pre{font-size:11px}}
+
+.plan-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:24px 0 6px}
+.safety .plan-head h2{margin:0;font-size:19px}
+.plan-head a,.stage-note a{font-weight:600;color:var(--u-accent);text-decoration:none}
+.plan-head a{background:var(--u-paper);border:1px solid var(--u-accent);border-radius:8px;font-size:14px;padding:7px 12px}
+.safety .stage-note{font-size:14px;margin:8px 0 14px;color:var(--u-muted)}
+.dev .logic{margin:14px 0;background:#142e30;color:#eefaf8;border-radius:10px;padding:13px 18px 15px}
+.logic>div{font:600 12px/1.7 system-ui;color:#add9cf;letter-spacing:.035em}
+.safety .logic pre{font:14px/1.75 Consolas,"Microsoft YaHei",monospace;margin:6px 0 0;background:transparent;padding:0;white-space:pre-wrap;overflow-wrap:anywhere;color:inherit}
+.logic pre span{display:block}
+.logic pre b,.logic .plus{color:#8fe7c8}
+.logic .minus{color:#ffbd9e}
+.logic .comment{color:#bed3d7}
+.logic .comment:not(:first-child){margin-top:8px}
+.safety .dev p.outcome{margin:12px 0 16px;font-size:14px;overflow-wrap:anywhere}
+.outcome b{color:var(--u-accent)}
+.safety .dev .more,.safety .dev .evidence{margin-top:8px}
+.safety .dev .more>summary,.safety .dev .evidence>summary{color:var(--u-accent);background:var(--u-paper);font-size:14px;padding:10px 12px;border:1px solid var(--u-border)}
+.dev .more[open]>summary{margin-bottom:10px}
+.version-grid{table-layout:fixed;width:100%;border-collapse:collapse;margin:15px 0;font-size:14px}
+.version-grid th,.version-grid td{padding:13px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--u-border);overflow-wrap:anywhere}
+.version-grid thead th{background:var(--u-soft)}
+.version-grid th:first-child{width:11%}
+.safety .version-grid code{color:var(--u-accent);font-size:13px;line-height:1.45}
+.safety .version-grid td>code{display:block;white-space:pre-wrap;margin-top:6px}
+.safety .version-grid td>code+code{margin-top:1px}
+@media(max-width:660px){
+.safety .dev .logic{padding:12px}
+.safety .dev .logic pre{font-size:12px}
+.version-grid,.version-grid tbody,.version-grid tr,.version-grid th,.version-grid td{display:block}
+.version-grid thead{display:none}
+.version-grid th:first-child{width:auto;background:var(--u-soft);padding:6px 10px}
+.version-grid td{padding:9px 10px}
+.version-grid td:before{display:block;font-weight:600;content:"提示词修改"}
+.version-grid td+td:before{content:"程序逻辑修改"}
+.safety .dev .links{gap:0 12px}
+.safety .dev .links a{font-size:13px}
+}
