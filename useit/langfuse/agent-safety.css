@@ -201,3 +201,12 @@
 .field-diff details>small,.field-diff .sample,.sample-data{margin-top:9px}
 .field-diff .sample-data pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.55 Consolas,monospace;color:var(--u-ink);margin:5px 0 0}
 @media(max-width:720px){.field-pair,.sample-data{grid-template-columns:1fr;gap:6px}.safety .field-pair code{white-space:normal}.safety .field-diff article h3{font-size:15px}}
+
+.safety .scope-guide{margin:16px 0 0;padding:1px 0 1px 14px;border-left:3px solid var(--u-accent);font-size:15px}
+.safety .scope-guide p{margin:4px 0;font-size:14px}
+.scope-line{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:1px 7px;max-width:100%;vertical-align:top}
+.scope-note::after{content:attr(data-label);font:600 12px/1.45 system-ui,sans-serif;white-space:nowrap}
+.scope-note.matched{color:var(--u-accent)}
+.scope-note.mismatch{color:var(--u-warm)}
+.safety .field-diff .sample-data pre{font-size:12px}
+@media(max-width:385px){.safety .sample-data>div{padding:10px 7px}.scope-line{gap:0 4px}.safety .field-diff .sample-data pre{font-size:11px}}
