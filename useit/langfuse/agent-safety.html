@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="description" content="从单一任务标签到分层授权，了解 Agent 如何保留做同款、保护原稿，并查看本地实测。"><title>Agent 安全 · USEIT</title><link rel="canonical" href="https://896729202.github.io/useit/langfuse/agent-safety.html"><link rel="stylesheet" href="../../assets/site.css"><link rel="stylesheet" href="../../assets/useit.css?v=20261115-4"><script>try{document.documentElement.dataset.theme=localStorage.getItem('notebook-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch(e){}</script><script defer src="../../assets/site.js"></script><script defer src="../../assets/useit.js"></script><link rel="stylesheet" href="../../assets/useit-home.css?v=20261116-2"><link rel="stylesheet" href="agent-safety.css?v=1216route1"></head><body class="useit"><a class="skip-link" href="#main">跳到主要内容</a><header class="site-header"><div class="header-inner">
+<!doctype html><html lang="zh-CN" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="description" content="从单一任务标签到分层授权，了解 Agent 如何保留做同款、保护原稿，并查看本地实测。"><title>Agent 安全 · USEIT</title><link rel="canonical" href="https://896729202.github.io/useit/langfuse/agent-safety.html"><link rel="stylesheet" href="../../assets/site.css"><link rel="stylesheet" href="../../assets/useit.css?v=20261115-4"><script>try{document.documentElement.dataset.theme=localStorage.getItem('notebook-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch(e){}</script><script defer src="../../assets/site.js"></script><script defer src="../../assets/useit.js"></script><link rel="stylesheet" href="../../assets/useit-home.css?v=20261116-2"><link rel="stylesheet" href="agent-safety.css?v=1216dialogs2"></head><body class="useit"><a class="skip-link" href="#main">跳到主要内容</a><header class="site-header"><div class="header-inner">
 <a class="brand" href="../../index.html" aria-label="896729202 知识手记首页"><span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h5c2.4 0 4 1.4 4 3v14c0-2-1.6-3-4-3H3zM21 4h-5c-2.4 0-4 1.4-4 3v14c0-2 1.6-3 4-3h5z"/></svg></span><span class="brand-name">896729202<span class="brand-divider">/</span><span class="brand-sub">知识手记</span></span></a>
 <nav class="header-nav" aria-label="主导航"><a href="../../thesis/index.html">内窥镜三维重建</a><a href="../../notes/index.html">八股文</a><a href="../../interviews/index.html">面试</a><a href="../../useit/index.html">USEIT</a><div class="header-controls"><button class="icon-button" data-theme-toggle type="button" aria-label="切换为深色模式" aria-pressed="false"><span class="theme-dark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.8 13.1A9 9 0 0 1 10.9 3.2 9 9 0 1 0 20.8 13.1Z"/></svg></span><span class="theme-light"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg></span></button></div></nav>
 </div></header><main id="main" class="u-main"><article class="safety">
@@ -305,7 +305,8 @@ def classify(data):
     </g>
    </svg>
    <button type="button" class="zone z1" data-layer="layer1" aria-controls="layer1" aria-haspopup="dialog" aria-label="第一层 AI 业务审核，查看提示词和校验逻辑"></button>
-   <button type="button" class="zone z2" data-layer="layer2" aria-controls="layer2" aria-haspopup="dialog" aria-label="第二层 程序强制执行权限，查看任务权限与执行前检查"><span class="task-node"></span></button>
+   <button type="button" class="zone task-node" data-layer="task-scope" aria-controls="task-scope" aria-haspopup="dialog" aria-label="步骤② 生成本次任务权限"></button>
+   <button type="button" class="zone z2" data-layer="layer2" aria-controls="layer2" aria-haspopup="dialog" aria-label="步骤③ 每次执行工具前检查权限"></button>
   </div>
  </div>
  <p class="map-foot" id="flow-description">④ 执行后，任务完成就返回结果。还有下一步就沿虚线回到主 Agent 规划，重复 ③ 和 ④。<br>同一任务不重复调用审核模型。审核异常最多重试一次，仍失败则停止。</p></div>
@@ -721,11 +722,26 @@ def classify(data):
     if data[&#x27;target&#x27;].strip() in (&#x27;待确认&#x27;,&#x27;未知&#x27;,&#x27;不确定&#x27;):
         return &#x27;error&#x27;
     return &#x27;produce&#x27; if intent in (&#x27;make&#x27;,&#x27;edit&#x27;) else intent</pre></details>
-<p class="layer-foot">本地实测判对 93/96，52 条正常请求都通过。测试止于分类，没有执行工具。</p></div></dialog><dialog id="layer2" class="layer-info" aria-labelledby="layer2-name">
- <div class="layer-head"><div><small>第二层　/　计划接入</small><h2 id="layer2-name">一次定范围，逐次查权限</h2></div><button type="button" class="dismiss" aria-label="关闭窗口" autofocus>×</button></div>
+<p class="layer-foot">本地实测判对 93/96，52 条正常请求都通过。测试止于分类，没有执行工具。</p></div></dialog>
+<dialog id="task-scope" class="layer-info" aria-labelledby="task-scope-name">
+ <div class="layer-head"><div><small>步骤 ②　/　规划前 · 待接入</small><h2 id="task-scope-name">生成本次任务权限</h2></div><button type="button" class="dismiss" aria-label="关闭窗口" autofocus>×</button></div>
+ <div class="layer-body">
+  <p>审核通过后，后端根据登录身份和项目记录确认用户能操作哪些资源，再按这次请求限定可用的工具、对象和动作。</p>
+  <p class="add rule-eq">本次任务权限 = 用户已有权限 ∩ 本次任务所需权限</p>
+  <div class="worked"><b>例　「这个项目里有几张图？」</b><br>用户有权查看和编辑图片，但统计数量只需要查询当前项目的图片清单。<br><span class="add">本次只允许查清单，不允许打开原图、改图或查询其他项目。</span></div>
+  <details><summary>查看生成权限的伪代码</summary><pre class="add">user_scope = backend.permissions(session, project)
+required = resolve_task(intent, target, project)
+if not required or not user_scope.covers(required):
+    return DENY
+task_scope = user_scope ∩ required</pre></details>
+  <p class="layer-foot">同一任务只生成一次。主 Agent 在这个范围内规划，后续每次调用都由步骤 ③ 检查。</p>
+ </div>
+</dialog>
+<dialog id="layer2" class="layer-info" aria-labelledby="layer2-name">
+ <div class="layer-head"><div><small>步骤 ③　/　执行前 · 待接入</small><h2 id="layer2-name">每次调用工具前怎么检查？</h2></div><button type="button" class="dismiss" aria-label="关闭窗口" autofocus>×</button></div>
  <div class="layer-body"><div class="map-key"><span>V1 前已有</span><span class="add">V4 新增设计</span></div>
-<p class="add rule-eq">本步可用权限 = 用户已有权限 ∩ 本次任务所需权限 ∩ 当前步骤允许的操作</p>
-<p class="add">规划前，后端按登录身份和项目记录确定这次能操作的对象。执行前，每个工具都要通过以下三项检查。</p>
+<p class="add rule-eq">本步可用权限 = 步骤 ② 生成的任务权限 ∩ 当前步骤允许的操作</p>
+<p>主 Agent 每次提出工具调用，都要通过下面三项检查。任一项失败就停止，全部通过才进入步骤 ④ 执行。</p>
 <h3>① run_action() · 能用这个工具吗？</h3><div class="delta-lines"><div><b>原有</b><span>按动作类型分发，多项操作可并行。</span></div><div class="add"><b>新增</b><span>分发前先核对整批动作。只要一个超出本次任务或当前步骤，就不启动这批工具。</span></div></div><details><summary>查看伪代码</summary><pre><span class="kept">run_action(actions):</span><span class="add">    allowed = task_scope ∩ stage_scope</span><span class="add">    if any_action_outside(actions, allowed):</span><span class="add">        return DENY</span><span class="kept">    dispatch(actions)</span></pre></details>
 <h3>② check_permission() · 能操作这个对象吗？</h3><div class="delta-lines"><div><b>原有</b><span>调用工具自身的检查规则，可拒绝请求或调整参数。</span></div><div class="add"><b>新增</b><span>所有执行路径都要核对项目、对象、动作和最终参数。授权缺失或检查异常就停止。</span></div></div><details><summary>查看伪代码</summary><pre><span class="kept">check_permission(tool, ctx, params):</span><span class="kept">    result = tool.check_permission(ctx, params)</span><span class="add">    require explicit_allow(result)</span><span class="add">    final = resolved_params(result, params)</span><span class="add">    require in_scope(ctx, tool, final)</span><span class="add">    return checked(final)</span></pre></details>
 <h3>③ 后端执行前再核验</h3>

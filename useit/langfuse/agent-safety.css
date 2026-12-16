@@ -338,10 +338,10 @@ dialog.layer-info{margin:auto;position:fixed;inset:0;width:min(640px,94vw);paddi
 .lane-map .zone{display:block;position:absolute;padding:0;margin:0;border:0;border-radius:0;background:transparent;cursor:pointer;appearance:none;overflow:visible}
 .lane-map .z1{left:52.10%;top:23.06%;width:39.14%;height:23.48%;color:#337cbe}
 .lane-map .z2{left:5.19%;top:13.42%;width:41.23%;height:36.37%;color:#188655}
-.lane-map .task-node{position:absolute;left:132.63%;top:183.29%;width:81.14%;height:19.88%;border-radius:7% / 28%}
-.lane-map .zone:focus-visible,.lane-map .zone:focus-visible .task-node{outline:3px solid currentColor;outline-offset:2px}
+.lane-map .task-node{left:59.88%;top:80.08%;width:33.46%;height:7.23%;border-radius:7% / 28%;color:#188655}
+.lane-map .zone:focus-visible{outline:3px solid currentColor;outline-offset:2px}
 @media(hover:hover){
- .lane-map .zone:hover,.lane-map .zone:hover .task-node{box-shadow:0 0 0 2px currentColor}
+ .lane-map .zone:hover{box-shadow:0 0 0 2px currentColor}
 }
 .safety .map-foot{margin:12px 0 0;padding-top:10px;border-top:1px solid #dfe5e8;color:#40545a;font-size:13px}
 @media(max-width:375px){
