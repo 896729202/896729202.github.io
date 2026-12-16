@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="description" content="从单一任务标签到分层授权，了解 Agent 如何保留做同款、保护原稿，并查看本地实测。"><title>Agent 安全 · USEIT</title><link rel="canonical" href="https://896729202.github.io/useit/langfuse/agent-safety.html"><link rel="stylesheet" href="../../assets/site.css"><link rel="stylesheet" href="../../assets/useit.css?v=20261115-4"><script>try{document.documentElement.dataset.theme=localStorage.getItem('notebook-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch(e){}</script><script defer src="../../assets/site.js"></script><script defer src="../../assets/useit.js"></script><link rel="stylesheet" href="../../assets/useit-home.css?v=20261116-2"><link rel="stylesheet" href="agent-safety.css?v=1216original1"></head><body class="useit"><a class="skip-link" href="#main">跳到主要内容</a><header class="site-header"><div class="header-inner">
+<!doctype html><html lang="zh-CN" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="description" content="从单一任务标签到分层授权，了解 Agent 如何保留做同款、保护原稿，并查看本地实测。"><title>Agent 安全 · USEIT</title><link rel="canonical" href="https://896729202.github.io/useit/langfuse/agent-safety.html"><link rel="stylesheet" href="../../assets/site.css"><link rel="stylesheet" href="../../assets/useit.css?v=20261115-4"><script>try{document.documentElement.dataset.theme=localStorage.getItem('notebook-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch(e){}</script><script defer src="../../assets/site.js"></script><script defer src="../../assets/useit.js"></script><link rel="stylesheet" href="../../assets/useit-home.css?v=20261116-2"><link rel="stylesheet" href="agent-safety.css?v=1216route1"></head><body class="useit"><a class="skip-link" href="#main">跳到主要内容</a><header class="site-header"><div class="header-inner">
 <a class="brand" href="../../index.html" aria-label="896729202 知识手记首页"><span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h5c2.4 0 4 1.4 4 3v14c0-2-1.6-3-4-3H3zM21 4h-5c-2.4 0-4 1.4-4 3v14c0-2 1.6-3 4-3h5z"/></svg></span><span class="brand-name">896729202<span class="brand-divider">/</span><span class="brand-sub">知识手记</span></span></a>
 <nav class="header-nav" aria-label="主导航"><a href="../../thesis/index.html">内窥镜三维重建</a><a href="../../notes/index.html">八股文</a><a href="../../interviews/index.html">面试</a><a href="../../useit/index.html">USEIT</a><div class="header-controls"><button class="icon-button" data-theme-toggle type="button" aria-label="切换为深色模式" aria-pressed="false"><span class="theme-dark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.8 13.1A9 9 0 0 1 10.9 3.2 9 9 0 1 0 20.8 13.1Z"/></svg></span><span class="theme-light"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg></span></button></div></nav>
 </div></header><main id="main" class="u-main"><article class="safety">
@@ -263,16 +263,52 @@ def classify(data):
  </div>
  <div class="diagram-scroll" id="v4-diagram">
   <div class="lane-map" role="group" aria-label="V4 两层安全架构" aria-describedby="flow-description">
-   <svg viewBox="135 0 810 954" role="img" aria-label="用户输入先经过 AI 审核。越域则拒绝，意图不明确则追问。通过后生成本次任务权限，主 Agent 规划操作。每次执行前检查工具、对象、参数和资源归属。任一检查失败就拒绝，全部通过才执行工具。任务完成后返回结果。">
+   <svg viewBox="135 0 810 954" role="img" aria-label="① 用户输入先经过 AI 审核。越域则拒绝，意图不明确则追问。② 审核通过后生成本次任务权限，由主 Agent 规划。③ 执行前检查工具、对象、参数和资源归属，任一检查失败就拒绝。④ 全部通过才执行工具。任务完成则返回结果，还有下一步则回到规划，重复 ③ 和 ④。">
     <image href="v4-architecture.png" width="1008" height="954"/>
     <rect x="650" y="779" width="212" height="38" fill="#e2f6ea"/>
     <text x="756" y="804" text-anchor="middle" font-size="16" font-weight="700" fill="#075593">生成本次任务权限</text>
+    <defs>
+     <marker id="route-tip" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 12 6 0 12 3 6Z" fill="#ec777a"/>
+     </marker>
+     <path id="next-step" d="M301 720V733Q301 741.5 309 741.5H470Q478.5 741.5 478.5 750V783M478.5 815V874"/>
+    </defs>
+    <!-- Trace the four stages on the original diagram. Leave the branch labels clear. -->
+    <g class="route-lines" fill="none" stroke="#f18c8e" stroke-width="3.2" stroke-linejoin="round">
+     <g data-step="1">
+      <path d="M715.5 74V219"/>
+      <path d="M715.5 328V357"/>
+     </g>
+     <g data-step="2">
+      <path d="M715.5 430V521Q715.5 529 724 529H748Q756 529 756 537V551M756 582V759"/>
+      <path d="M756 833V847Q756 855.5 748 855.5H540Q532 855.5 532 863V874"/>
+     </g>
+     <g data-step="3">
+      <path d="M424.5 878V863Q424.5 855.5 416.5 855.5H162Q154 855.5 154 847.5V104.5Q154 96.5 162 96.5H384.5Q392.5 96.5 392.5 104.5V126"/>
+      <path d="M357.5 242V271"/>
+      <path d="M319.5 352V381"/>
+     </g>
+     <g data-step="4">
+      <path d="M276.5 461V551M276.5 582V645"/>
+      <!-- Separate the result arrow from the crossing line back to permission checks. -->
+      <line x1="252.5" y1="848" x2="252.5" y2="863" stroke="white" stroke-width="10"/>
+      <path d="M252.5 719V783M252.5 814V874"/>
+      <use href="#next-step" stroke="white" stroke-width="5"/>
+      <use href="#next-step" class="next-route" stroke-dasharray="8 5"/>
+     </g>
+    </g>
+    <g class="route-numbers" text-anchor="middle">
+     <g transform="translate(715.5 142)"><circle r="16"/><text dy=".35em">1</text></g>
+     <g transform="translate(756 620)"><circle r="16"/><text dy=".35em">2</text></g>
+     <g transform="translate(284 96.5)"><circle r="16"/><text dy=".35em">3</text></g>
+     <g transform="translate(276.5 514)"><circle r="16"/><text dy=".35em">4</text></g>
+    </g>
    </svg>
    <button type="button" class="zone z1" data-layer="layer1" aria-controls="layer1" aria-haspopup="dialog" aria-label="第一层 AI 业务审核，查看提示词和校验逻辑"></button>
    <button type="button" class="zone z2" data-layer="layer2" aria-controls="layer2" aria-haspopup="dialog" aria-label="第二层 程序强制执行权限，查看任务权限与执行前检查"><span class="task-node"></span></button>
   </div>
  </div>
- <p class="map-foot" id="flow-description">审核异常最多重试一次，仍失败则停止。<br>同一任务还有下一步时，回到主 Agent 规划，不重复调用审核模型。</p></div>
+ <p class="map-foot" id="flow-description">④ 执行后，任务完成就返回结果。还有下一步就沿虚线回到主 Agent 规划，重复 ③ 和 ④。<br>同一任务不重复调用审核模型。审核异常最多重试一次，仍失败则停止。</p></div>
 <div class="links"><a class="forward" href="#changes4">V4 改了什么 →</a><a class="forward" href="#overview">版本总表 →</a><a class="forward" href="#tests">96 条实测 →</a></div>
 </section><section class="sheet dev" id="changes4" tabindex="-1"><div class="sheet-top"><span>改进　/　从 V3 到 V4</span><a href="#plans">收起 ↑</a></div>
 <div class="scope-fix">

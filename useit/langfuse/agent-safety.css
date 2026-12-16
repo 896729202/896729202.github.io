@@ -273,6 +273,8 @@
 .safety .version-delta .logic pre{overflow-wrap:anywhere;white-space:pre-wrap;word-break:break-word}
 .flow-target{display:block;height:0;scroll-margin-top:90px}
 .flow-target:target+#v4{display:block}
+/* Widen only the diagram sheet, retaining the article width on narrow screens. */
+.safety .sheet#v4{--map-width:min(1152px,100vw - 96px);margin-inline:min(0px,(100% - var(--map-width)) / 2)}
 .safety #v4 .map-status{margin-bottom:14px}
 .map-paper,.layer-info{--delta:#b41f2d;--wire:#717c82;background:#fff;color:#111;line-height:1.55;color-scheme:light}
 .map-paper{border-radius:14px;border:1px solid #dbe2e2;padding:14px 22px 20px}
@@ -322,8 +324,16 @@ dialog.layer-info{margin:auto;position:fixed;inset:0;width:min(640px,94vw);paddi
 .map-zoom:hover{background:#e6f4ff}
 .diagram-scroll{overflow-x:auto;container-type:inline-size}
 .lane-map{position:relative;width:100%}
-.diagram-scroll.expanded .lane-map{min-width:min(810px,238cqw)}
+.diagram-scroll.expanded .lane-map{min-width:clamp(135cqw,810px,238cqw)}
 .lane-map svg{display:block;width:100%;height:auto;overflow:hidden;font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+.route-lines path,.route-lines .next-route{marker-end:url(#route-tip)}
+.route-numbers circle{fill:#fff6f5;stroke:#ec777a;stroke-width:2.3}
+.route-numbers text{font:bold 19px Arial,sans-serif;fill:#b52d38}
+@container (max-width:480px){
+ .diagram-scroll:not(.expanded) .route-numbers circle{r:22px}
+ .diagram-scroll:not(.expanded) .route-numbers text{font-size:28px}
+ .diagram-scroll:not(.expanded) .route-lines{stroke-width:4.2}
+}
 /* Align each button with its group in the 810 × 954 viewBox. */
 .lane-map .zone{display:block;position:absolute;padding:0;margin:0;border:0;border-radius:0;background:transparent;cursor:pointer;appearance:none;overflow:visible}
 .lane-map .z1{left:52.10%;top:23.06%;width:39.14%;height:23.48%;color:#337cbe}
