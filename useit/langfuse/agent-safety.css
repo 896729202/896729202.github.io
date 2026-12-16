@@ -160,3 +160,24 @@
 .bench .atlas b{font-size:16px}
 .bench .atlas strong,.bench .atlas small{font-size:12px}
 }
+
+.versions>.new-plan:not(:last-child){border-color:var(--u-border)}
+.safety .versions>.new-plan:not(:last-child) .choice{background:var(--u-paper);color:var(--u-ink);border-right:1px solid var(--u-border)}
+.safety .versions>.new-plan:not(:last-child) .choice span{color:var(--u-accent)}
+.versions>.new-plan:last-child:nth-child(odd){grid-column:1/-1}
+.safety .bench>details{margin:10px 0}
+.safety .bench>details[open]>summary{margin-bottom:10px}
+.safety .bench .consolidated th:first-child{width:34%}
+.safety .bench .details-table th:first-child{width:42%}
+.bench .consolidated td:last-child{background:var(--u-soft);color:var(--u-accent)}
+@media(max-width:600px){
+.safety .bench .consolidated th:first-child{width:30%}
+.safety .bench .consolidated :is(th,td){font-size:12px;padding:8px 2px;line-height:1.5}
+.safety .bench .consolidated tr:first-child td{font-size:13px}
+.safety .bench .details-table thead{display:none}
+.safety .bench .details-table,.safety .bench .details-table tbody{display:block}
+.safety .bench .details-table tr:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:9px 0;border-top:1px solid var(--u-border)}
+.safety .bench .details-table td{border:0;padding:4px 1px;text-align:center}
+.safety .bench .details-table td:first-child{grid-column:1/-1;text-align:left;font-size:14px}
+.safety .bench .details-table td[data-name]:before{content:attr(data-name);display:block;font-weight:bold}
+}
