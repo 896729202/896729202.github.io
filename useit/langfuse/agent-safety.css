@@ -347,3 +347,33 @@ dialog.layer-info{margin:auto;position:fixed;inset:0;width:min(640px,94vw);paddi
 @media(max-width:375px){
  .safety .sheet#v4 .map-paper{margin-inline:-10px;border-inline:0;border-radius:0;padding:12px 3px}
 }
+
+/* Keep classification scores separate from the V5 offline permission replay. */
+.v5-kicker{font-size:13px;font-weight:650;color:var(--u-accent);letter-spacing:.05em;margin-bottom:7px}
+.safety .v5-intro .score{font-size:clamp(18px,2.3vw,22px);font-weight:650;line-height:1.5}
+.safety .v5-intro .score strong{color:var(--u-accent);font-size:1.1em;font-variant-numeric:tabular-nums}
+.safety .v5-intro .score strong:first-child{color:var(--u-warm)}
+.v5-links{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:14px}
+.safety .v5-origin,.safety .v5-results details{margin:15px 0 0;border-top:1px solid var(--u-border)}
+.safety :is(.v5-origin,.v5-results details) summary{color:var(--u-accent);background:transparent;padding:12px 0 0;font-size:14px}
+.safety :is(.v5-origin,.v5-results details)[open] summary{padding-bottom:10px}
+.safety .v5-steps{list-style:none;padding:0;counter-reset:steps;margin:16px 0}
+.safety .v5-steps li{counter-increment:steps;display:grid;grid-template-columns:26px 78px 1fr;gap:10px;align-items:start;border-top:1px solid var(--u-border);padding:13px 0;font-size:15px}
+.v5-steps li:before{content:counter(steps);background:var(--u-soft);color:var(--u-accent);border-radius:50%;text-align:center;line-height:26px;font-weight:650}
+.safety .v5-compare td code{display:inline;white-space:normal;overflow-wrap:anywhere}
+.safety .v5-compare th:first-child{width:15%}
+.safety .v5-compare td:last-child{background:var(--u-soft)}
+#results5,#v5-cases{scroll-margin-top:92px;outline:none}
+.safety .v5-results{margin:24px 0;padding-bottom:22px;border-bottom:1px solid var(--u-border)}
+.safety .v5-results .v5-only th:first-child{width:74%}
+.safety .v5-results .v5-only td{color:var(--u-accent);font-size:15px}
+.safety .v5-results .totals:not(.v5-only) td:first-of-type{color:var(--u-warm)}
+.safety .bench .details-table td .v5-line{margin-top:6px;color:var(--u-accent);font-weight:600}
+@media(max-width:680px){
+ .safety .v5-steps li{grid-template-columns:26px 1fr;gap:3px 9px}
+ .safety .v5-steps li span{grid-column:2}
+ .safety .v5-compare th:first-child{width:auto}
+ .safety .v5-compare td:before{content:"V4"}
+ .safety .v5-compare td+td:before{content:"V5"}
+ .safety .v5-links a{font-size:13px}
+}
