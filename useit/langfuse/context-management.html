@@ -225,15 +225,19 @@ html[data-theme=dark] :is(#context-architecture,#context-remake){--ds-amber:#f6b
  .route-steps li:not(:last-child)::after{content:"";top:1.8rem;bottom:.1rem;left:.5rem;right:auto;border-left:1px solid var(--u-border)}
  .route-api .af-parts code{display:block;margin:0}
 }
-</style></head><body class="useit useit-home-page"><a class="skip-link" href="#main">跳到主要内容</a><header class="site-header"><div class="header-inner">
+</style><link rel="stylesheet" href="context-1226.css"></head><body class="useit useit-home-page"><a class="skip-link" href="#main">跳到主要内容</a><header class="site-header"><div class="header-inner">
 <a class="brand" href="../../index.html" aria-label="896729202 知识手记首页"><span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h5c2.4 0 4 1.4 4 3v14c0-2-1.6-3-4-3H3zM21 4h-5c-2.4 0-4 1.4-4 3v14c0-2 1.6-3 4-3h5z"/></svg></span><span class="brand-name">896729202<span class="brand-divider">/</span><span class="brand-sub">知识手记</span></span></a>
 <nav class="header-nav" aria-label="主导航"><a href="../../thesis/index.html">内窥镜三维重建</a><a href="../../notes/index.html">八股文</a><a href="../../interviews/index.html">面试</a><a href="../../useit/index.html">USEIT</a><div class="header-controls"><button class="icon-button" data-theme-toggle type="button" aria-label="切换为深色模式" aria-pressed="false"><span class="theme-dark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.8 13.1A9 9 0 0 1 10.9 3.2 9 9 0 1 0 20.8 13.1Z"/></svg></span><span class="theme-light"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg></span></button></div></nav>
 </div></header><main id="main" class="u-main"><article class="context-plan">
   <nav class="crumb" aria-label="当前位置"><a href="../index.html#langfuse">USEIT</a><span>/</span><a href="index.html">Langfuse</a><span>/</span>长上下文管理</nav>
   <div class="context-switcher context-input-group">
   <header class="report-hero">
-    <p class="eyebrow">更新于 <time datetime="2026-12-15">2026.12.15</time> · 上下文架构</p>
-    <div class="context-input-heading"><h1>长上下文管理</h1><div class="route-options" role="group" aria-label="选择上下文架构"><button type="button" class="context-choice" aria-controls="context-architecture" aria-expanded="false">做品类</button><button type="button" class="context-choice" aria-controls="context-remake" aria-expanded="false">做同款</button></div></div>
+    <p class="eyebrow">更新于 <time datetime="2026-12-26">2026.12.26</time> · 上下文架构</p>
+    <div class="context-input-heading"><h1>长上下文管理</h1><div class="route-options" role="group" aria-label="选择上下文架构">
+      <button type="button" class="context-choice" aria-controls="context-architecture" aria-expanded="false">做品类</button>
+      <button type="button" class="context-choice" aria-controls="context-remake" aria-expanded="false">做同款</button>
+      <button type="button" class="context-choice" aria-controls="context-1226" aria-expanded="false">12-26上下文和架构</button>
+    </div></div>
     <p><a class="context-input-link" aria-controls="current-context-input" aria-expanded="false" href="#current-context-input">当前上下文输入方案</a> · <a href="#cost">制作与规划费用</a> · <a href="#canvas-receipt">画布回执精简</a> · <a href="#overview">四项上下文方案</a> · <a href="#evaluation">验收方法</a></p>
   </header>
   <section id="current-context-input" class="context-panel measured" aria-labelledby="context-input-title" hidden>
@@ -256,6 +260,23 @@ html[data-theme=dark] :is(#context-architecture,#context-remake){--ds-amber:#f6b
     <p><strong>命中缓存的输入才享受缓存价。</strong>把规则放进 <code>system_prompt</code> 本身不会打折。每轮按回执把输入拆成命中和未命中两部分，分别计价。使用显式缓存时，程序可以把系统说明和工具定义一起保存，后续请求用 <code>cachedContent</code> 引用。</p>
     <p>本轮回执记录 <strong>22,043 个缓存输入</strong>和 <strong>3,770 个普通输入</strong>，合计 25,813。回执只给整轮命中数。按当日 Gemini 3.8 Flash 标准价，每百万普通输入 $0.75、缓存输入 $0.075，本轮输入约 <strong>$0.00448</strong>。另有 1,195 个输出 token 单独计费。<a href="https://ai.google.dev/gemini-api/docs/pricing#gemini-3.8-flash">Google 标准价</a> · <a href="https://ai.google.dev/gemini-api/docs/caching">缓存说明</a></p>
     <p class="cx-note">七项分量由同一模型按独立文本计数。真实请求中的函数及历史消息按原生结构传输。总量和缓存命中数取自生成回执。<a href="#b04-anime-01">鸣人逐轮明细</a> · <a href="b04-context-20261208.json">原始用量数据</a></p>
+  </section>
+  <section id="context-1226" class="context-panel c26" aria-labelledby="c26-title" hidden>
+    <header class="c26-lead">
+      <div>
+        <div class="c26-kicker">2026.12.26　/　Staging 实测　·　粘贴款手机气囊支架</div>
+        <h2 id="c26-title">两次 Agent 往返，为什么只规划了一次？</h2>
+        <p>第一次，模型选定支架并写出计划，程序接手抠图和上版。第二次，画布交回保存结果，程序核验后直接回复。<strong>两次往返共用同一个任务。</strong></p>
+        <p class="c26-quote"><b>用户原话</b> <span id="c26-prompt">卡卡西这张手办照片做一个粘贴款手机气囊支架，抠出完整角色和随身配件，去掉展示底座与背景，沿外轮廓切形留透明边，显示3D预览。</span></p>
+      </div>
+      <figure><a href="#c26-result"><img src="images/grip-1226.png" width="266" height="283" alt="卡卡西气囊支架的 3D 预览，跳到最终验收"></a><figcaption>同一单的 3D 预览</figcaption></figure>
+    </header>
+    <nav class="c26-index" aria-label="跳到执行阶段">
+      <a href="#c26-start">01　任务受理</a><a href="#c26-loop">02　审核与规划</a><a href="#c26-art">03　图像处理</a><a href="#c26-web">04　上版与切边</a><a href="#c26-result">05　回执与 3D</a>
+    </nav>
+    <div class="c26-guide">每个节点左侧按钮看输入，右侧按钮看返回。宽屏可并排拖动对照。<a href="#c26-plan">直接看主模型输入与返回</a> · <a href="#c26-memory">长上下文怎么管理</a> · <a href="#ds-archive">对照犬夜叉旧记录</a></div>
+    <div id="c26-flow"></div>
+    <p class="c26-source">依据 12 月 26 日同一次测试的 Langfuse、画布回执与浏览器首帧记录。实测节点列出所记录的字段及摘要，接口示意按当日代码整理。省略身份凭证、私有地址、内部标识、二进制内容和完整系统提示词。<a href="#context-1226">回到框图开头 ↑</a></p>
   </section>
   <section id="context-architecture" class="context-panel measured" aria-labelledby="context-architecture-title" hidden>
     <div class="ds-top"><h2 id="context-architecture-title">做品类 · 从一句需求开始</h2><span>B04 多插立牌 · 本地实验流程</span></div>
@@ -1274,7 +1295,9 @@ tools = 当前会话的可用工具
     </section>
   </div>
   <a class="back-link" href="index.html">← 返回 Langfuse 问题回放</a>
-</article></main><footer class="u-footer">USEIT / Langfuse · 上下文工程</footer><script>
+</article></main><footer class="u-footer">USEIT / Langfuse · 上下文工程</footer>
+<script src="context-1226.js"></script>
+<script>
 
 document.addEventListener('click', async event => {
   const button = event.target.closest('button[data-copy-task]');
@@ -1301,7 +1324,7 @@ function setContextPanel(group, id) {
     option.setAttribute('aria-expanded', String(expanded));
     panel.hidden = !expanded;
   }
-  if (group.querySelector('.ask-user-example') && id !== 'context-architecture') closeFlowPreviews();
+  if (group.querySelector('.ask-user-example')) closeFlowPreviews();
 }
 
 for (const option of document.querySelectorAll('.context-choice:not(.ask-user-trigger)')) {
