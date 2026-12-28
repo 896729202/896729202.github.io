@@ -225,18 +225,20 @@ html[data-theme=dark] :is(#context-architecture,#context-remake){--ds-amber:#f6b
  .route-steps li:not(:last-child)::after{content:"";top:1.8rem;bottom:.1rem;left:.5rem;right:auto;border-left:1px solid var(--u-border)}
  .route-api .af-parts code{display:block;margin:0}
 }
-</style><link rel="stylesheet" href="context-1226.css"></head><body class="useit useit-home-page"><a class="skip-link" href="#main">跳到主要内容</a><header class="site-header"><div class="header-inner">
+</style><link rel="stylesheet" href="context-1226.css">
+<link rel="stylesheet" href="cd-optimization.css"></head><body class="useit useit-home-page"><a class="skip-link" href="#main">跳到主要内容</a><header class="site-header"><div class="header-inner">
 <a class="brand" href="../../index.html" aria-label="896729202 知识手记首页"><span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h5c2.4 0 4 1.4 4 3v14c0-2-1.6-3-4-3H3zM21 4h-5c-2.4 0-4 1.4-4 3v14c0-2 1.6-3 4-3h5z"/></svg></span><span class="brand-name">896729202<span class="brand-divider">/</span><span class="brand-sub">知识手记</span></span></a>
 <nav class="header-nav" aria-label="主导航"><a href="../../thesis/index.html">内窥镜三维重建</a><a href="../../notes/index.html">八股文</a><a href="../../interviews/index.html">面试</a><a href="../../useit/index.html">USEIT</a><div class="header-controls"><button class="icon-button" data-theme-toggle type="button" aria-label="切换为深色模式" aria-pressed="false"><span class="theme-dark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.8 13.1A9 9 0 0 1 10.9 3.2 9 9 0 1 0 20.8 13.1Z"/></svg></span><span class="theme-light"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg></span></button></div></nav>
 </div></header><main id="main" class="u-main"><article class="context-plan">
   <nav class="crumb" aria-label="当前位置"><a href="../index.html#langfuse">USEIT</a><span>/</span><a href="index.html">Langfuse</a><span>/</span>长上下文管理</nav>
   <div class="context-switcher context-input-group">
   <header class="report-hero">
-    <p class="eyebrow">更新于 <time datetime="2026-12-26">2026.12.26</time> · 上下文架构</p>
+    <p class="eyebrow">更新于 <time datetime="2026-12-28">2026.12.28</time> · 上下文架构</p>
     <div class="context-input-heading"><h1>长上下文管理</h1><div class="route-options" role="group" aria-label="选择上下文架构">
       <button type="button" class="context-choice" aria-controls="context-architecture" aria-expanded="false">做品类</button>
       <button type="button" class="context-choice" aria-controls="context-remake" aria-expanded="false">做同款</button>
       <button type="button" class="context-choice" aria-controls="context-1226" aria-expanded="false">12-26上下文和架构</button>
+      <button type="button" class="context-choice" aria-controls="cd-optimization" aria-expanded="false">抽拉式 CD · 6 项优化</button>
     </div></div>
     <p><a class="context-input-link" aria-controls="current-context-input" aria-expanded="false" href="#current-context-input">当前上下文输入方案</a> · <a href="#cost">制作与规划费用</a> · <a href="#canvas-receipt">画布回执精简</a> · <a href="#overview">四项上下文方案</a> · <a href="#evaluation">验收方法</a></p>
   </header>
@@ -277,6 +279,243 @@ html[data-theme=dark] :is(#context-architecture,#context-remake){--ds-amber:#f6b
     <div class="c26-guide">每个节点左侧按钮看输入，右侧按钮看返回。宽屏可并排拖动对照。<a href="#c26-plan">直接看主模型输入与返回</a> · <a href="#c26-memory">长上下文怎么管理</a> · <a href="#ds-archive">对照犬夜叉旧记录</a></div>
     <div id="c26-flow"></div>
     <p class="c26-source">依据 12 月 26 日同一次测试的 Langfuse、画布回执与浏览器首帧记录。实测节点列出所记录的字段及摘要，接口示意按当日代码整理。省略身份凭证、私有地址、内部标识、二进制内容和完整系统提示词。<a href="#context-1226">回到框图开头 ↑</a></p>
+  </section>
+  <section id="cd-optimization" class="context-panel cd-log" aria-labelledby="cd-title" hidden>
+    <header class="cd-intro">
+      <div>
+        <p class="cd-kicker"><time datetime="2026-12-28">2026.12.28</time>　/　抽拉式 CD　·　单图制作</p>
+        <h2 id="cd-title">为什么裁完图，还要等 35 秒才能看到 CD？</h2>
+        <p>按下「确认裁剪」时，浏览器已经拿到了封面图，也知道它要贴在哪个模板上。旧版仍要等服务器发回上版命令，才会把两者放在一起。我们把第一次渲染移到了裁剪完成的那一刻。</p>
+      </div>
+      <svg class="cd-cover" viewBox="0 0 222 146" role="img" aria-label="抽拉式 CD 示意图，山景封套中露出一半光盘">
+        <defs>
+          <radialGradient id="cd-metal"><stop offset="0" stop-color="#b6cedf"/><stop offset=".48" stop-color="#f1f4ed"/><stop offset="1" stop-color="#bbd3e5"/></radialGradient>
+          <clipPath id="cd-cover-window"><rect x="20" y="18" width="108" height="108" rx="3"/></clipPath>
+        </defs>
+        <g transform="rotate(-7 111 73)">
+          <rect x="85" y="23" width="119" height="105" rx="6" fill="#4d7093" stroke="#365975"/>
+          <rect x="85" y="20" width="119" height="104" rx="6" fill="#dce9ed" stroke="#567c92"/>
+          <circle cx="151" cy="72" r="49" fill="url(#cd-metal)" stroke="#789caa"/>
+          <path d="M151 72 166 26A48 48 0 0 1 194 50ZM151 72 140 118A48 48 0 0 1 116 104Z" fill="#fbfdf5"/>
+          <path d="M151 72 191 98A48 48 0 0 1 166 117Z" fill="#f8ceae"/>
+          <g fill="none" stroke="#567c92" stroke-width=".55"><circle cx="151" cy="72" r="45"/><circle cx="151" cy="72" r="42"/><circle cx="151" cy="72" r="39"/><circle cx="151" cy="72" r="30"/></g>
+          <circle cx="151" cy="72" r="19" fill="#214e71"/><circle cx="151" cy="72" r="7" fill="#f5ead3"/>
+          <rect x="13" y="14" width="121" height="121" rx="6" fill="#214e71"/>
+          <rect x="13" y="11" width="121" height="121" rx="6" fill="#f9f5e7" stroke="#365975"/>
+          <g clip-path="url(#cd-cover-window)">
+            <rect x="20" y="18" width="108" height="108" fill="#aacfe3"/>
+            <circle cx="90" cy="57" r="22" fill="#ffae69"/>
+            <path d="M20 80 45 54 64 69 75 60 108 84 128 74V127H20Z" fill="#517e9b"/>
+            <path d="M20 72 43 84 56 79 73 90 107 65 128 75V127H20Z" fill="#174767"/>
+            <path d="M20 97Q54 90 86 96T128 95V127H20Z" fill="#749eaf"/>
+            <path d="M78 100h22m-28 5h23m-12 5h21m-34 6h22" stroke="#ffe3a9" stroke-width="2" stroke-linecap="round"/>
+          </g>
+        </g>
+      </svg>
+    </header>
+    <div class="cd-finding">
+      <div><span>裁剪确认到首次看到 3D</span><strong>35.65 秒 <span aria-label="缩短至">→</span> 0.50 秒</strong></div>
+      <p>同图两次验收，视觉等待减少 <b>98.6%</b>。新版先显示「待保存」预览。这次正式 3D 在第 40.071 秒出现，保存和下单校验照常进行。</p>
+    </div>
+
+    <section id="cd-map" aria-labelledby="cd-map-title">
+      <h3 id="cd-map-title">一、把新旧流程放在一起看</h3>
+      <p>旧版有一条长长的等待链。浏览器把方图存进项目，等项目取好名字，再把同一张图传到聊天里。这时任务才进队列。后台进程领取任务后，Agent 写计划，浏览器确认计划，后台再发上版命令。直到这一步，浏览器才开始画 CD。渲染和保存从这里开始重叠。</p>
+      <p>这六处改动分布在浏览器前端、素材存储、Agent 规划和后端任务调度。沿箭头从上往下看，留意两张图里 <a href="#cd-preview">② 首次看到 3D</a> 的位置。点击编号可查看对应的改动和数据。</p>
+      <div class="cd-legend"><span>正式制作</span><span>并行执行</span><span>计时覆盖范围</span></div>
+      <div class="cd-maps">
+        <figure class="cd-map">
+          <figcaption><b>优化前</b>　等上版命令，才画第一帧</figcaption>
+          <div class="cd-flow">
+            <div class="cd-row"><span>确认裁剪<small>浏览器得到方形 PNG</small></span></div>
+            <div class="cd-row"><span>保存项目方图<small>首次上传图片</small></span></div>
+            <div class="cd-row"><a href="#cd-name">③ 等项目取好名字</a></div>
+            <div class="cd-row"><a href="#cd-asset">④ 上传聊天附件<small>同一张方图再传一遍</small></a></div>
+            <div class="cd-trace">
+              <div class="cd-row"><span>提交任务<small>服务器入队，Worker 领取</small></span></div>
+              <div class="cd-row"><a href="#cd-id">① Agent 写计划<small>模型在三处填写制品 ID</small></a></div>
+              <div class="cd-row"><a href="#cd-poll">⑥ 轮询与回执<small>等计划确认，再发上版命令</small></a></div>
+              <a class="cd-bracket" href="#cd-timing">⑤ 缺少分段计时<small>排队等了多久？<br>命令传了多久？<br>旧记录无法区分</small></a>
+            </div>
+            <div class="cd-row"><span>浏览器上版<small>把方图贴到 CD 模板</small></span><a class="cd-side" href="#cd-preview">② 正式 3D<small>首次看到效果</small></a></div>
+            <div class="cd-row"><span>保存母版与版本<small>校验通过后可下单</small></span></div>
+          </div>
+        </figure>
+        <figure class="cd-map">
+          <figcaption><b>优化后</b>　先看效果，后台继续制作</figcaption>
+          <div class="cd-flow">
+            <div class="cd-row"><span>确认裁剪<small>浏览器得到方形 PNG</small></span><a class="cd-side" href="#cd-preview">② 本地 3D<small>先预览，待保存</small></a></div>
+            <div class="cd-row"><span>保存项目方图<small>首次上传图片</small></span><a class="cd-side" href="#cd-name">③ 项目命名<small>后台执行</small></a></div>
+            <div class="cd-row"><span>核对项目和图片</span></div>
+            <div class="cd-row"><a href="#cd-asset">④ 复用项目方图<small>校验通过，附件只传引用</small></a></div>
+            <div class="cd-trace">
+              <div class="cd-row"><span>提交任务<small>服务器入队，Worker 领取</small></span></div>
+              <div class="cd-row"><a href="#cd-id">① Agent 写计划<small>程序生成一个 ID，填入三处</small></a></div>
+              <div class="cd-row"><a href="#cd-poll">⑥ 提前检查命令<small>更早确认计划、下发上版</small></a></div>
+              <a class="cd-bracket" href="#cd-timing">⑤ 分段计时<small>提交请求往返<br>任务创建到领取<br>命令送达与回执</small></a>
+            </div>
+            <div class="cd-row"><span>浏览器上版<small>把方图贴到 CD 模板</small></span><span class="cd-side">正式 3D<small>接替本地预览</small></span></div>
+            <div class="cd-row"><span>保存母版与版本<small>校验通过后可下单</small></span></div>
+          </div>
+        </figure>
+      </div>
+      <p class="cd-note">蓝色箭头表示执行顺序，橙色分支可以和主流程同时进行。虚线是观测范围，计时不会让任务多等一步。图中节点的高度不代表耗时。</p>
+    </section>
+
+    <section class="cd-baseline" aria-labelledby="cd-wait-title">
+      <h3 id="cd-wait-title">保存只用几秒，为什么看到完整 3D 却要一分钟？</h3>
+      <p>我们先看更早的一批 staging 测试。20 张原图中有 19 张首次制作成功，从点击发送到正式 3D 首帧，平均等了 <strong>66.81 秒</strong>。把这段时间按用户看到的动作切开，最久的一段发生在浏览器开始上版之前。</p>
+      <figure>
+        <div class="cd-span" aria-hidden="true"><i></i><i></i><i></i></div>
+        <figcaption><span>发送到确认裁剪 <b>14.03 秒</b></span><span>确认裁剪到开始上版 <b>48.97 秒</b></span><span>上版到正式首帧 <b>3.81 秒</b></span></figcaption>
+      </figure>
+      <p>中间这段占了 <strong>73.3%</strong>。其中，Agent 从启动到发出上版指令用了 9.74 秒。剩余的 <a href="#cd-timing">39.23 秒</a>还混着提交前准备、排队和命令传递。保存与渲染有重叠，不能再把保存时间单独加上去。</p>
+    </section>
+
+    <section aria-labelledby="cd-changes">
+      <h3 id="cd-changes">二、六处改动分别解决了什么？</h3>
+      <p class="cd-note">① 到 ④ 在 staging 逐项验收。每次新建一个项目，用同一张天津饭原图、同一句请求，居中裁剪，不扩图。以下按相邻两次通过的样例比较，时间从确认裁剪算起。⑤ 和 ⑥ 采用本地受控联测。</p>
+      <section class="cd-change" id="cd-id">
+        <div>
+          <p class="cd-kicker">Agent 规划　/　写入制作计划前</p>
+          <h4>① 同一张 CD，只生成一个制品 ID</h4>
+          <p>制品清单里写的是哪一件、当前选中哪一件、制作流程要改哪一件，这三个位置必须指向同一个 ID。旧版让模型把它写三遍。天津饭首轮测试中，模型写出了两种拼法。任务已经运行约 9.5 秒，校验发现目标不一致，拦下了整份计划。</p>
+          <p>现在，用户确认新建一件 CD 后，程序生成一次 ID，填入三个位置。模型负责制作内容，执行前仍会核对目标。复测一次写计划、一次上版就成功了。这个例子验证了原来的拼写问题已解决，不能据此估算整批成功率。</p>
+        </div>
+        <table>
+          <caption>天津饭样例 · 首次失败与修复后复测</caption>
+          <thead><tr><th scope="col">指标</th><th scope="col">优化前</th><th scope="col">优化后</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">模型填写 ID</th><td>3 处</td><td>0 处</td></tr>
+            <tr><th scope="row">执行上版</th><td>0 次</td><td>1 次</td></tr>
+            <tr><th scope="row">制作结果</th><td>校验拦截</td><td>成功</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="cd-change" id="cd-preview">
+        <div>
+          <p class="cd-kicker">浏览器前端　/　确认裁剪后</p>
+          <h4>② 先用手里的图画出 CD</h4>
+          <p>旧版把第一帧绑定在正式上版上。方图要先上传，项目要取名，Agent 要写计划，浏览器还得收到上版命令。哪一步停下来，用户都只能等。</p>
+          <p>现在，裁剪一完成，浏览器就用这张方图和 CD 模板渲染本地 3D，标上「待保存」。后台继续制作，等同一项目、同一贴图的正式首帧绘制成功，再替换预览。</p>
+          <p><strong>第一次看到效果提前了 35.150 秒。</strong> 这次正式首帧反而晚了 4.418 秒。用户能提前看构图，但仍要等正式保存和校验通过才能下单。</p>
+        </div>
+        <table>
+          <caption>确认裁剪后 · 第 ① 项与第 ② 项</caption>
+          <thead><tr><th scope="col">画面</th><th scope="col">优化前</th><th scope="col">优化后</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">首次看到 3D</th><td>35.653 秒</td><td><strong>0.503 秒</strong></td></tr>
+            <tr><th scope="row">第一帧来源</th><td>正式成品</td><td>本地预览</td></tr>
+            <tr><th scope="row">正式 3D</th><td>35.653 秒</td><td>40.071 秒</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="cd-change" id="cd-name">
+        <div>
+          <p class="cd-kicker">浏览器前端　/　提交制作任务前</p>
+          <h4>③ 让项目命名和制作同时进行</h4>
+          <p>过去新项目要等名字生成，客户端才能继续准备聊天附件和制作请求。Web 端靠稳定的项目 ID 找到文件，改显示名称不会改变方图的位置。</p>
+          <p>现在确认方图属于当前项目后，浏览器启动自动命名，随即准备提交。命名这次在后台用了 <strong>3.985 秒</strong>。相邻两次正式首帧相差 9.442 秒，网络和 Agent 用时也有变化，不能把整段差值都算给命名。</p>
+        </div>
+        <table>
+          <caption>提交前的依赖 · 第 ② 项与第 ③ 项</caption>
+          <thead><tr><th scope="col">指标</th><th scope="col">优化前</th><th scope="col">优化后</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">必须等命名</th><td>1 次</td><td>0 次</td></tr>
+            <tr><th scope="row">命名方式</th><td>完成再发</td><td>后台执行</td></tr>
+            <tr><th scope="row">正式 3D</th><td>40.071 秒</td><td>30.629 秒</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="cd-change" id="cd-asset">
+        <div>
+          <p class="cd-kicker">素材存储　/　准备聊天附件</p>
+          <h4>④ 一张方图，项目和聊天共用</h4>
+          <p>原来裁剪完成后，项目先存一份 PNG。发送消息时，聊天又把相同的图片作为附件完整上传了一遍。</p>
+          <p>现在先核对所属项目、图片内容摘要、大小和已保存的文件版本。确认一致就只传引用，核验失败仍走原上传流程。此次少传了 <strong>2,911,166 字节</strong>。刷新页面后，从聊天记录还能打开 1254 × 1254 的方图。</p>
+          <p>正式首帧提前 1.113 秒，保存和版本记录只相差 0.010 秒。直接减少的是附件传输量，印刷素材和历史版本仍然保留。</p>
+        </div>
+        <table>
+          <caption>同一张方图 · 第 ③ 项与第 ④ 项</caption>
+          <thead><tr><th scope="col">指标</th><th scope="col">优化前</th><th scope="col">优化后</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">完整传输</th><td>2 次</td><td>1 次</td></tr>
+            <tr><th scope="row">重复传输</th><td>2.91 MB</td><td>0 MB</td></tr>
+            <tr><th scope="row">正式 3D</th><td>30.629 秒</td><td>29.516 秒</td></tr>
+            <tr><th scope="row">保存及版本</th><td>3.589 秒</td><td>3.579 秒</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="cd-change" id="cd-timing">
+        <div>
+          <p class="cd-kicker">浏览器与后端　/　从提交到回执</p>
+          <h4>⑤ 把「等了 39 秒」拆成能测的几段</h4>
+          <p>旧日志能看到 Agent 开始工作，也能看到浏览器开始上版。两端之间，究竟是任务还没人领，还是命令已经发出、浏览器还没收到？只靠原来的时间戳分不清。</p>
+          <p>现在把同一任务的提交、入队、后台工作进程（Worker）领取、命令生成、浏览器收到命令和回执分别记下来。不同设备的时钟可能有偏差，命令送达用时间范围表示。</p>
+          <p>本地设置了 180 毫秒的领取等待，两端都测得 <strong>181 毫秒</strong>。这验证了计时方法。旧版 staging 那 39.23 秒缺少当时的记录，仍无法还原成具体的排队秒数。</p>
+        </div>
+        <table>
+          <caption>新增的独立计时 · 第 ⑤ 项本地基准</caption>
+          <thead><tr><th scope="col">环节</th><th scope="col">原记录</th><th scope="col">本地实测</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">提交请求往返</th><td>未拆分</td><td>19 ms</td></tr>
+            <tr><th scope="row">创建到领取</th><td>未拆分</td><td>181 ms</td></tr>
+            <tr><th scope="row">计划命令送达</th><td>未拆分</td><td>476–479 ms</td></tr>
+            <tr><th scope="row">上版命令送达</th><td>未拆分</td><td>207–209 ms</td></tr>
+            <tr><th scope="row">上版回执往返</th><td>未拆分</td><td>4 ms</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="cd-change" id="cd-poll">
+        <div>
+          <p class="cd-kicker">任务调度　/　浏览器与 Worker 交接</p>
+          <h4>⑥ 命令已经到了，早点看一眼</h4>
+          <p>浏览器定期向后端询问有没有新命令。收到计划并执行后，浏览器发回完成回执，Worker 再检查结果、发布上版命令。每次刚错过检查时点，双方就会空等一轮。</p>
+          <p>现在前台新建 CD 任务第一次查空后，把下次检查从 750 毫秒提前到 350 毫秒。成功回执后也会提前检查。Worker 在前半秒内最多多查一次，之后回到原频率。后台标签页和失败重试沿用原节奏。</p>
+          <p>计划更早到达，Worker 也更早发出下一条命令。虽然单看上版命令的传递慢了约 16 毫秒，从提交算起，浏览器仍<strong>提前 731 毫秒收到上版命令</strong>，等待缩短 47.7%。</p>
+          <p>本地从提交到前端收到任务结束通知，缩短了 <strong>1.012 秒，约 44.2%</strong>。两轮前端均轮询 4 次，后端跳过了两次确定为空的查询。</p>
+        </div>
+        <table>
+          <caption>本地受控联测 · 第 ⑤ 项与第 ⑥ 项</caption>
+          <thead><tr><th scope="col">指标</th><th scope="col">优化前</th><th scope="col">优化后</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">前端首次查空后</th><td>750 ms</td><td>350 ms</td></tr>
+            <tr><th scope="row">后端初期检查</th><td>500 ms</td><td>250 ms</td></tr>
+            <tr><th scope="row">任务创建到领取</th><td>181 ms</td><td>181 ms</td></tr>
+            <tr><th scope="row">计划命令送达</th><td>476–479 ms</td><td>71–73 ms</td></tr>
+            <tr><th scope="row">计划回执到发上版命令</th><td>469 ms</td><td>129 ms</td></tr>
+            <tr><th scope="row">上版命令送达</th><td>207–209 ms</td><td>223–224 ms</td></tr>
+            <tr><th scope="row">提交到收到上版命令</th><td>1.532 秒</td><td><strong>0.801 秒</strong></td></tr>
+            <tr><th scope="row">提交到任务结束</th><td>2.289 秒</td><td><strong>1.277 秒</strong></td></tr>
+            <tr><th scope="row">模拟存储读取</th><td>20 次</td><td>18 次</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </section>
+
+    <section class="cd-summary" id="cd-checks" aria-labelledby="cd-check-title">
+      <h3 id="cd-check-title">三、用户看到什么，又能恢复到哪个版本？</h3>
+      <p>第 ④ 项验收最能说明两个时点的区别。确认裁剪后 <strong>0.432 秒</strong>就能看构图。到第 <strong>29.516 秒</strong>，正式 3D 接替本地预览。中间这 29.084 秒，用户已经能看效果，系统仍在完成制作。</p>
+      <table>
+        <caption>staging 同图逐项验收 · 每行保留此前改动，单位为秒</caption>
+        <thead><tr><th scope="col">完成的改动</th><th scope="col">本地预览</th><th scope="col">正式 3D</th><th scope="col">保存及版本</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">① 统一 ID</th><td>未启用</td><td>35.653</td><td>3.291</td></tr>
+          <tr><th scope="row">② 本地预览</th><td>0.503</td><td>40.071</td><td>6.024</td></tr>
+          <tr><th scope="row">③ 异步命名</th><td>0.313</td><td>30.629</td><td>3.589</td></tr>
+          <tr><th scope="row">④ 复用方图</th><td>0.432</td><td>29.516</td><td>3.579</td></tr>
+        </tbody>
+      </table>
+      <p><strong>成品检查。</strong>四次通过的样例都核对了原图、保存回执、可见性和下单状态，四面贴图的文件摘要与此前同图一致。印刷用的 1200 × 1200 方图由浏览器本地处理，没有额外调用生图模型。检查覆盖数字文件和预览，未做实物打样。</p>
+      <p><strong>历史恢复。</strong>第 ③ 项初测时，列表只显示一条记录。补上历史刷新和目标版本校验后，实际从「AI 版」恢复到「贴进版」，再切回「AI 版」，贴图一致。其余三次检查了两条历史记录和恢复入口。</p>
+      <p><strong>测试范围。</strong>⑤ 和 ⑥ 使用真实的前端调度、后端接口和 Worker，模拟了鉴权、存储、模型和画布操作，未重新渲染 3D。六项一起部署后的正式首帧平均值，还需要用同一批原图复测。以上结果只描述抽拉式 CD 的单图流程。</p>
+      <footer><span>依据 2026 年 12 月 27–28 日的首帧记录、逐项验收与本地调度对照整理。</span><a href="#cd-map">回到新旧架构图 ↑</a></footer>
+    </section>
   </section>
   <section id="context-architecture" class="context-panel measured" aria-labelledby="context-architecture-title" hidden>
     <div class="ds-top"><h2 id="context-architecture-title">做品类 · 从一句需求开始</h2><span>B04 多插立牌 · 本地实验流程</span></div>
