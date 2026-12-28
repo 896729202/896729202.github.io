@@ -226,7 +226,7 @@ html[data-theme=dark] :is(#context-architecture,#context-remake){--ds-amber:#f6b
  .route-api .af-parts code{display:block;margin:0}
 }
 </style><link rel="stylesheet" href="context-1226.css">
-<link rel="stylesheet" href="cd-optimization.css"></head><body class="useit useit-home-page"><a class="skip-link" href="#main">跳到主要内容</a><header class="site-header"><div class="header-inner">
+<link rel="stylesheet" href="cd-optimization.css?v=2"></head><body class="useit useit-home-page"><a class="skip-link" href="#main">跳到主要内容</a><header class="site-header"><div class="header-inner">
 <a class="brand" href="../../index.html" aria-label="896729202 知识手记首页"><span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h5c2.4 0 4 1.4 4 3v14c0-2-1.6-3-4-3H3zM21 4h-5c-2.4 0-4 1.4-4 3v14c0-2 1.6-3 4-3h5z"/></svg></span><span class="brand-name">896729202<span class="brand-divider">/</span><span class="brand-sub">知识手记</span></span></a>
 <nav class="header-nav" aria-label="主导航"><a href="../../thesis/index.html">内窥镜三维重建</a><a href="../../notes/index.html">八股文</a><a href="../../interviews/index.html">面试</a><a href="../../useit/index.html">USEIT</a><div class="header-controls"><button class="icon-button" data-theme-toggle type="button" aria-label="切换为深色模式" aria-pressed="false"><span class="theme-dark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.8 13.1A9 9 0 0 1 10.9 3.2 9 9 0 1 0 20.8 13.1Z"/></svg></span><span class="theme-light"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg></span></button></div></nav>
 </div></header><main id="main" class="u-main"><article class="context-plan">
@@ -323,39 +323,249 @@ html[data-theme=dark] :is(#context-architecture,#context-remake){--ds-amber:#f6b
       <p>旧版有一条长长的等待链。浏览器把方图存进项目，等项目取好名字，再把同一张图传到聊天里。这时任务才进队列。后台进程领取任务后，Agent 写计划，浏览器确认计划，后台再发上版命令。直到这一步，浏览器才开始画 CD。渲染和保存从这里开始重叠。</p>
       <p>这六处改动分布在浏览器前端、素材存储、Agent 规划和后端任务调度。沿箭头从上往下看，留意两张图里 <a href="#cd-preview">② 首次看到 3D</a> 的位置。点击编号可查看对应的改动和数据。</p>
       <div class="cd-legend"><span>正式制作</span><span>并行执行</span><span>计时覆盖范围</span></div>
+      <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+        <defs>
+          <g id="cd-photo-shape">
+            <path class="cd-dark" d="M0 43h43V0l2 3v43H2z"/>
+            <path d="M0 0h43v43H0z"/>
+            <path class="cd-tint" d="M5 5h33v33H5z" stroke="var(--cd-rule)"/>
+            <path d="M5 32l9-13 9 10 5-7 10 11v5H5Z" stroke="none" fill="currentColor"/>
+            <circle cx="27" cy="13" r="4" fill="currentColor" stroke="none"/>
+          </g>
+          <g id="cd-record-shape">
+            <circle cx="43" cy="21.5" r="20.5" class="cd-dark"/>
+            <circle cx="43" cy="20" r="20" class="cd-tint"/>
+            <path d="M53 7a16 16 0 0 1 5 18M55 24a13 13 0 0 0-4-14" fill="none" stroke="currentColor"/>
+            <circle cx="43" cy="20" r="7" fill="currentColor" stroke="none"/>
+            <circle cx="43" cy="20" r="2.5" stroke="none"/>
+            <g transform="scale(.92)"><use href="#cd-photo-shape"/></g>
+            <path d="M1 0v39" fill="none" stroke="var(--cd-edge)" stroke-width="2"/>
+          </g>
+          <g id="cd-doc-shape">
+            <path class="cd-dark" d="M0 48h42V9l2 3v39H2z"/>
+            <path d="M0 0h33l9 9v39H0z"/>
+            <path class="cd-dark" d="M33 0v9h9"/>
+            <path d="M7 9h17M7 16h28M7 23h28M7 30h28M7 37h20" stroke="var(--cd-rule)" fill="none" stroke-width="1.3"/>
+          </g>
+          <g id="cd-crop-art">
+            <g transform="matrix(1 .25 -.55 .68 35 8)">
+              <use href="#cd-photo-shape"/>
+              <path class="cd-ink" d="M-5 8V-5H8M35-5h13V8M48 35v13H35M8 48H-5V35"/>
+            </g>
+          </g>
+          <g id="cd-preview-art">
+            <use href="#cd-record-shape" transform="matrix(1 .25 -.55 .68 25 8)"/>
+          </g>
+          <g id="cd-reuse-art">
+            <g transform="matrix(1 .25 -.55 .68 30 4)">
+              <path class="cd-dark" d="M0 3h21l5 6h30v40H0z"/>
+              <use href="#cd-photo-shape" transform="translate(8 -1) scale(.88)"/>
+              <path class="cd-tint" d="M0 49l-3-25h57l2 25z"/>
+              <path class="cd-ink" d="M22 36h-4a4 4 0 0 1 0-8h6a4 4 0 0 1 4 4m0 0h4a4 4 0 0 1 0 8h-6a4 4 0 0 1-4-4m-1-2h8"/>
+            </g>
+          </g>
+          <g id="cd-name-art">
+            <g transform="matrix(1 .25 -.55 .68 25 10)">
+              <path class="cd-dark" d="M0 18L17 0h43v35l-1 3H17L0 21Z"/>
+              <path d="M0 17L17 0h43v35H17Z"/>
+              <circle cx="14" cy="17" r="3.5" class="cd-tint" stroke="currentColor"/>
+              <path class="cd-ink" d="M24 13h27M24 21h19"/>
+            </g>
+          </g>
+          <g id="cd-queue-art">
+            <g transform="matrix(1 .25 -.55 .68 27 5)">
+              <g class="cd-dark"><rect x="6" y="34" width="51" height="24" rx="3"/><rect x="3" y="18" width="51" height="24" rx="3"/></g>
+              <rect width="51" height="24" rx="3"/>
+              <path d="M16 9h26m-26 6h17m-13 16h25M23 48h25" stroke="var(--cd-edge)" fill="none"/>
+              <path class="cd-ink" d="M6 12l3 3 4-7"/>
+              <circle cx="12" cy="31" r="2" fill="currentColor" stroke="none"/><circle cx="15" cy="48" r="2" fill="currentColor" stroke="none"/>
+            </g>
+          </g>
+          <g id="cd-timer-art">
+            <g transform="matrix(1 .21 -.38 .8 31 7)">
+              <circle cx="23" cy="27" r="23" class="cd-dark"/>
+              <circle cx="22" cy="24" r="23"/>
+              <path d="M22 6v4m0 28v4M4 24h4m28 0h4" stroke="var(--cd-edge)" stroke-width="1.35"/>
+              <path class="cd-ink" d="M22 24V12M22 24l10 6M17-3h10m-5 0v4"/>
+              <circle cx="22" cy="24" r="2.3" fill="currentColor" stroke="none"/>
+            </g>
+          </g>
+          <g id="cd-plan-art">
+            <g transform="matrix(1 .25 -.55 .68 35 6)">
+              <use href="#cd-doc-shape"/>
+              <path class="cd-ink" d="M7 9h15"/>
+              <rect x="19" y="26" width="33" height="16" rx="3" class="cd-tint" stroke="currentColor"/>
+              <path class="cd-ink" d="M24 34l3 3 5-7m4 3h11m-11 4h7"/>
+            </g>
+          </g>
+          <g id="cd-ack-art">
+            <g transform="matrix(1 .25 -.55 .68 28 6)">
+              <rect x="0" y="0" width="38" height="27" rx="2" class="cd-dark"/>
+              <path d="M5 6h27M5 12h18" stroke="var(--cd-edge)"/>
+              <rect x="26" y="24" width="39" height="28" rx="2"/>
+              <path d="M26 31h39" stroke="var(--cd-rule)"/>
+              <path class="cd-ink" d="M43 10h13v9m-5-5 5 5 5-5M20 42H9v-9m-5 5 5-5 5 5M40 40l4 4 7-9"/>
+            </g>
+          </g>
+          <g id="cd-place-art">
+            <g transform="matrix(1 .25 -.55 .68 28 6)">
+              <rect x="0" y="0" width="59" height="46" rx="2" class="cd-dark"/>
+              <circle cx="39" cy="23" r="16" class="cd-tint" stroke="currentColor"/>
+              <circle cx="39" cy="23" r="3" stroke="currentColor"/>
+              <use href="#cd-photo-shape" transform="translate(4 5) scale(.82)"/>
+            </g>
+          </g>
+          <g id="cd-complete-art">
+            <use href="#cd-record-shape" transform="matrix(1 .25 -.55 .68 25 8)"/>
+            <circle cx="69" cy="44" r="9.5" stroke="currentColor"/>
+            <path class="cd-ink" d="M64 44l3 3 7-7"/>
+          </g>
+          <g id="cd-history-art">
+            <g transform="matrix(1 .25 -.55 .68 32 3)">
+              <use href="#cd-doc-shape" transform="translate(7 12)"/>
+              <use href="#cd-doc-shape" transform="translate(3.5 6)"/>
+              <use href="#cd-doc-shape"/>
+              <path class="cd-ink" d="M7 9h16M7 16h24M7 23h24"/>
+            </g>
+          </g>
+          <g id="cd-save-art" transform="matrix(1 .25 -.55 .68 30 4)">
+            <path class="cd-dark" d="M0 3h21l5 6h30v40H0z"/>
+            <use href="#cd-photo-shape" transform="translate(8 -1) scale(.88)"/>
+            <path class="cd-tint" d="M0 49l-3-25h57l2 25z"/>
+            <path class="cd-ink" d="M27 45V29m-6 6 6-6 6 6"/>
+          </g>
+          <g id="cd-copy-art" transform="matrix(1 .25 -.55 .68 32 3)">
+            <use href="#cd-photo-shape" transform="translate(13 0) scale(.85)"/>
+            <use href="#cd-photo-shape" transform="translate(-1 13) scale(.85)"/>
+            <path class="cd-ink" d="M47 51V35m-6 7 6-7 6 7"/>
+          </g>
+          <g id="cd-old-plan-art" transform="matrix(1 .25 -.55 .68 35 6)">
+            <use href="#cd-doc-shape"/>
+            <path class="cd-ink" d="M7 9h15M7 23h15M7 37h19"/>
+          </g>
+          <g id="cd-wait-art">
+            <g transform="matrix(1 .25 -.55 .68 25 8)" stroke-dasharray="3 3">
+              <circle cx="43" cy="20" r="20" class="cd-dark"/>
+              <circle cx="43" cy="20" r="6"/>
+              <rect width="40" height="40"/>
+              <path d="M6 31l8-12 8 9 6-6 6 9Z" fill="var(--cd-rule)" stroke="none"/>
+            </g>
+            <circle cx="69" cy="44" r="10"/>
+            <path class="cd-ink" d="M69 38v6l5 3"/>
+          </g>
+        </defs>
+      </svg>
       <div class="cd-maps">
         <figure class="cd-map">
           <figcaption><b>优化前</b>　等上版命令，才画第一帧</figcaption>
           <div class="cd-flow">
-            <div class="cd-row"><span>确认裁剪<small>浏览器得到方形 PNG</small></span></div>
-            <div class="cd-row"><span>保存项目方图<small>首次上传图片</small></span></div>
-            <div class="cd-row"><a href="#cd-name">③ 等项目取好名字</a></div>
-            <div class="cd-row"><a href="#cd-asset">④ 上传聊天附件<small>同一张方图再传一遍</small></a></div>
-            <div class="cd-trace">
-              <div class="cd-row"><span>提交任务<small>服务器入队，Worker 领取</small></span></div>
-              <div class="cd-row"><a href="#cd-id">① Agent 写计划<small>模型在三处填写制品 ID</small></a></div>
-              <div class="cd-row"><a href="#cd-poll">⑥ 轮询与回执<small>等计划确认，再发上版命令</small></a></div>
-              <a class="cd-bracket" href="#cd-timing">⑤ 缺少分段计时<small>排队等了多久？<br>命令传了多久？<br>旧记录无法区分</small></a>
+            <svg class="cd-routes" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path stroke="var(--cd-blue)" stroke-width="1.55"/>
+              <path stroke="var(--cd-orange)" stroke-width="1.55"/>
+              <path stroke="var(--cd-edge)" stroke-width="1.25" stroke-dasharray="3 5"/>
+            </svg>
+            <div class="cd-main" style="--row:1">
+              <svg class="cd-art" viewBox="0 0 90 62" aria-hidden="true"><use href="#cd-crop-art"/></svg>
+              <span><b>确认裁剪</b><small>浏览器生成方图</small></span>
             </div>
-            <div class="cd-row"><span>浏览器上版<small>把方图贴到 CD 模板</small></span><a class="cd-side" href="#cd-preview">② 正式 3D<small>首次看到效果</small></a></div>
-            <div class="cd-row"><span>保存母版与版本<small>校验通过后可下单</small></span></div>
+            <div class="cd-main" style="--row:2">
+              <svg class="cd-art" viewBox="0 0 90 62" aria-hidden="true"><use href="#cd-save-art"/></svg>
+              <span><b>保存项目方图</b><small>首次上传到项目</small></span>
+            </div>
+            <a class="cd-main" style="--row:3" href="#cd-name">
+              <svg class="cd-art" viewBox="0 0 90 62" aria-hidden="true"><use href="#cd-name-art"/></svg>
+              <span><b><em>③</em> 等待项目命名</b><small>取好名字才能继续</small></span>
+            </a>
+            <a class="cd-main" style="--row:4" href="#cd-asset">
+              <svg class="cd-art" viewBox="0 0 90 62" aria-hidden="true"><use href="#cd-copy-art"/></svg>
+              <span><b><em>④</em> 上传聊天附件</b><small>同一张图再上传一次</small></span>
+            </a>
+            <div class="cd-wait" style="--row:1 / 5">
+              <svg class="cd-art" viewBox="0 0 90 62" aria-hidden="true"><use href="#cd-wait-art"/></svg>
+              <span><b>等待上版</b><small>此时还看不到 3D</small></span>
+            </div>
+            <div class="cd-main" style="--row:5">
+              <svg class="cd-art" viewBox="0 0 90 62" aria-hidden="true"><use href="#cd-queue-art"/></svg>
+              <span><b>提交任务</b><small>服务器入队，Worker 领取</small></span>
+            </div>
+            <a class="cd-main" style="--row:6" href="#cd-id">
+              <svg class="cd-art" viewBox="0 0 90 62" aria-hidden="true"><use href="#cd-old-plan-art"/></svg>
+              <span><b><em>①</em> Agent 写计划</b><small>模型在三处填写制品 ID</small></span>
+            </a>
+            <a class="cd-trace" style="--row:5 / 8" href="#cd-timing">
+              <svg class="cd-art" viewBox="0 0 90 62" aria-hidden="true"><use href="#cd-timer-art"/></svg>
+              <span><b><em>⑤</em> 缺少分段计时</b><small>排队和送达难以区分</small></span>
+            </a>
+            <a class="cd-main" style="--row:7" href="#cd-poll">
+              <svg class="cd-art" viewBox="0 0 90 62" aria-hidden="true"><use href="#cd-ack-art"/></svg>
+              <span><b><em>⑥</em> 定时轮询与确认</b><small>双方等待下一轮检查</small></span>
+            </a>
+            <div class="cd-main" style="--row:8">
+              <svg class="cd-art" viewBox="0 0 90 62" aria-hidden="true"><use href="#cd-place-art"/></svg>
+              <span><b>浏览器上版</b><small>将方图应用到 CD 模板</small></span>
+            </div>
+            <a class="cd-fork" style="--row:8" href="#cd-preview">
+              <svg class="cd-art" viewBox="0 0 90 62" aria-hidden="true"><use href="#cd-complete-art"/></svg>
+              <span><b><em>②</em> 正式 3D</b><small>首次看到效果</small></span>
+            </a>
+            <div class="cd-main" style="--row:9">
+              <svg class="cd-art" viewBox="0 0 90 62" aria-hidden="true"><use href="#cd-history-art"/></svg>
+              <span><b>保存母版与历史版本</b><small>校验通过后可下单</small></span>
+            </div>
           </div>
         </figure>
         <figure class="cd-map">
           <figcaption><b>优化后</b>　先看效果，后台继续制作</figcaption>
           <div class="cd-flow">
-            <div class="cd-row"><span>确认裁剪<small>浏览器得到方形 PNG</small></span><a class="cd-side" href="#cd-preview">② 本地 3D<small>先预览，待保存</small></a></div>
-            <div class="cd-row"><span>保存项目方图<small>首次上传图片</small></span><a class="cd-side" href="#cd-name">③ 项目命名<small>后台执行</small></a></div>
-            <div class="cd-row"><span>核对项目和图片</span></div>
-            <div class="cd-row"><a href="#cd-asset">④ 复用项目方图<small>校验通过，附件只传引用</small></a></div>
-            <div class="cd-trace">
-              <div class="cd-row"><span>提交任务<small>服务器入队，Worker 领取</small></span></div>
-              <div class="cd-row"><a href="#cd-id">① Agent 写计划<small>程序生成一个 ID，填入三处</small></a></div>
-              <div class="cd-row"><a href="#cd-poll">⑥ 提前检查命令<small>更早确认计划、下发上版</small></a></div>
-              <a class="cd-bracket" href="#cd-timing">⑤ 分段计时<small>提交请求往返<br>任务创建到领取<br>命令送达与回执</small></a>
+            <svg class="cd-routes" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path stroke="var(--cd-blue)" stroke-width="1.55"/>
+              <path stroke="var(--cd-orange)" stroke-width="1.55"/>
+              <path stroke="var(--cd-edge)" stroke-width="1.25" stroke-dasharray="3 5"/>
+            </svg>
+            <div class="cd-main" style="--row:1 / 3">
+              <svg class="cd-art" viewBox="0 0 90 62" aria-hidden="true"><use href="#cd-crop-art"/></svg>
+              <span><b>确认裁剪</b><small>浏览器生成方图</small></span>
             </div>
-            <div class="cd-row"><span>浏览器上版<small>把方图贴到 CD 模板</small></span><span class="cd-side">正式 3D<small>接替本地预览</small></span></div>
-            <div class="cd-row"><span>保存母版与版本<small>校验通过后可下单</small></span></div>
+            <a class="cd-fork" style="--row:1 / 3" href="#cd-preview">
+              <svg class="cd-art" viewBox="0 0 90 62" aria-hidden="true"><use href="#cd-preview-art"/></svg>
+              <span><b><em>②</em> 本地 3D</b><small>直接预览，待保存</small></span>
+            </a>
+            <a class="cd-main" style="--row:3 / 5" href="#cd-asset">
+              <svg class="cd-art" viewBox="0 0 90 62" aria-hidden="true"><use href="#cd-reuse-art"/></svg>
+              <span><b><em>④</em> 聊天附件复用方图</b><small>方图保存后，聊天只传引用</small></span>
+            </a>
+            <a class="cd-fork" style="--row:3 / 5" href="#cd-name">
+              <svg class="cd-art" viewBox="0 0 90 62" aria-hidden="true"><use href="#cd-name-art"/></svg>
+              <span><b><em>③</em> 项目命名</b><small>后台并行，不等结果</small></span>
+            </a>
+            <div class="cd-main" style="--row:5">
+              <svg class="cd-art" viewBox="0 0 90 62" aria-hidden="true"><use href="#cd-queue-art"/></svg>
+              <span><b>提交任务</b><small>服务器入队，Worker 领取</small></span>
+            </div>
+            <a class="cd-main" style="--row:6" href="#cd-id">
+              <svg class="cd-art" viewBox="0 0 90 62" aria-hidden="true"><use href="#cd-plan-art"/></svg>
+              <span><b><em>①</em> Agent 写计划</b><small>程序统一填入制品 ID</small></span>
+            </a>
+            <a class="cd-trace" style="--row:5 / 8" href="#cd-timing">
+              <svg class="cd-art" viewBox="0 0 90 62" aria-hidden="true"><use href="#cd-timer-art"/></svg>
+              <span><b><em>⑤</em> 分段计时</b><small>提交、领取、送达、回执</small></span>
+            </a>
+            <a class="cd-main" style="--row:7" href="#cd-poll">
+              <svg class="cd-art" viewBox="0 0 90 62" aria-hidden="true"><use href="#cd-ack-art"/></svg>
+              <span><b><em>⑥</em> 命令下发与确认</b><small>浏览器和 Worker 提前检查</small></span>
+            </a>
+            <div class="cd-main" style="--row:8">
+              <svg class="cd-art" viewBox="0 0 90 62" aria-hidden="true"><use href="#cd-place-art"/></svg>
+              <span><b>浏览器上版</b><small>将方图应用到 CD 模板</small></span>
+            </div>
+            <div class="cd-fork" style="--row:8">
+              <svg class="cd-art" viewBox="0 0 90 62" aria-hidden="true"><use href="#cd-complete-art"/></svg>
+              <span><b>正式 3D</b><small>自动接替本地预览</small></span>
+            </div>
+            <div class="cd-main" style="--row:9">
+              <svg class="cd-art" viewBox="0 0 90 62" aria-hidden="true"><use href="#cd-history-art"/></svg>
+              <span><b>保存母版与历史版本</b><small>校验通过后可下单</small></span>
+            </div>
           </div>
         </figure>
       </div>
@@ -1536,6 +1746,48 @@ tools = 当前会话的可用工具
   <a class="back-link" href="index.html">← 返回 Langfuse 问题回放</a>
 </article></main><footer class="u-footer">USEIT / Langfuse · 上下文工程</footer>
 <script src="context-1226.js"></script>
+<script>
+/* 图标和中文说明独立排版。折叠区展开、换行或宽度变化时，按实际图标位置连线。 */
+for (const flow of document.querySelectorAll('#cd-map .cd-flow')) {
+  const routes = flow.querySelector('.cd-routes');
+  const [down, branches, timing] = routes.querySelectorAll('path');
+  const draw = () => {
+    const box = flow.getBoundingClientRect();
+    if (!box.width) return;
+    const center = icon => {
+      const rect = icon.getBoundingClientRect();
+      return {
+        row: icon.parentElement.style.getPropertyValue('--row'),
+        x: rect.left - box.left + rect.width / 2,
+        y: rect.top - box.top + rect.height / 2,
+        dx: rect.width * .45 + 5,
+        dy: rect.height * .41 + 5
+      };
+    };
+    const main = Array.from(flow.querySelectorAll('.cd-main .cd-art'), center);
+    const forks = Array.from(flow.querySelectorAll('.cd-fork .cd-art'), center);
+    const clock = center(flow.querySelector('.cd-trace .cd-art'));
+    routes.setAttribute('viewBox', '0 0 ' + box.width + ' ' + box.height);
+    down.setAttribute('d', main.slice(1).map((step, i) => {
+      const prev = main[i];
+      return `M${prev.x} ${prev.y + prev.dy}V${step.y - step.dy}m-4 -5 4 5 4 -5`;
+    }).join(' '));
+    branches.setAttribute('d', forks.map(fork => {
+      const step = main.find(item => item.row === fork.row);
+      if (!step) return '';
+      const start = step.x - step.dx;
+      const end = fork.x + fork.dx;
+      return `M${start} ${step.y}H${(start + end) / 2}V${fork.y}H${end}m5 -4 -5 4 5 4`;
+    }).join(' '));
+    const [queue, plan, command] = main.slice(-5);
+    const end = plan.x - plan.dx;
+    const bar = end - box.width * .047;
+    timing.setAttribute('d', `M${end} ${queue.y}H${bar}V${command.y}H${end}
+      M${bar} ${plan.y}H${end} M${clock.x + clock.dx} ${clock.y}H${bar}`);
+  };
+  new ResizeObserver(draw).observe(flow);
+}
+</script>
 <script>
 
 document.addEventListener('click', async event => {
