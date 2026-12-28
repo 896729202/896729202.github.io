@@ -226,7 +226,7 @@ html[data-theme=dark] :is(#context-architecture,#context-remake){--ds-amber:#f6b
  .route-api .af-parts code{display:block;margin:0}
 }
 </style><link rel="stylesheet" href="context-1226.css">
-<link rel="stylesheet" href="cd-optimization.css?v=2"></head><body class="useit useit-home-page"><a class="skip-link" href="#main">跳到主要内容</a><header class="site-header"><div class="header-inner">
+<link rel="stylesheet" href="cd-optimization.css?v=3"></head><body class="useit useit-home-page"><a class="skip-link" href="#main">跳到主要内容</a><header class="site-header"><div class="header-inner">
 <a class="brand" href="../../index.html" aria-label="896729202 知识手记首页"><span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h5c2.4 0 4 1.4 4 3v14c0-2-1.6-3-4-3H3zM21 4h-5c-2.4 0-4 1.4-4 3v14c0-2 1.6-3 4-3h5z"/></svg></span><span class="brand-name">896729202<span class="brand-divider">/</span><span class="brand-sub">知识手记</span></span></a>
 <nav class="header-nav" aria-label="主导航"><a href="../../thesis/index.html">内窥镜三维重建</a><a href="../../notes/index.html">八股文</a><a href="../../interviews/index.html">面试</a><a href="../../useit/index.html">USEIT</a><div class="header-controls"><button class="icon-button" data-theme-toggle type="button" aria-label="切换为深色模式" aria-pressed="false"><span class="theme-dark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.8 13.1A9 9 0 0 1 10.9 3.2 9 9 0 1 0 20.8 13.1Z"/></svg></span><span class="theme-light"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg></span></button></div></nav>
 </div></header><main id="main" class="u-main"><article class="context-plan">
@@ -709,21 +709,16 @@ html[data-theme=dark] :is(#context-architecture,#context-remake){--ds-amber:#f6b
     </section>
 
     <section class="cd-summary" id="cd-checks" aria-labelledby="cd-check-title">
-      <h3 id="cd-check-title">三、用户看到什么，又能恢复到哪个版本？</h3>
-      <p>第 ④ 项验收最能说明两个时点的区别。确认裁剪后 <strong>0.432 秒</strong>就能看构图。到第 <strong>29.516 秒</strong>，正式 3D 接替本地预览。中间这 29.084 秒，用户已经能看效果，系统仍在完成制作。</p>
-      <table>
-        <caption>staging 同图逐项验收 · 每行保留此前改动，单位为秒</caption>
-        <thead><tr><th scope="col">完成的改动</th><th scope="col">本地预览</th><th scope="col">正式 3D</th><th scope="col">保存及版本</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">① 统一 ID</th><td>未启用</td><td>35.653</td><td>3.291</td></tr>
-          <tr><th scope="row">② 本地预览</th><td>0.503</td><td>40.071</td><td>6.024</td></tr>
-          <tr><th scope="row">③ 异步命名</th><td>0.313</td><td>30.629</td><td>3.589</td></tr>
-          <tr><th scope="row">④ 复用方图</th><td>0.432</td><td>29.516</td><td>3.579</td></tr>
-        </tbody>
-      </table>
-      <p><strong>成品检查。</strong>四次通过的样例都核对了原图、保存回执、可见性和下单状态，四面贴图的文件摘要与此前同图一致。印刷用的 1200 × 1200 方图由浏览器本地处理，没有额外调用生图模型。检查覆盖数字文件和预览，未做实物打样。</p>
-      <p><strong>历史恢复。</strong>第 ③ 项初测时，列表只显示一条记录。补上历史刷新和目标版本校验后，实际从「AI 版」恢复到「贴进版」，再切回「AI 版」，贴图一致。其余三次检查了两条历史记录和恢复入口。</p>
-      <p><strong>测试范围。</strong>⑤ 和 ⑥ 使用真实的前端调度、后端接口和 Worker，模拟了鉴权、存储、模型和画布操作，未重新渲染 3D。六项一起部署后的正式首帧平均值，还需要用同一批原图复测。以上结果只描述抽拉式 CD 的单图流程。</p>
+      <h3 id="cd-check-title">三、下单、画质与版本恢复</h3>
+      <dl>
+        <dt>看到预览就能下单吗？</dt>
+        <dd><strong>还不能。</strong>在一次实测中，确认裁剪后 0.43 秒就能看到标着「待保存」的封面预览，29.52 秒时才显示正式 3D。下单还要等系统保存文件并通过校验。</dd>
+        <dt>提前预览会降低画质吗？</dt>
+        <dd>四次测试都确认了成品贴图与优化前一致，印刷仍用 1200 × 1200 的方图。我们核对了数字文件，尚未做实物打样。</dd>
+        <dt>还能切回之前的版本吗？</dt>
+        <dd>可以。修复历史列表漏显示的问题后，我们从「AI 版」切回「贴进版」，再切回「AI 版」，两次都恢复了对应的贴图。</dd>
+      </dl>
+      <p class="cd-note">以上是抽拉式 CD 单图测试结果。后两项在本地测试了任务调度。六项全部上线后的平均制作时间仍待复测。</p>
       <footer><span>依据 2026 年 12 月 27–28 日的首帧记录、逐项验收与本地调度对照整理。</span><a href="#cd-map">回到新旧架构图 ↑</a></footer>
     </section>
   </section>

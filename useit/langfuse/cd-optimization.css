@@ -152,8 +152,9 @@
 .cd-log tbody th {font-weight:500}
 .cd-log td strong {color:var(--u-accent)}
 .cd-summary {border-top:1px solid var(--u-border)}
-.cd-summary table {margin:1.25rem 0}
-.cd-summary tr th:first-child {width:28%}
+.cd-summary dl {margin:1.25rem 0;max-width:52rem}
+.cd-summary dt {margin-top:1.15rem;color:var(--u-accent);font-weight:650}
+.cd-summary dd {margin:.15rem 0 0}
 .cd-summary footer {display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap;border-top:1px solid var(--u-border);padding-top:1rem}
 @media (max-width:980px) {
   .cd-change {grid-template-columns:minmax(0,1fr);gap:1rem}
@@ -168,11 +169,10 @@
   .cd-log table {font-size:.85rem}
   .cd-log :is(td,th),.cd-log tr th:first-child,.cd-log tr > :last-child {padding:.56rem .3rem}
   .cd-log tr th:first-child {width:35%}
-  .cd-summary tr th:first-child {width:26%}
 }
 @media print {
   .cd-log .cd-maps {grid-template-columns:1fr 1fr}
-  .cd-map,.cd-change,.cd-summary table {break-inside:avoid}
+  .cd-map,.cd-change,.cd-summary dl {break-inside:avoid}
   .cd-map .cd-flow {--art:2.8rem;grid-template-rows:repeat(4,minmax(3.4rem,auto)) repeat(5,minmax(5rem,auto));font-size:10pt}
   .cd-flow,.cd-span {print-color-adjust:exact}
 }
