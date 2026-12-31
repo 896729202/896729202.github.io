@@ -8,16 +8,16 @@
 <link rel="stylesheet" href="../../assets/site.css">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('notebook-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch(e){}</script>
 <script defer src="../../assets/site.js"></script>
-<link rel="stylesheet" href="agent-architecture.css?v=20261231-2">
-<script defer src="agent-architecture.js"></script>
+<link rel="stylesheet" href="agent-architecture.css?v=20261231-3">
+<script defer src="agent-architecture.js?v=20261231-3"></script>
 </head><body class="flow-page"><a class="skip-link" href="#main">跳到主要内容</a><header class="site-header"><div class="header-inner">
 <a class="brand" href="../../index.html" aria-label="896729202 知识手记首页"><span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h5c2.4 0 4 1.4 4 3v14c0-2-1.6-3-4-3H3zM21 4h-5c-2.4 0-4 1.4-4 3v14c0-2 1.6-3 4-3h5z"/></svg></span><span class="brand-name">896729202<span class="brand-divider">/</span><span class="brand-sub">知识手记</span></span></a>
 <nav class="header-nav" aria-label="主导航"><a href="../../thesis/index.html">内窥镜三维重建</a><a href="../../notes/index.html">八股文</a><a href="../../interviews/index.html">面试</a><a href="../../useit/index.html">USEIT</a><div class="header-controls"><button class="icon-button" data-theme-toggle type="button" aria-label="切换为深色模式" aria-pressed="false"><span class="theme-dark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.8 13.1A9 9 0 0 1 10.9 3.2 9 9 0 1 0 20.8 13.1Z"/></svg></span><span class="theme-light"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg></span></button></div></nav>
 </div></header>
 <aside class="legend" aria-label="流程图图例">
-  <span><i class="common"></i><span>平台<br>共用</span></span>
-  <span><i class="agent"></i><span>Agent <br>共用</span></span>
-  <span><i class="item"></i><span>制品<br>专属</span></span>
+  <span><i class="item"></i><span>程序<br>自动<span aria-hidden="true">执行</span></span></span>
+  <span><i class="agent"></i><span>Agent <br>思考</span></span>
+  <span><i class="model"></i><span>其他<br>模型</span></span>
   <span><i class="again"></i><span><span aria-hidden="true">↺ </span>条件<br>追加</span></span>
   <span><i class="halt"></i><span>暂停<br>或结束</span></span>
 </aside>
@@ -32,26 +32,32 @@
   <header>
     <p class="kicker">USEIT　/　AGENT ARCHITECTURE</p>
     <h1>Agent 架构</h1>
-    <p class="lead">从用户输入到制品交付，沿箭头查看执行顺序。橙色虚线标出可能追加的步骤。</p>
+    <p class="lead">每段选一个条件，沿箭头看下一步。绿框由程序执行，蓝框表示一次 Agent 规划，紫框是审核、生图等其他模型调用。橙色虚线标出条件触发的额外步骤。</p>
   </header>
   <div class="viz-row">
     <button type="button" class="btn" id="uf-focus" aria-pressed="false" aria-controls="uf-shared">按制品查看</button>
     <span class="text-small text-muted" id="uf-short"></span>
-    <span class="catalog-info">18 个品类 · 241 条记录</span>
+    <a href="#products" id="uf-jump" class="catalog-info">比较三种命中路径 ↓</a>
   </div>
   <div id="uf-shared">
   <details class="chapter" open>
-    <summary class="flow-toggle"><span>01</span><b>网页发出请求，后端接单</b></summary>
+    <summary class="flow-toggle"><span>01</span><b>网页发出请求，后端接单 · 平台共用</b></summary>
+    <div id="uf-entry"></div>
+    <div id="uf-lookup"></div>
     <div id="uf-intake" class="diagram"></div>
   </details>
-  <details class="chapter" open>
-    <summary class="flow-toggle"><span>02</span><b>Agent 判断需求，选择制品</b></summary>
+  <details class="chapter" id="uf-planning" open>
+    <summary class="flow-toggle"><span>02</span><b>理解需求，确定计划 · Agent 共用</b></summary>
+    <div id="uf-intent"></div>
+    <div id="uf-recovery"></div>
     <div id="uf-planner" class="diagram"></div>
   </details>
   </div>
   <section id="products">
-    <h3><span>03</span><b>按品类与款式分派</b></h3>
+    <h3><span>03</span><b>怎么匹配制作规则，命中后谁接手？</b></h3>
+    <div id="uf-examples"></div>
     <div class="choices">
+      <p class="text-small text-muted">也可以从 18 个品类、241 条目录记录中选择。切换款式或需求后，下方制作与交付流程同步更新。</p>
       <div class="viz-controls">
         <label class="form-label">品类<select class="form-select" id="uf-category"></select></label>
         <label class="form-label">制品及款式<select class="form-select" id="uf-product"></select></label>
@@ -61,15 +67,22 @@
       </div>
       <div class="text-small selection" aria-live="polite" id="uf-selection"></div>
     </div>
+    <div id="uf-grant"></div>
     <div id="uf-route" class="diagram"></div>
+    <a href="#production" class="choose-again" id="uf-next">↓ 看这款如何制作</a>
   </section>
-  <section>
+  <section id="production">
     <h3><span>04</span><b id="uf-title">制作与保存</b></h3>
+    <div id="uf-work"></div>
+    <div id="uf-exception"></div>
     <div id="uf-exec" class="diagram"></div>
+    <div id="uf-result"></div>
+    <div id="uf-receipt" class="diagram"></div>
     <a href="#products" class="choose-again">↑ 切换制品</a>
   </section>
-  <details class="chapter" open>
+  <details class="chapter" id="uf-delivery" open>
     <summary class="flow-toggle"><span>05</span><b>核验交付，结束本次运行</b></summary>
+    <div id="uf-outcome"></div>
     <div id="uf-end" class="diagram"></div>
   </details>
   <details class="sources">
@@ -77,7 +90,7 @@
     <dl class="text-small">
       <dt>架构快照 · 2026.12.31</dt><dd>依据 Staging 的网页提交、任务队列、Agent 调度和制品工作流绘制。目录选项使用这次记录的快照。</dd>
       <dt>公开目录 v11073 · 241 条记录</dt><dd>33 条正式、84 条测试、124 条规划。45 条重定向，归并后 196 个目标组合。规划款只展示规则推演，是否可执行取决于目录、权限和工具。</dd>
-      <dt>范围 · 网页工作区的持久化任务</dt><dd>按代码绘制可达分支。图框表示处理步骤，模型调用次数随输入、授权和回执变化。交付终点是用户可访问的制品或文件，下单与工厂生产另计。</dd>
+      <dt>范围 · 网页工作区的持久化任务</dt><dd>本页按代码推演示例，按钮只切换图示。蓝框标出示例中展开的规划轮次，批量任务、重试和工具回执会影响实际次数。交付终点是用户可访问的制品或文件，下单与工厂生产另计。</dd>
     </dl>
   </details>
 </div>

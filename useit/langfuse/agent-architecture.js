@@ -256,22 +256,30 @@ const node=(type,txt,cls)=>{
  if(cls)x.className=cls;
  return x;
 };
-const B=(t,s='',k='common',f='',back=null,out=true)=>({t,s,k,f,back,out});
-const A=(t,s,f='')=>B(t,s,'agent',f);
-const P=(t,s,f='')=>B(t,s,'item',f);
-const R=(t,s,f='',back=null,out=false)=>B(t,s,'again',f||'↺ 条件追加',back,out);
-const X=(t,s,f='')=>B(t,s,'halt',f,null,false);
+const B=(t,s='',k='common',f='')=>({t,s,k,f});
+const A=(t,s,f='Agent 再思考一轮')=>B(t,s,'agent',f);
+const P=(t,s,f='程序自动执行')=>B(t,s,'item',f);
+const M=(t,s,f='图像模型')=>B(t,s,'model',f);
+const X=(t,s)=>B(t,s,'halt','本次停止');
 const Q=(t,s='')=>B(t,s,'common question');
 const graphs=new Map();
 function paint(id,rows){
  const host=el(id);
+ if(id!=='route'){
+   const turns=rows.flat().filter(u=>u.k.split(' ').includes('agent')).length;
+   const calls=rows.flat().filter(u=>u.k.split(' ').includes('model')).length;
+   const stages={intake:'接单',planner:'计划',exec:'制作',receipt:'回执',end:'交付'};
+   const count=node('div',stages[id]+'示例 · Agent 规划 '+turns+' 轮'+(calls?' · 另有 '+calls+' 个模型处理步骤':''),'count');
+   count.setAttribute('role','status');
+   host.before(count);
+ }
  const lines=document.createElementNS('http://www.w3.org/2000/svg','svg');
  lines.setAttribute('class','links');
  lines.setAttribute('aria-hidden','true');
  host.replaceChildren(lines);
  const shapes=rows.map(row=>{
    const entries=Array.isArray(row)?row:[row];
-   const div=node('div',null,'rowline'+(entries.length>1?' fork':'')+(entries.length>2?' triple':''));
+   const div=node('div',null,'rowline'+(entries.length>1?' fork':''));
    host.append(div);
    return entries.map(unit=>{
      const box=node('div',null,'unit '+unit.k);
@@ -285,7 +293,6 @@ function paint(id,rows){
  function draw(){
    const base=host.getBoundingClientRect();
    if(!base.width||!base.height)return;
-   const W=base.width;
    lines.replaceChildren();
    function path(d,color,dash){
      const p=document.createElementNS(lines.namespaceURI,'path');
@@ -303,92 +310,181 @@ function paint(id,rows){
      unit.x=b.left-base.left+b.width/2;
      unit.top=b.top-base.top;
      unit.bottom=b.bottom-base.top;
-     unit.l=b.left-base.left;
-     unit.r=b.right-base.left;
-     unit.y=(unit.top+unit.bottom)/2;
    });
    const gray='var(--wire)',orange='var(--c2)';
    for(let i=1;i<shapes.length;i++){
-     const from=shapes[i-1].filter(a=>a.out);
+     const from=shapes[i-1];
      const to=shapes[i];
      from.forEach(a=>to.forEach(b=>{
        const y=a.bottom+0.3,y2=b.top-1,mid=(y+y2)/2,dist=b.x-a.x;
        const m=Math.sign(dist),r=Math.min(7,Math.abs(dist)/2,(mid-y)/1.65);
-       const dashed=b.k.includes('again')||b.k.includes('inactive');
+       const dashed=b.k.includes('again');
        const ink=b.k.includes('again')?orange:b.k.includes('halt')?'var(--c4)':gray;
        const start='M'+a.x+' '+y;
        const d=Math.abs(dist)<1?start+' V'+y2:start+' V'+(mid-r)+' q0 '+r+' '+(r*m)+' '+r+' H'+(b.x-m*r)+' q'+(r*m)+' 0 '+(r*m)+' '+r+' V'+y2;
        path(d,ink,dashed);
        path('M'+(b.x-3.4)+' '+(y2-4)+' l3.4 4 3.4 -4',ink);
      }));
-     to.forEach((u,j)=>{
-       if(!u.back)return;
-       const dest=shapes.flat().find(a=>a.id===u.back);
-       if(!dest)return;
-       const right=j!==0||to.length===1,side=right?1:-1;
-       const rail=right?W-5:5;
-       const x=right?u.r:u.l,xf=right?dest.r+1:dest.l-1;
-       const y=u.y,yf=dest.y,r=Math.min(8,Math.abs(rail-x)*.68);
-       path('M'+x+' '+y+' H'+(rail-side*r)+' q'+(side*r)+' 0 '+(side*r)+' '+(-r)+' V'+(yf+r)+' q0 '+(-r)+' '+(-side*r)+' '+(-r)+' H'+xf,orange,true);
-       path('M'+(xf+side*4)+' '+(yf-3.4)+' L'+xf+' '+yf+' l'+(side*4)+' 3.4',orange);
-     });
    }
  }
  graphs.set(host,draw);draw();
 }
-const mark=(id,b)=>({...b,id});
 const observer=new ResizeObserver(entries=>entries.forEach(e=>graphs.get(e.target)?.()));
 for(const g of root.querySelectorAll('.diagram'))observer.observe(g);
 
-function common(){
- paint('intake',[
-  B('用户发送制作需求','文字、参考图、已有制品或画布选区'),
-  B('网页准备项目、聊天与本次附件','固定消息标识和目录快照，附上项目状态与客户端能力'),
-  Q('这次请求能先只发目录指纹吗？','仅限 staging 的特定入口，并且要满足复用条件'),
-  [B('提交完整目录','常规手机壳、文字制 CD 等','common','常规路径'),A('提交指纹与用户校验信息','消息含“气囊支架”、已确认的 CD 方图或预热的做同款等','符合条件')],
-  mark('auth',B('后端核实身份、项目与聊天权限','无权限就拒绝接单。目录命中也要校验本次请求')),
-  [B('登记或复用同内容快照','完整目录按内容入库','common','收到完整目录'),A('核实快照和用户凭据','命中后读取原目录，校验损坏则拒绝','收到指纹')],
-  mark('admit',Q('已取得有效的完整目录吗？')),
-  [B('用户消息与任务一起入队','同一触发标识用于识别重试','common','是'),R('网页补交原始完整目录','缺少快照时按 428 补交。旧接口返回 422 也会回退。快照损坏 409 则停止','↺ 入队前补发','auth')],
-  mark('claim',B('Worker 领取任务，恢复完整目录','校验内容，恢复运行输入与项目上下文')),
- ]);
- paint('planner',[
-  mark('review',A('审核本轮意图与资源范围','区分咨询、查看、编辑、新建、做同款等','轻量模型 · 新用户输入')),
-  [A('按审核结果限制可用操作','不明确时要求澄清，越权时停止','审核有效'),R('重新审核，最多追加 1 次','调用异常、超时或格式无效。仍失败就停止','↺ 审核模型','review')],
-  A('载入历史、项目计划、技能和可用工具','提供目录摘要，按条件预载卡片、立牌、抽拉式 CD、支架和手机壳规格'),
-  mark('dispatch',Q('调度器有可以直接续办的任务吗？','每次先检查预算和步数。到上限就停止')),
-  [A('检查是否需要先问用户','缺机型或贴纸选项时，可先提问再调用规划模型','没有待办'),{...P('按优先级处理已授权步骤','做同款 → 多制品 → 已绑定单件。直接接续第 04 段','有待办 · 跳过本次选品'),out:false}],
-  mark('model',A('规划模型选择下一步动作','结合需求、附件、计划和工具回执，决定选品、调用工具、提问或答复','Agent 决策')),
-  [A('新建或更新制品计划','选择品类、款式、工艺、设计面和操作范围。只咨询时直接答复','制作请求'),R('读规格、追问或纠正空答','缺信息时补读或询问。明确要做手机壳却只回复承诺时，可触发重新规划','↺ 再调规划模型','model')],
-  mark('plan',A('校验并写入当前项目计划','project_plan_write · 校验选品、来源、尺寸和授权范围')),
-  [A('锁定本次目标制品','解析目录别名，取得实际品类和款式','写入成功'),R('交给模型修正后再校验','参数或范围不符时先修正或追问。未通过不启动该工作流','↺ 校验未通过','plan')],
- ]);
+// Each switch selects a single trace. Only parallel work is drawn side by side.
+const flow={entry:'full',lookup:'found',intent:'ready',recovery:'pass',grant:'yes',exception:'none',result:'ok',outcome:'verified'};
+const extra=b=>({...b,k:b.k+' again',f:'↺ '+b.f});
+function switches(id,label,items,value,controls){
+ const box=el(id);
+ box.replaceChildren();
+ if(!items.length)return;
+ const group=node('div',null,'switches');
+ group.setAttribute('role','group');
+ group.setAttribute('aria-label',label);
+ for(const [key,text,hint] of items){
+   const button=node('button',text);
+   button.type='button';
+   button.dataset.key=key;
+   button.setAttribute('aria-pressed',String(value===key));
+   button.setAttribute('aria-controls','uf-'+controls);
+   if(hint)button.append(node('small',hint));
+   group.append(button);
+ }
+ const wrap=node('div',null,'condition');
+ wrap.append(node('p',label,'prompt'),group);
+ box.append(wrap);
 }
-function extra(id,title,contents){
- const box=node('details',null,'sources');
- box.append(node('summary',title,'flow-toggle text-small'));
- const flow=node('div',null,'diagram');flow.id='uf-'+id+'-extra';
- box.append(flow);el(id).after(box);
- paint(id+'-extra',contents);
- observer.observe(flow);
+function readout(ctx,path,detail){
+ const {target,mode,auto,brief,digital}=ctx;
+ const box=node('div',null,'readout');
+ box.setAttribute('role','status');
+ const line=node('div',null,'sequence');
+ const append=(text,role)=>{
+   if(line.childElementCount)line.append(node('span','→'));
+   line.append(node('b',text,role));
+ };
+ append('程序匹配 · 0 轮规划','item');
+ if(mode==='guide')append('规划款 · 暂停','halt');
+ else if(auto){
+   if(brief)append('Agent 写画稿要求','agent');
+   if(mode!=='square'&&(mode!=='extend'||flow.exception!=='fit')){
+     append(mode==='photo'?'抠图模型':'图像模型','model');
+   }
+   append('程序自动上版','item');
+ }else{
+   append('Agent 再思考一轮','agent');
+   append(digital?'程序写文件':'程序执行工具','item');
+ }
+ box.append(node('strong',target[2]+' · '+path),line,node('span',detail));
+ el('examples').after(box);
 }
-common();
-extra('intake','提交超时或回包丢失时的查单分支',[
- mark('lookup',B('网页按聊天和触发标识核对任务','请求超时或回包不完整时，先查是否已经入队')),
- [B('接回原任务与事件流','继续等已有结果','common','查到已有任务'),R('查询错误只继续查询','确认未入队才重发。支架和指定 CD 请求在特定超时下再等 2 秒和 4 秒复查','↺ 未确认','lookup')]
-]);
-extra('planner','回调、仅咨询和规划异常的分支',[
- mark('resume',A('恢复 Agent 会话','区分新消息、用户答复和网页工具回调')),
- [A('用户补充信息','自由文字重新审核，纯选项可沿用原授权','答复提问'),A('登记工具结果','按原调用标识续办，普通工具回调不重新审核意图','网页回执')],
- mark('infer',A('回到调度器，按需再调规划模型','有待办先继续工具，没有待办才需要新的规划决策')),
- [X('给出答复，结束本轮','仅咨询或查看时不创建新制品','无需新建'),R('带原因重新规划','标题式短句最多重试 1 次。连续规划错误默认最多 3 次尝试，不可恢复错误直接停止','↺ 可恢复异常','infer')]
-]);
-extra('planner','工具执行后，什么时候会再调一次模型？',[
-  mark('runAction',A('校验动作、参数与本轮权限','模型选择工具或系统按授权发起动作。并行调用先核对全部动作')),
-  [A('在 Agent 内执行','读规格、调用图像模型、登记素材等。工具完成后写入结果','内部工具'),B('暂停并发出网页命令','网页领取命令、执行并回传。已执行的命令优先补交原回执','common','画布等客户端工具')],
-  mark('againGate',Q('工具结果回到调度器','判断是否结束、等待，或继续处理')),
-  [R('执行下一个固定动作','自动装配、轮询或回复。可跳过这轮规划模型','↺ 有授权待办','runAction'),R('再调规划模型','结合最新工具结果继续选动作，或准备答复。只在需要时再调用生图工具','↺ 仍需判断','runAction')],
-]);
+const entryOptions=[
+ ['full','完整目录'],['hit','指纹命中'],['miss','缺快照补交'],['lost','提交超时'],
+ ['bad','快照损坏'],['denied','无权限']
+];
+const intentOptions=[
+ ['ready','信息齐全'],['spec','需补读规格'],['ask','需追问用户'],['fix','计划校验失败'],
+ ['retry','审核异常'],['error','规划异常'],['promise','只承诺未执行'],['consult','仅咨询'],['callback','工具回调'],['limit','预算用尽']
+];
+function intake(){
+ const state=flow.entry;
+ const fingerprint=['hit','miss','bad'].includes(state);
+ switches('entry','网页如何提交？指纹示例会切换到气囊支架。',entryOptions,state,'intake');
+ switches('lookup','超时后，按原触发标识查到任务了吗？',state==='lost'?
+   [['found','已入队'],['absent','确认未入队'],['unknown','仍未确认']]:[],flow.lookup,'intake');
+ const rows=[
+   B('用户发来需求','文字、附件、已有制品或画布选区'),
+   P('网页准备项目、聊天和本轮输入','固定触发标识，取得目录快照，带上附件和客户端能力'),
+   fingerprint?P('先提交目录指纹与用户校验信息','仅限符合条件的入口，例如消息含“气囊支架”、已确认的 CD 方图或已预热的做同款'):
+     P('随请求提交完整目录','普通制作请求走这条路径，相同内容可复用已有快照'),
+   P('后端校验用户、项目和聊天权限','每次提交都要校验，包括目录已命中的请求')
+ ];
+ if(state==='denied')rows.push(X('拒绝接单','没有进入队列，也没有调用 Agent。选择其他提交情况继续。'));
+ else if(state==='bad')rows.push(X('快照校验失败，停止提交','返回 409。不能把损坏的快照当成缺失的快照继续用。'));
+ else{
+   if(state==='hit')rows.push(P('指纹匹配，读出已有完整目录','本次无需再传完整内容'));
+   if(state==='miss')rows.push(extra(P('通知网页补交完整目录','查不到快照时返回 428，旧接口不支持指纹时也可能返回 422')),
+     extra(P('用原触发标识重新提交并校验权限','补交同一份目录，保留用户输入和原始参数')));
+   if(state!=='hit')rows.push(P('登记或复用完整目录快照','按目录内容比对，关联本次任务'));
+   if(state==='lost'){
+     rows.push(extra(P('网页没收到回包，按聊天和触发标识查单','支架和指定 CD 在特定超时下会再等 2 秒和 4 秒复查。')));
+     if(flow.lookup==='unknown'){
+       rows.push(X('等待原任务状态','查询失败只重查，不能据此重复提交。任务可能已经开始。'));
+       paint('intake',rows);
+       return false;
+     }
+     if(flow.lookup==='absent')rows.push(extra(P('确认没有入队，重新提交','沿用原始输入和触发标识，重新校验权限。')));
+   }
+   rows.push(state==='lost'&&flow.lookup==='found'?P('任务已经入队，接回原事件流','复用已有任务，不再提交。'):
+     P('用户消息和任务一起入队','同一触发标识用于识别重试'));
+   rows.push(P('Worker 领取任务，恢复运行输入','核对完整目录，载入项目上下文，再进入第 02 段'));
+ }
+ paint('intake',rows);
+ return !['denied','bad'].includes(state);
+}
+function planning(mode){
+ const state=flow.intent;
+ switches('intent','这一轮遇到什么情况？追问和空答以手机壳为例。',intentOptions,state,'planner');
+ switches('recovery','重试结果如何？',['error','retry'].includes(state)?
+   [['pass','重试通过'],['stop','仍然失败']]:[],flow.recovery,'planner');
+ const rows=[];
+ const resume=state==='callback';
+ if(resume){
+   rows.push(P('按原调用标识登记网页回执','这是正在执行的任务，沿用原有权限。普通工具回调无需重新审核用户意图。'));
+ }else{
+   rows.push(M('审核意图与操作范围','区分咨询、查看、编辑、新建、做同款等','轻量审核模型'));
+   if(state==='retry'){
+     rows.push(extra(M('重新审核一次','异常、超时或格式无效时最多再试一次。','轻量审核模型')));
+     if(flow.recovery==='stop'){
+       rows.push(X('仍未取得有效审核结果','不进入 Agent 规划，也不调用制作工具。'));
+       paint('planner',rows);
+       return false;
+     }
+   }
+   rows.push(P('限制可用操作，装入历史、技能和工具','按需预载卡片、立牌、抽拉式 CD、支架或手机壳规格。越权操作会被拒绝。'));
+ }
+ if(state==='limit'){
+   rows.push(X('预算检查未通过','在处理待办和下一轮规划之前停止，保留已有成果。'));
+   paint('planner',rows);
+   return false;
+ }
+ rows.push(P('调度器先查预算，再看有无授权待办','按做同款 → 多制品 → 已绑定单件的顺序检查。需要规划时再检查步数。'));
+ if(resume){
+   rows.push(P('沿用已确认的项目计划','有授权的固定步骤就继续执行，否则再请 Agent 决定。第 03 段可查看这份计划采用了什么规则。'));
+ }else{
+   if(state==='ask')rows.push(extra(P('先询问缺失的选项','例如手机壳缺机型。符合预设提问条件时，程序可以先问用户。')),
+     B('等待用户选择，再恢复本轮','纯选项可沿用已有授权，自由文字需要再审核。此处演示用户提交选项。','halt','暂停 · 用户补充后继续'));
+   const action=mode==='edit'?'定位已有制品和要改的部分':mode==='remix'?'确认做同款范围与原版':'选择品类、款式、工艺和设计面';
+   const question={spec:'决定补读规格',consult:'根据已有信息回答问题',promise:'给出文字承诺，尚未调用制作工具',error:'未能返回有效动作'};
+   rows.push(A(question[state]||action,'根据用户要求、项目状态和可用工具选择动作','Agent · 首次规划'));
+   if(state==='error'){
+     rows.push(extra(P('检测到可恢复的规划错误','记录连续失败次数，达到上限或错误不可恢复时立即停止。')));
+     if(flow.recovery==='stop'){
+       rows.push(extra(A('第二次尝试仍未返回动作','带上上一轮错误继续规划')),
+         extra(A('第三次尝试仍失败','本例连续失败达到默认上限')),X('停止本轮，报告规划失败','没有取得有效计划，未进入制作。'));
+       paint('planner',rows);
+       return false;
+     }
+     rows.push(extra(A('重新规划并返回有效动作',action)));
+   }
+   if(state==='consult'){
+     rows.push(X('发出答复，结束本轮','本次只咨询，没有创建制品。切换到制作需求可继续查看第 03 段。'));
+     paint('planner',rows);
+     return false;
+   }
+   if(state==='spec')rows.push(extra(P('读取缺失的款式规格','把尺寸、可印面与限制交回调度器')),extra(A('根据补充的信息确定目标','读取规格是程序操作，决定采用哪一款需要模型。')));
+   if(state==='promise')rows.push(extra(P('检查明确的手机壳制作要求','本例触发手机壳的空答纠正，其他请求没有这项通用保证。')),
+     extra(A('改为调用制作工具','本例重新规划后提交计划。若只有文字回复，仍不能算已交付。')));
+   if(state==='fix')rows.push(extra(P('拒绝不合规的计划','例如参数、来源或授权范围不符，暂不启动制作')),extra(A('根据校验错误修正参数','缺少必要信息时也可能转为询问用户')));
+   rows.push(mode==='guide'?Q('以下仅推演规划款规则','此目录记录没有可确认的实际制作任务。'):
+     mode==='edit'||mode==='remix'?P('核对已有计划和可操作范围','复用有效目标。需要改计划时先校验并保存。'):
+     P('校验并保存项目计划','project_plan_write · 核对目标、来源、尺寸和授权，通过后才匹配制作规则'));
+ }
+ paint('planner',rows);
+ return true;
+}
+
 const fixedKinds={
  'acrylic-vinyl-slider':[['theme','文字主题 · 新建封面'],['square','已确认的上传方图'],['ref','参考图或另有创作要求']],
  'acrylic-phone-grip':[['photo','照片抠出一个主体'],['new','文字创作新图案'],['alpha','直接使用透明图']],
@@ -434,44 +530,87 @@ function chooseScene(value){
  scene.value=list.some(r=>r[0]===value)?value:list[0][0];
  scene.disabled=list.length===1;
 }
-const registration=['精确款式','品类入口','目录默认'];
-function route(rec,target,mode){
- const [c,id,name,state,,,unit,tc,tid,layer,wid,hasAuto]=rec;
- const redirected=c!==tc||id!==tid;
- const singleFlip=tid==='two-image-flip'&&mode==='single';
- const effective=singleFlip?'lenticular-front-pair':wid;
- const active=registration.indexOf(layer);
+const examples=[
+ ['merchandise/acrylic-vinyl-slider','① 精确款式','抽拉式 CD','theme'],
+ ['merchandise/button-badge-44','② 品类入口','44 mm 吧唧','normal'],
+ ['canvas-bag/canvas-tote','③ 目录默认','帆布袋 · 托特包','normal']
+];
+function context(){
+ const rec=current(),target=byID.get(rec[7]+'/'+rec[8]),mode=scene.value;
+ const [c,id,,,,,,,,layer,wid,hook]=target;
+ const single=id==='two-image-flip'&&mode==='single';
+ const eligible=!!hook&&['extend','photo','square','theme','normal','dual'].includes(mode);
+ const auto=mode==='remix'||(eligible&&flow.grant==='yes');
+ const brief=auto&&['normal','dual'].includes(mode);
+ const digital=['ppt','document'].includes(c);
+ const phone=c==='phone-case'&&id.startsWith('hard-shell-');
+ const batch=mode==='multi'&&(wid==='flat-card'||id==='two-image-flip'||
+    (['phone-case','event-material','coaster','image-poster'].includes(c)&&!target[4].includes('、'))||id==='ceramic-mug-11oz');
+ return {rec,target,mode,c,id,layer,wid,single,eligible,auto,brief,digital,phone,batch};
+}
+function route(ctx){
+ const {rec,target,mode,c,id,layer,wid,single,eligible,auto,brief,digital}=ctx;
+ const [src,sku,name,state]=rec;
+ const redirected=c!==src||id!==sku;
  const scope=mode==='edit'?'编辑现有内容':mode==='multi'?'多件制作':mode==='remix'?'做同款':mode==='guide'?'规划款 · 仅规则推演':'新建并装配';
- const print=target[4]||'按模板读取';
- const hint=mode==='remix'?'预热版本满足条件时可提交指纹':tid==='acrylic-phone-grip'?'消息含“气囊支架”时可提交指纹':mode==='square'?'指定单张 CD 方图可提交指纹':'通常提交完整目录';
- el('selection').textContent=statusName[state]+' · '+scope+'　/　'+hint;
- const arr=[];
- if(redirected)arr.push(B('重定向到实际款式',cats[c]+' / '+name.split('（')[0]+' → '+cats[tc]+' / '+target[2],'item','来源 · '+c+' / '+id));
- arr.push(Q(target[2],tc+' / '+tid));
+ const example=examples.find(([path,,,m])=>path===src+'/'+sku&&mode===m);
+ switches('examples','选一个实际款式，对比三条路径',examples,example?.[0],'route');
+ switches('grant','这次能否交给程序接着做？',eligible?[
+   ['yes','满足自动执行条件'],['no','自动流程未启用']
+ ]:[],flow.grant,'route');
+ el('selection').textContent=statusName[state]+' · '+scope+'　/　'+(redirected?'实际款式为 '+target[2]:target[4]);
+ const rows=[];
+ const label=target[2].split('（')[0];
+ let path,what;
+ if(redirected)rows.push(P('转到目录指定的实际款式',name.split('（')[0]+' → '+label,'程序 · '+src+' / '+sku));
+ rows.push(Q(label,c+' / '+id));
  if(mode==='remix'){
-    arr.push(P('核对已授权的做同款模板','版本、制品、原母版和可替换图层匹配时，由调度器优先接手','已有有效计划 · 走专用续办'));
+   path='沿用已授权的做同款模板';
+   what='版本、母版和可替换图层一致时，程序直接接手已授权步骤。';
+   rows.push(P('核对模板版本和可替换图层','沿用已有目标，做同款待办优先于普通单件流程'));
  }else if(mode==='edit'){
-    arr.push(A('复用已有制品和母版','保留原 ID、尺寸和未修改的图层。只有更新计划才重新分派'));
- }else if(singleFlip){
-    arr.push(P('光栅单面工艺优先','lenticular-front-pair · 单面双帧直接走专用规则','先于常规款式匹配'));
+   path='沿用现有制品';
+   what='接下来由 Agent 选择编辑工具。只有更新计划时才重新匹配。';
+   rows.push(P('读取原制品与母版标识','保留已有规格和不在修改范围内的内容'));
  }else{
-    arr.push(A('按顺序查找，命中即停止','先检查特殊工艺，再按品类 ID 和款式 ID 查注册表'));
-    arr.push(registration.map((l,i)=>B(l,i===active?'已命中':i<active?'未命中':'无需再查',i===active?'item':'common inactive',['①','②','③'][i],null,i===active)));
-    arr.push(P('绑定制作规则 · '+statusName[target[3]],effective+'　·　'+print,'目标工作流'));
+   if(single){
+     path='特殊工艺优先 → 正面双帧';
+     rows.push(P('识别到光栅卡只做正面两帧','先于常规查表，直接用 lenticular-front-pair 规则，背面留空'));
+   }else{
+     const exact=layer==='精确款式',category=layer==='品类入口';
+     path=exact?'① 精确款式命中':category?'① 未中 → ② 品类入口命中':'① ② 均未中 → ③ 目录默认';
+     rows.push(P(exact?'① 找到这款的专属规则':'① 没有这款的专属规则',
+       exact?'品类和款式 ID 同时匹配。采用「'+label+'」的规则，跳过第 ②、③ 步。':'改用品类 ID 查找，保留原款式和规格。','程序查表 · 精确款式'));
+     if(!exact)rows.push(P(category?'② 找到「'+cats[c]+'」的共用规则':'② 这个品类也没有共用规则',
+       category?'用这类制品的制作方法，仍按「'+label+'」的规格制作。跳过第 ③ 步。':'继续检查已确认的目录规格。','程序查表 · 品类入口'));
+     if(!exact&&!category)rows.push(P('③ 采用目录中的通用制作规则','按「'+label+'」的规格和已有工具处理，不替换为别的款式。','程序匹配 · 目录默认'));
+     rows.push(P('把规则和目标面写进计划回执',wid+' · '+target[4],'程序自动 · '+layer));
+   }
+   if(mode==='guide'){
+     what='这里只能推演规则。即使命中，规划款也没有可确认的制作或下单结果。';
+     rows.push(X('规划款，停在规则说明','第 04 段只展示这款的设计要求，不调用制作工具。'));
+   }else if(mode==='multi'){
+     what='进入多件流程。Agent 先按件安排画稿，程序跟踪各件进度。';
+     rows.push(P('优先处理整份多制品计划','逐件记录目标、设计面和来源，单件专属流程不抢先执行。'));
+   }else if(auto){
+     what=brief?'Agent 再思考一轮，提交整组画稿要求。随后程序接手生图和装配。':
+        mode==='square'?'程序直接用已确认的方图上版，跳过生图。':mode==='theme'?'程序按计划里的创意生图、上版并核验。这个过程无需再问 Agent。':
+        mode==='extend'?'程序自动适配照片、放到手机壳并核验。':'程序自动抠图、上版和切边。';
+     rows.push(P(brief?'已授权，先等 Agent 提交画稿要求':'已具备素材或创意，程序直接接手',
+       '本例是单件新建，目标面、来源和装配权限符合本款条件。','程序自动 · 检查执行条件'));
+   }else{
+     what=digital?'接下来由 Agent 组织内容并选择文件工具。':
+       layer==='品类入口'?'Agent 按「'+cats[c]+'」共用规则选工具，程序仍使用这款的实际规格。':
+       layer==='目录默认'?'没有专属或品类规则，Agent 直接按目录中的「'+target[4]+'」规格选工具。':
+       '接下来由 Agent 按规格选择工具，程序负责执行。';
+     rows.push(P('把制作要求交给 Agent',eligible?'本例未启用自动流程，保留已保存的计划和成果。':
+       target[11]?'本次需求不满足整段自动执行的条件。':'这条规则提供制作说明，没有对应的单件自动执行步骤。','程序自动 · 检查执行条件'));
+   }
  }
- if(mode==='guide')arr.push(X('当前目标属于规划款','下方仅显示规则和设计面，不代表可以实际制作或下单','可用性待确认'));
- else if(mode==='multi')arr.push(A('按整份计划跟踪每件制品和每个面','多件流程优先于单件自动步骤。逐件保留型号、来源和进度'));
- else if(mode==='edit'||mode==='remix'){}
- else if(hasAuto&&!singleFlip){
-   const fixed=['extend','photo','square','theme','normal','dual'].includes(mode);
-   arr.push(Q('能按固定步骤自动续办吗？','检查是否为单件新建、装配范围已授权、目标面与本款条件匹配'));
-   arr.push([B('系统接续约定步骤','没有待办时再回规划模型',fixed?'item':'common inactive',fixed?'✓ 本例满足条件时':'符合时',null,fixed),
-    B('模型逐步调工具','每步根据结果决定下一步',fixed?'common inactive':'agent',fixed?'其余情况':'✓ 本例路径',null,!fixed)]);
- }
- else arr.push(A('由规划模型逐步选择工具','读取该款真实规格。单件没有登记自动续办流程'));
- paint('route',arr);
- el('title').textContent='制作与保存 · '+target[2].split(' · ')[0];
-
+ readout(ctx,path,what);
+ paint('route',rows);
+ el('next').textContent=mode==='guide'?'↓ 看这款的设计要求':'↓ 看这款如何制作';
+ el('title').textContent=(mode==='guide'?'规则推演 · ':'制作与保存 · ')+label;
 }
 
 const special={
@@ -519,193 +658,307 @@ function description(t){
  if(id==='digital-poster')return ['数字海报 · 像素尺寸','按屏幕比例排图和文字，保留指定输出格式','检查画面像素及导出文件'];
  return special[id]||byCategory[c];
 }
-function productNodes(target,mode){
- const [c,id,name,maturity,face,kind,unit]=target;
- const steps=[],post=[];
- const add=(...n)=>steps.push(...n);
- const after=(...n)=>post.push(...n);
- const host=(t,s)=>P(t,s,'满足授权条件 · 系统自动接续');
- const decide=(t,s)=>A(t,s,'规划模型决定下一步');
- const isPhone=c==='phone-case'&&id.startsWith('hard-shell-');
- const isFile=c==='document'||c==='ppt';
+// The host may own assembly without owning the creative decision that precedes it.
+function production(ctx){
+ const {target,mode,c,id,auto,phone,digital,batch,wid}=ctx;
+ const [,,name,,face,kind,unit]=target;
+ const spec=face+' · '+(kind==='固定'?'固定规格':'按所选参数')+' · '+unit;
  const general=description(target);
- let batch=false,auto=false,source=true,customPlace='';
- const geometry=face+' · '+(kind==='固定'?'固定规格':'按所选参数')+' · '+unit;
+ const steps=[];
+ const add=(...xs)=>steps.push(...xs);
+ const exception=flow.exception;
+ const workOptions=choicesFor(current());
+ switches('work','切换这款的制作需求',workOptions.length>1?workOptions:[],mode,'exec');
+ const variations=mode==='guide'?[['none','设计要求'],['inspect','核对项目']]:
+    mode==='text'?[['none','已预读原画'],['read','需补读原画']]:
+    mode==='photo'&&auto?[['none','一次抠出'],['retry','未识别到主体']]:
+    mode==='photos'?[['none','单张照片'],['many','多张拼贴']]:
+    digital?[['none','一次通过'],['revise','需要修订']]:
+    mode==='multi'?[['none','各面齐全'],['missing','部分缺图']]:
+    mode==='edit'?[['none','只改位置或参数'],['change','需生成新画稿']]:
+    mode==='extend'?[['none','需要扩图'],['fit','直接适配']]:
+    !auto&&mode==='normal'&&id!=='acrylic-multi-insert-standee'?[['none','需要新画稿'],['use','已有可用图']]:[];
+ switches('exception',mode==='guide'?'查看规划规则':'本例的制作条件',variations,exception,'exec');
  if(mode==='guide'){
-   if(isPhone)add(P('按目录查机型模板','固定背面、相机结构和开孔。不可用的机型不替换成其他机型'));
-   else add(P(general[0],geometry),P('可能使用的制作规则',general[1]),P('需要核对的项目',general[2]));
-   return steps;
+   add(Q(general[0],spec),Q(exception==='inspect'?'可用后需核对什么？':'这款有什么设计要求？',general[exception==='inspect'?2:1]),
+     X('仅推演，未执行制作','选正式款或测试款，查看实际工具调用与交付核验路径。'));
+   paint('exec',steps);
+   return;
  }
- if(isFile){
+ if(digital){
    const slides=c==='ppt';
-   add(P(slides?'锁定演示文稿尺寸与页数':unit==='mm'?'确定印刷纸张、方向和分页':'确定屏幕页面和数字格式',geometry),
-    mark('file',decide(mode==='edit'?'读取原文件，定位需要修改的内容':slides?'设计大纲与每页结构':'整理正文、章节与版式','按需读取资料、制作配图或使用已有素材')),
-    P(slides?'写入可编辑的幻灯片':'写入文档内容与排版',slides?'保留文字、图形和图片对象':'保留可编辑内容和页面结构'),
-    A('保存文件，按要求导出','沿用文档或演示文稿工具链'),
-    [P('核验文件与内容',slides?'检查页序、文字溢出和导出结果':'检查分页、版式和目标文件','符合要求'),R('修订并重新导出','仅处理有问题的页面或文件','↺ 校验未通过','file')]);
-   return steps;
+   add(P(slides?'取得演示文稿画幅与页数':unit==='mm'?'读取印刷纸张、方向与分页要求':'读取屏幕页面规格',spec),
+    A(mode==='edit'?'定位要修改的页面':slides?'规划大纲与各页结构':'整理正文、章节与版式','本例使用已有资料和素材，决定调用哪些文件工具。'),
+    P(slides?'工具写入可编辑的幻灯片':'工具写入内容与排版','保留可编辑对象和页面结构，保存并按要求导出'));
+   if(exception==='revise')add(extra(P('返回排版检查结果','例如发现文字溢出或分页异常')),extra(A('选择需要修改的页面和内容','根据检查结果提交修订')),extra(P('修改并重新导出','保留其他已完成页面')));
+   paint('exec',steps);
+   return;
  }
+ let place='把画稿放到指定制品和设计面';
+ let original=true,parallel=false;
  if(mode==='remix'){
-   auto=true;
-   add(host('挂载已授权的原版','复核版本、母版和可替换图层。条件不符则保留普通流程'),
-    P('按原版结构重绘指定图层','只使用授权版本允许的素材和本次替换内容'));
-   after(P('更新刀线和必要的白墨','核验保存结果，再确认该版本制品完成'));
+   add(P('挂载已授权的原版','复核版本、母版和允许替换的图层'),M('重绘指定图层','使用模板允许的素材和本次替换内容'));
  }else if(mode==='multi'){
-   const direct=target[10]==='flat-card'||id==='two-image-flip'||(['phone-case','event-material','coaster','image-poster'].includes(c)&&!face.includes('、'))||id==='ceramic-mug-11oz';
-   add(A('按制品和设计面拆分任务','同一份有效计划，按件登记待完成面。未明确制作范围时先补计划'),
-     P('当前项 · '+name,geometry),
-     decide('分别准备每件需要的画稿','登记来源和实际设计面，已保存的画稿保留'));
-   if(direct){
-    add(P('对可自动定位的面分批上版','授权有效且面与来源明确，每批最多 6 个面。其余由规划模型处理'));
-    batch=true;
-   }else add(P('按部件或结构分别装配',general?general[1]:'按当前制品的装配规则处理'));
-   after(mark('counts',A('逐件核销已保存的设计面','部分成功保留已完成项。挂件还要核对来源和刀线证据')),
-     [P('完成清单','所需设计面都有回执','全部确认'),R('只补缺失的面与工艺','无进展最多提醒 2 次，仍不齐则报告未完成项','↺ 仍有缺项','counts')]);
+   add(P('拆分待办并跟踪每件制品的各个设计面',name+' · '+spec),
+       A('分别安排需要的画稿','按单件规格选工具，保留已完成的面。下方只展开其中一件。'),
+       M('为当前缺图的设计面制作画稿','其余制品按各自的面与来源处理'));
+   if(exception==='missing')add(extra(P('比对待办清单，发现部分面缺图','没有进展时最多提醒 2 次，仍不齐则报告缺项')),
+      extra(A('只补缺失的画稿','避免重复处理已完成的面')),extra(M('生成所缺画稿','本例补齐后继续')));
+   place=batch?'按已确认的来源分批上版，每批最多 6 个面':'按部件和结构分别装配';
  }else if(mode==='edit'){
-   source=false;
-   add(A('检查当前母版与项目版本','定位指定图层、设计面和素材，保留其他内容'),
-    P('依本款规格修改目标区域',isPhone?'保留机型与相机孔位，只更换指定图案或参数':id==='acrylic-phone-grip'?'替换正面目标图层，重算轮廓和白墨':geometry),
-    decide('按改动类型调用工具','换图时保存新图，改工艺或位置可跳过生图，保留已有成果'));
-   customPlace='在原制品上写回指定改动';
-   after(P('对照原版核查','确认改动生效、未选区域保留、版本已更新'));
- }else if(isPhone){
-   const size=sizes[id];
-   add(P('锁定机型、工艺和背面模板',name.split(' · ').pop()+' · 机型决定镜头、闪光灯和传感器的孔位'));
+   original=exception==='change';
+   add(P('取得当前母版和版本',phone?'机型和镜头孔位保持不变':spec),
+     A('选定要修改的图层和工具',original?'本例需要一张新图':'只改指定位置或参数，跳过生图，保留其余内容'));
+   if(original)add(M('制作替换画稿','仅更改用户指定的区域'));
+   place='在原制品上写回指定改动';
+ }else if(phone){
+   add(P('按机型取得背面模板',name.split(' · ').pop()+' · 镜头、闪光灯和传感器的孔位由模板决定'));
    if(mode==='extend'){
-     auto=true;
-     add(host('单张原图，保留主体并扩展背景','限首轮单机型、单背面、明确要求保留并扩图，且没有附加改稿任务'),
-       P('自动适配相机区域','case_layout = auto · 按返回的实际模式保留主体，必要时延展背景'));
+     add(auto?P('按授权请求单图适配','限首轮单机型、单背面，保留主体并延展背景，无附加改稿任务'):
+       A('选择单图适配工具','指定保留原图主体并延展背景'));
+     add(P('自动检查主体与镜头避让','case_layout = auto · 返回的适配方式决定是否需要扩图'));
+     if(exception!=='fit')add(M('按模板延展背景','保留原图主体，避开镜头区域'));
    }else if(mode==='photos'){
-     add(decide('按原顺序传入 1 至 5 张照片','case_layout = auto · 检查照片类型与排版方式'),
-       [P('单图适配','避让镜头，按需要留边或延展背景','一张'),P('按组合构图','合并排版，避免逐张扩图','多张')]);
+     add(A('选择照片排版工具','按原顺序传入 1 至 5 张照片，使用自动排版'),
+       exception==='many'?P('按组合构图拼贴','合并排版，避免逐张扩图'):P('单图适配','本例直接留边避让镜头，无需生成新图'));
    }else if(mode==='keep'){
-     source=false;
-     add(P('沿用用户指定的原图','不改图、不调用生图。先检查原图在模板中的可见区域'));
+     original=false;
+     add(P('核对现有图源和模板可见范围','原图直放，跳过生图与改图'));
    }else{
-     add(decide('调用制品生图工具','tool_product_image_gen · 指定当前制品和 back 背面'),
-       P('生成一张连续背面插画',(size?'普通插画默认候选 '+size+' px。':'按机型确定比例。')+'人脸与文字避开孔位','图像模型'));
+     add(A('要求制品生图工具绘制背面','指定真实机型和 back 背面，主体与文字避开开孔'),
+       M('生成一张连续背面插画',(sizes[id]?'普通插画候选 '+sizes[id]+' px。':'')+'开孔由机型模板处理'));
    }
-   customPlace='把图放在背面，套用真实机型孔位';
-   after(P('核对背面、边缘与镜头避让','保存后画布提供实时 3D。普通预览贴图长边 1536 px，原画独立保留'));
+   place='将画稿放在背面，套用真实机型孔位';
  }else if(id==='acrylic-phone-grip'){
    if(mode==='photo'){
-     auto=true;
-     add(host('确定本次照片和抠图主体','新建单件、主体明确、当前上传未抠图。否则交回规划模型处理'),
-       mark('matte',P('从照片中提取透明主体','使用选中的上传图，保留头发、耳朵等主体细节')),
-       [P('保存透明图案','使用抠图结果的项目路径','成功'),R('符合条件可换同义类别再试一次','仅限未发现任何蒙版的特定整物识别。仍不清楚则询问用户','↺ 抠图工具','matte')]);
+     add(auto?P('定位本次上传的照片和主体','单件新建，主体明确，来源是尚未抠图的照片'):A('选择照片和抠图主体','用本次上传的照片提取单一主体'),
+       M('从照片中提取透明主体','保留头发、耳朵等主体细节','抠图模型'));
+     if(exception==='retry'&&auto)add(extra(P('未得到任何蒙版，检查重试资格','仅对符合条件的整物识别换一次同义类别')),
+       extra(M('再提取一次主体','本例第二次成功。仍无法确定时需请用户确认。','抠图模型')));
    }else if(mode==='alpha'){
-     source=false;add(P('保留已有透明图','直接使用已确认的透明素材，跳过抠图和生图'));
-   }else add(decide('制作一张透明图案','生成单个连通主体，保持透明底'));
-   customPlace='放到顶盖正面，按图案切一片';
-   after(P('核对切边、白墨和透明边','无挂孔。允许时上版与切边合并，否则再单独切边。检查已保存顶盖'));
+     original=false;
+     add(P('保留已有透明图','复用确认过的透明素材，跳过抠图和生图'));
+   }else add(A('选择透明图案的创作方式','指定单个连通主体与透明背景'),M('生成透明图案','供顶盖正面使用'));
+   place='将透明图案放到顶盖正面';
  }else if(id==='acrylic-vinyl-slider'){
    if(mode==='square'){
-     auto=true;source=false;
-     add(host('确认上传方图对应本次封面','复用已持久化的方图，无需再生成封面'));
-   }else if(mode==='theme'){
-     auto=true;
-     add(host('建计划时同时提交完整封面创意','符合首轮单件条件才用 sliding_cd_prompt，省掉单独安排生图的规划回合'),
-       P('系统调用一次生图','生成一张 1∶1 共用插画，主体保留在圆裁区域内'));
-   }else add(decide('根据参考图准备共用封面','有附件或额外任务时，由规划模型决定如何使用已有素材或创作'));
-   customPlace='上版共用封面，联动背盖和唱片圆裁';
-   after(P('核对同一图源和装配状态','检查共用方图、唱片裁切和保存版本'));
- }else if(target[10]==='flat-card'){
-   add(P('读取纸张、尺寸与单双面印刷要求',id==='zhongyun-photocard'?'核对所选纸膜组合与小卡方向':'保持所选卡片预设和正背方向'));
-   if(mode==='dual'){
-      batch=auto=true;
-      add(decide('一次提交两份创意','两面独立画稿，使用 two_sided_artwork'),
-         [P('生成正面','正面文案与构图','并行 A'),P('生成背面','背面文案与构图','并行 B')]);
-      customPlace='批量放入同一卡片的正反两面';
-      after(P('逐面核对两个独立来源与版本','需要整张新卡、有效计划和正反两面装配授权'));
-   }else add(decide('只制作需要的原图','仅正面保留空白背面。同图按指定工艺复用，不触发双图并行'));
- }else if(id==='two-image-flip'){
-   add(P('确定翻转方向、画幅和圆角','正面两帧保持构图、位置和主体一致'));
-   batch=true;
-   if(mode==='dual'){
-     auto=true;
-     add(decide('一次提交三份画面说明','artwork_set · A、B、静态背面'),
-       [P('生成正面 A','作为 B 的对位参考','并行'),P('生成固定背面','背面为独立静态画稿','并行')],
-       P('以已生成的 A 为参考制作 B','A → B 存在依赖，不能把两帧独立并发'));
-   }else add(decide('先生成正面 A','保存第一帧'),P('参考 A 生成正面 B','分别使用 frame-a 和 frame-b，背面留空'));
-   customPlace=mode==='dual'?'批量装配 A、B 与静态背面':'批量放入正面 A、B 两帧';
-   after(P('逐帧验证保存回执','核对画面归属和对位。打样时另验实际翻转效果'));
- }else if(id==='acrylic-multi-insert-standee'){
-   batch=true;
-   add(P('读取插片数、插片 ID 和底座几何','按各插片的真实中心、前后层次与间距构图'));
-   if(mode==='normal'){
-     auto=true;
-     add(decide('一次提交所有独立插片的画稿要求','insert_artwork · 每片一个透明原图，标准底座不印图'));
-   }else add(decide('按依赖逐步准备画稿','依赖前图、印刷底座或特殊工艺时，由规划模型安排先后'));
-   customPlace='按插片 ID 放入同一母版';
-   after(P('逐片生成轮廓与插榫，匹配底座插槽','检查每片白墨与装配关系'),
-         P(mode==='normal'?'生成带图案的 3D 预览并检查':'按需求查看装配或输出预览','核对遮挡和摆放，保留各片独立来源'));
- }else{
-   add(P(general[0],geometry),decide('准备设计稿与目标位置',general[1]));
-   if(id==='tuck-box')add(P('将原画拟合到展开刀模','校验几何和构图指引，执行 tool_dieline_fit，通过拟合检查再合成'));
-   if(id==='layered-cut-paper')customPlace='按 layer_id 写入各层图案';
-   if(id==='acrylic-keychain-set')customPlace='按部件 ID 分别放入正背图层';
-   if(c==='image-poster'||c==='event-material')customPlace='写入指定画面，保留可编辑内容';
-   after(P('核对本款特有的结构和画面',general[2]));
-   if(id==='acrylic-keychain'){
-     if(mode==='different')after(R('按已保存的正面刀线与孔位制作背面','独立背图需再处理、上版及核验背面','↺ 另一面',null,true));
-     else after(P('处理背面','空白背面不再出图，同图背面由已保存正面派生'));
+     original=false;
+     add(P('复用用户已经确认的方图','核对持久化图源，不重新生图'));
+   }else{
+     add(auto?P('用计划中的封面要求直接调用生图','首次单件新建，建计划时已提交完整封面创意 sliding_cd_prompt'):
+       A('确定共用封面的画稿要求',mode==='ref'?'结合参考图选择创作方式。本例需要新图。':'根据主题安排生图，操作在已授权范围内。'),
+       M('生成一张 1∶1 共用插画','主体留在中央圆形裁切区内'));
    }
- }
- if(source)add(A('保存并登记所需原画','新图先检查尺寸、来源和保存结果，再关联到目标制品。使用既有素材时核对原有来源'));
- if(isPhone&&mode==='text'){
-   add(mark('art',Q('已把保存的原画送回模型审查吗？','单件首次文字新建且符合条件时，预读原画并加载画布工具')),
-     [A('模型查看原画和孔位','检查文字、主体、边缘和镜头区域','预读命中'),R('补读原图或加载画布工具','工具结果回到下一次规划，需要时再确认构图','↺ 未命中','art')]);
- }
- if(mode==='multi'||mode==='edit'||!auto){
-    add(mark('tools',A('规划模型根据工具回执决定下一步','调度器先检查自动待办，再按需调用模型。可用的工具受本轮权限约束')),
-      [B('发出画布指令','使用已确认的原图或指定内容','common','准备就绪'),R('补读、检查或修正参数','补充工具回执后再做决策。只有需要新图时才再次生图','↺ 额外规划回合','tools')]);
+   place='上版共用封面，联动背盖和唱片圆裁';
+ }else if(wid==='flat-card'){
+   add(P('取得纸张、尺寸和印刷面',id==='zhongyun-photocard'?'核对纸膜组合与小卡方向':'保留卡片预设与正背方向'));
+   if(mode==='dual'){
+     parallel=true;
+     add(A('一次提交正面和背面的创意','two_sided_artwork · 两张独立画稿'),
+       [M('生成正面','正面构图与文案','图像模型 · 并行 A'),M('生成背面','独立背面画稿','图像模型 · 并行 B')]);
+     place='批量放入同一卡片的正反两面';
+   }else add(A('确定只生成一张图','仅正面时背面留白，同图印刷时复用'),M('生成所需的原画','无需第二份独立画稿'));
+ }else if(id==='two-image-flip'){
+   parallel=true;
+   add(P('确定翻转方向、画幅和圆角','正面两帧需要对齐主体位置'));
+   if(mode==='dual'){
+     add(A('一次提交三份画面说明','artwork_set · 正面 A、B 和固定背面'),
+       [M('生成正面 A','为 B 提供对位参考','图像模型 · 并行'),M('生成背面','独立静态画稿','图像模型 · 并行')]);
+   }else add(A('安排制作正面第一帧','仅制作正面两帧，保留空白背面'),M('生成正面 A','保存第一帧供对位参考'),
+      A('选择用 A 作为第二帧的参考','根据已保存的 A 安排下一次生图'));
+   add(M('参考 A 生成正面 B','B 依赖 A 的结果，不能独立并行'));
+   place=mode==='dual'?'批量装配 A、B 与背面':'批量放入正面 A、B 两帧';
+ }else if(id==='acrylic-multi-insert-standee'){
+   parallel=true;
+   add(P('读取插片 ID、数量与底座结构','保持前后层次与间距'),
+     mode==='normal'?A('一次提交各片的画稿要求','insert_artwork · 每片一张透明图，标准底座不印图'):
+       A('按设计依赖安排画稿顺序','前后图相互依赖或底座也要印图时，按结果继续规划'),
+     M('按插片制作透明原图',mode==='normal'?'独立插片可以并行生成':'依赖前图时逐张处理，可能重复规划和生图'));
+   place='按插片 ID 放入同一母版';
  }else{
-    add(P('系统按授权接续固定步骤','条件失效、任务变更或出现额外工作时交回规划模型，不重复执行已有结果'));
+   original=exception!=='use';
+   add(P(general[0],spec),A(original?'按规格选择画稿工具':'选择已确认的原画',general[1]));
+   if(original)add(M('制作所需的图案','此例需要新图。多部件分别保留来源。'));
+   if(id==='tuck-box')add(A('选择展开图拟合工具','按结构校验值指定拟合目标'),P('拟合到展开刀模','执行 tool_dieline_fit，通过检查再合成'));
+   if(id==='layered-cut-paper')place='按 layer_id 写入各层图案';
+   if(id==='acrylic-keychain-set')place='按部件 ID 分别放入正背图层';
+   if(c==='image-poster'||c==='event-material')place='写入指定画面，保留可编辑内容';
  }
- add(A(customPlace||'将画稿放入指定制品与设计面',mode==='edit'?'网页接收编辑指令，保留原有文件与目标关系':batch?'按面提交，逐项核验。部分成功时保留成功项':'通过上版或对应编辑工具提交，网页领取执行指令'),
-   B('网页执行命令，写入母版与版本记录','可验证的已有图源优先在云端复制。无法复用时按需写入图片数据'),
-   mark('receipt',Q('网页返回了什么结果？','命令结果按原请求号回传，Agent 恢复执行')),
-   [A('读取真实保存回执','失败、冲突或编号丢失时先检查已保存母版','已返回结果'),R('只查原上版任务的状态','running 只表示已受理。'+(mode==='remix'?'此做同款流程单次上版最多查 12 次。':auto||mode==='multi'?'自动流程最多查 30 次，超限转核查。':'按原任务号核对，不重复上版或生图。'),'↺ 仍在执行','receipt')],
-   ...post);
- return steps;
+ if(original)add(P('保存画稿，登记来源和目标','核对尺寸、项目路径与保存结果。原画已保存，制品还没有上版。'));
+ if(phone&&mode==='text'){
+   if(exception==='read')add(extra(A('预读未命中，选择补读原画','需要时一并请求加载画布工具')),extra(P('读出原画和画布工具信息','工具回执交给下一轮规划，无需重新生图')));
+   else add(P('预读已保存的原画并加载画布工具','符合条件的单件首次文字新建可省去一次主动读图'));
+   add(A('检查原画与孔位，决定上版','核对主体、文字、边缘和镜头区域。本例检查通过。'));
+ }else if(!auto&&!batch&&!(mode==='edit'&&!original)){
+   add(A('根据已有结果选择上版工具','确认来源、目标面与操作范围，再交给程序执行'));
+ }
+ add(P(place,parallel||batch?'按面提交，部分成功时保留已完成项。':'检查工具参数和本轮授权，向网页发送画布命令。',auto||batch?'程序自动 · 按授权继续':'程序执行 · Agent 已选工具'),
+     P('网页领取命令，尝试写入母版与版本','可核实的已有图源优先在云端复用，无法复用时按需写入图片数据。'));
+ paint('exec',steps);
 }
 
-function finish(target,mode){
- const digital=['document','ppt'].includes(target[0]);
- const verify=digital?'检查文件、页数、格式和导出结果':'确认目标制品、必需设计面、图片来源、保存版本与可见性';
- let list;
- if(mode==='guide'){
-   list=[X('规划款推演到此结束','当前没有可据此确认的实际交付结果')];
- }else{
-   list=[
-    mark('judge',A('汇总本轮交付证据',verify,'按本次请求核验')),
-    [P('记录已确认的结果',digital?'可访问的目标文件与相关导出物':'已保存的制品母版及要求的附加结果','证据齐全'),
-     R('按问题补查或补做','检查原图登记、缺失面、写回或工具回执。无法恢复时说明未完成项','↺ 可恢复缺项','judge')],
-    mark('reply',A('准备最终回复，检查完成声明','系统能直接回复时可跳过一次规划。其余由模型汇总回执')),
-    [B('返回结果或明确失败项','用户可查看已经确认的成果','common','答复可发送'),
-     R('提示模型核实后再答','写入证据与完成声明冲突时最多提醒 2 次。部分提醒用尽后仍可能返回文字','↺ 声明缺少依据','reply')],
-    B('后端记录运行终态，网页更新对话','运行状态 succeeded 表示任务正常结束。实际交付另看保存或文件回执'),
-    [P(digital?'文件已交付':'制品已交付',digital?'打开已保存或已导出的目标文件':'查看画布成品与可用预览，生产验收另计','有实际交付证据'),
-     X('未确认完整交付','仅有文字、原画、部分成功或未完成回执','证据不足')]
-   ];
+function receipt(ctx){
+ const {mode,target,digital,auto,batch,phone,id,wid}=ctx;
+ const state=flow.result;
+ const options=digital?[['ok','文件已保存'],['failed','写入失败']]:
+   [['ok','保存成功'],['running','仍在执行'],['lost','回执丢失'],['failed','写入失败']];
+ switches('result',digital?'文件工具返回什么结果？':'网页上版后，收到什么回执？',options,state,'receipt');
+ const rows=[];
+ if(state==='failed'){
+   rows.push(P('收到明确的写入失败结果','记录错误，保留已保存的原画和其他成果。'),
+    extra(A('检查原有成果，判断能否恢复','本例无法继续，告知未完成项，避免盲目重做。')),
+    X('写入失败，没有确认交付','本次到此结束。可切换回成功回执，查看交付核验。'));
+   paint('receipt',rows);
+   return false;
  }
- paint('end',list);
+ if(state==='running'){
+   rows.push(P('任务已受理，尚未保存','running · 保留任务号，不重复生图或提交上版。'));
+   if(!auto&&!batch)rows.push(extra(A('根据返回状态选择查单工具','没有自动续办时，Agent 需判断下一步。')));
+   rows.push(extra(P('按原任务号查询状态',auto||batch?
+     '本例自动查询后拿到保存结果。单次上版最多查 '+(mode==='remix'?'12':'30')+' 次，超限转核查。':
+     '本例一次查到结果。持续运行时，后续可能还需 Agent 决定是否再查。')));
+ }
+ if(state==='lost')rows.push(extra(P('核对已执行的网页命令','本例本地保留了回执，用原调用标识补交。无法确认时先查母版，不重复写入。')));
+ rows.push(P(digital?'登记文件与导出结果':'按原调用标识登记保存回执',digital?'记录文件路径、格式和可访问性。':'读取实际保存的制品、版本与设计面，恢复调度。'));
+ const specific=description(target);
+ if(mode==='multi')rows.push(P('逐件比对计划与实际保存的面','确认所有必需面，保留已完成项。挂件要核对来源和刀线。'));
+ else if(mode==='edit'||digital)rows.push(Q('交付时检查',digital?'页序、版式、目标文件和导出结果':'指定内容已更新，其他图层与原版一致'));
+ else if(mode==='remix')rows.push(P('更新刀线和必要的白墨','核对已授权版本的保存结果'));
+ else if(phone)rows.push(P('画布载入背面与 3D 预览','普通预览贴图长边 1536 px，原画独立保留。需核对边缘和镜头避让。'));
+ else if(id==='acrylic-phone-grip'||id==='acrylic-multi-insert-standee'){
+   const grip=id==='acrylic-phone-grip';
+   if(!auto)rows.push(A('选择所需切边和检查工具','根据已保存图案处理，已有切边结果不重复执行'));
+   rows.push(P(grip?'沿顶盖轮廓切边，保留透明边':'逐片生成轮廓和插榫，匹配底座插槽',
+      grip?'无挂孔，核对切边和白墨。授权允许时可与上版一并完成。':'核对白墨与装配关系，生成带图案的 3D 预览。'));
+ }else if(id==='acrylic-vinyl-slider')rows.push(Q('交付时检查','封套与背盖共用方图，唱片从中心圆裁，装配和版本已保存。'));
+ else if(wid==='flat-card'||id==='two-image-flip')rows.push(Q('交付时检查',id==='two-image-flip'?'逐帧核对画面来源和对位，打样时另验翻转效果。':'确认各印刷面的来源、方向与版本。'));
+ else{
+   if(id==='acrylic-keychain'){
+     if(mode==='different')rows.push(extra(A('根据已保存的正面准备独立背图','沿用正面刀线与挂孔')),extra(M('绘制独立背面','按正面轮廓匹配')),
+       extra(A('确认背面来源，决定写入','保留正面和已有孔位')),extra(P('上版并登记背面回执','核对两个设计面')));
+     else rows.push(P('按工艺处理背面','空白背面不再出图，同图背面由已保存正面派生。'));
+   }
+   rows.push(Q('交付时检查',specific[2]));
+ }
+ paint('receipt',rows);
+ return true;
 }
+function finish(ctx){
+ const {auto,digital,id}=ctx;
+ const direct=auto&&id!=='acrylic-multi-insert-standee';
+ const state=flow.outcome;
+ const options=[['verified','证据齐全'],['recover','需补查'],['claim','完成声明缺证据']];
+ if(direct)options.push(['more','还有额外要求']);
+ switches('outcome','收到保存结果后，能确认交付吗？',options,state,'end');
+ const rows=[P('汇总工具回执与用户要求',digital?'核对文件、页数、格式和要求的导出物。':
+   '比对目标制品、必需设计面、图源与保存版本。仅有原画或部分回执还不够。')];
+ if(state==='recover')rows.push(extra(A('发现缺项，选择核查工具','先查现有结果，避免重复生图或上版')),
+   extra(P('补读保存结果','本例取得缺少的证据，无法恢复时需报告未完成项。')));
+ if(state==='more')rows.push(extra(A('继续安排未完成的附加任务','例如用户还要求查看预览，不能直接发送固定回复。')),extra(P('执行附加工具，返回结果','本例已取得要求的预览。')));
+ if(state==='claim'){
+   rows.push(A('拟回复已完成，但证据不足','本例有部分保存回执，仍缺用户要求的交付结果。'),
+     extra(P('检查完成声明，提示核实','触发相应检查时最多提醒 2 次。部分提醒用尽后，仍可能返回文字。')),
+     extra(A('根据已有证据修正答复','本例说明缺少的结果，没有补齐交付。')),
+     P('记录运行状态，网页展示答复','即使运行显示 succeeded，也只说明本轮正常结束。'),
+     X('未确认完整交付','文字答复、原画或部分保存结果都不能单独证明完成。'));
+ }else{
+   if(direct&&state==='verified')rows.push(P('程序直接回复已核实的结果','授权仍有效、语言受支持且没有额外待办，可以省去收尾的规划轮次。'));
+   else rows.push(A('根据核实结果组织最终回复',id==='acrylic-multi-insert-standee'&&auto?'自动装配结束后，将核查结果交给 Agent 汇报。':'确认要求已经满足，说明用户可查看的成果。'));
+   rows.push(P('记录运行状态，网页更新对话','succeeded 表示运行正常结束。是否交付还要看实际保存结果。'),
+     P(digital?'文件已交付':'制品已交付',digital?'用户能打开已保存或导出的目标文件。':'已确认所需设计面和保存版本，用户能打开画布成品。下单和生产另行验收。','核验通过'));
+ }
+ paint('end',rows);
+}
+
 const sizes={"hard-shell-iphone-17":"992 × 2080","hard-shell-iphone-17-pro":"992 × 2064","hard-shell-iphone-17-pro-max":"992 × 2080","hard-shell-iphone-air":"992 × 2064","hard-shell-iphone-16":"1008 × 2080","hard-shell-iphone-16-pro":"992 × 2080","hard-shell-iphone-16-pro-max":"976 × 2048","hard-shell-iphone-16-plus":"992 × 2048","hard-shell-iphone-15":"1008 × 2080","hard-shell-iphone-15-pro":"992 × 2064","hard-shell-iphone-15-pro-max":"992 × 2064","hard-shell-iphone-14":"1008 × 2064","hard-shell-iphone-14-pro":"992 × 2048","hard-shell-iphone-14-pro-max":"992 × 2048","hard-shell-iphone-13":"1008 × 2064","hard-shell-iphone-13-pro":"1008 × 2064","hard-shell-iphone-13-pro-max":"1008 × 2080","hard-shell-iphone-12":"1008 × 2064","hard-shell-iphone-12-pro":"1008 × 2064","hard-shell-iphone-12-pro-max":"1008 × 2080","hard-shell-iphone-11":"1040 × 2064"};
 function render(){
- const rec=current(),target=byID.get(rec[7]+'/'+rec[8]),mode=scene.value;
- route(rec,target,mode);
- paint('exec',productNodes(target,mode));
- finish(target,mode);
+ const ctx=context();
+ const full=!el('shared').hidden;
+ root.querySelectorAll('.readout,.count').forEach(n=>n.remove());
+ const admitted=!full||intake();
+ el('planning').hidden=!admitted;
+ const continuing=admitted&&(!full||planning(ctx.mode));
+ el('jump').hidden=!continuing;
+ document.getElementById('products').hidden=!continuing;
+ document.getElementById('production').hidden=!continuing;
+ el('delivery').hidden=true;
+ if(!continuing)return;
+ route(ctx);
+ production(ctx);
+ el('result').hidden=el('receipt').hidden=ctx.mode==='guide';
+ if(ctx.mode==='guide'||!receipt(ctx))return;
+ el('delivery').hidden=false;
+ finish(ctx);
 }
+function loadExample(path,mode){
+ const [c,id]=path.split('/');
+ cat.value=c;
+ chooseProduct(id);
+ chooseScene(mode);
+}
+function selectRoute(){
+ Object.assign(flow,{grant:'yes',exception:'none',result:'ok',outcome:'verified'});
+ const {id,mode,phone}=context();
+ if(id!=='acrylic-phone-grip'&&!['remix','square'].includes(mode)&&['hit','miss','bad'].includes(flow.entry))flow.entry='full';
+ if(['promise','ask'].includes(flow.intent)&&(!phone||mode!=='text'))flow.intent='ready';
+ if(flow.intent==='ask')flow.exception='read';
+}
+function changeCondition(group,key){
+ if(group==='examples'){
+   loadExample(key,examples.find(e=>e[0]===key)[3]);
+   selectRoute();
+ }else if(group==='work'){
+   chooseScene(key);
+   selectRoute();
+ }else if(group==='entry'){
+   flow.entry=key;
+   if(['hit','miss','bad'].includes(key)){
+     loadExample('merchandise/acrylic-phone-grip','photo');
+     selectRoute();
+   }
+ }else if(group==='intent'){
+   flow.intent=key;
+   if(['ask','promise'].includes(key)){
+     loadExample('phone-case/hard-shell-iphone-17-pro-max','text');
+     selectRoute();
+   }
+ }else{
+   flow[group]=key;
+   if(group==='grant')flow.exception='none';
+   if(group==='grant'||group==='result')flow.outcome='verified';
+ }
+}
+function update(anchor,key){
+ // A different product can also change the height of earlier sections.
+ const y=anchor.getBoundingClientRect().top;
+ render();
+ if(key){
+   const active=Array.from(anchor.querySelectorAll('button')).find(b=>b.dataset.key===key);
+   active?.focus({preventScroll:true});
+ }
+ const delta=anchor.getBoundingClientRect().top-y;
+ if(Math.abs(delta)>1)window.scrollBy({top:delta,behavior:'instant'});
+ save();
+}
+root.addEventListener('click',event=>{
+ const button=event.target.closest('button[data-key]');
+ if(!button)return;
+ const anchor=button.closest('.condition').parentElement;
+ const key=button.dataset.key;
+ changeCondition(anchor.id.slice(3),key);
+ update(anchor,key);
+});
 function focusProduct(value){
  el('shared').hidden=value;
  el('focus').setAttribute('aria-pressed',String(value));
  el('focus').textContent=value?'返回全流程':'按制品查看';
  el('short').textContent=value?'制品分派 → 制作 → 交付':'接单 → 选品 → 制作 → 交付';
- if(!value)graphs.forEach(fn=>fn());
 }
-el('focus').addEventListener('click',()=>{focusProduct(!el('shared').hidden);save()});
+el('focus').addEventListener('click',()=>{
+ focusProduct(!el('shared').hidden);
+ render();
+ save();
+});
 // Only store the selected route and disclosure state on this device.
 const storageKey='useit-flow-v11073';
 function save(){
@@ -720,16 +973,16 @@ function restore(state){
  cat.value=valid?valid[0]:'phone-case';
  chooseProduct(valid?valid[1]:'hard-shell-iphone-17-pro-max');
  chooseScene(valid?s.mode:null);
- const states=state?.sections;
+ const states=state?.sections?.length===4?state.sections:null;
  restoring=true;
  focusProduct(state?.focus===true);
  if(Array.isArray(states))root.querySelectorAll('details').forEach((d,i)=>{if(typeof states[i]==='boolean')d.open=states[i]});
  render();
  requestAnimationFrame(()=>{restoring=false;graphs.forEach(fn=>fn())});
 }
-cat.addEventListener('change',()=>{chooseProduct();chooseScene();render();save()});
-product.addEventListener('change',()=>{chooseScene(scene.value);render();save()});
-scene.addEventListener('change',()=>{render();save()});
+cat.addEventListener('change',()=>{chooseProduct();chooseScene();selectRoute();update(cat)});
+product.addEventListener('change',()=>{chooseScene(scene.value);selectRoute();update(product)});
+scene.addEventListener('change',()=>{selectRoute();update(scene)});
 root.querySelectorAll('details').forEach(d=>{
  d.addEventListener('toggle',()=>{if(d.open)graphs.forEach(fn=>fn())});
  d.querySelector('summary').addEventListener('click',()=>requestAnimationFrame(()=>{if(!restoring)save()}));
