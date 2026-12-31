@@ -1,0 +1,370 @@
+// Playback is a sanitized, read-only export of the selected staging traces.
+// Service offsets never share an axis with the browser's submission clock.
+window.mountUseitReplays=({root,el,node,paint,graphs,observer,byID})=>{
+ const data=window.useitCaseData;
+ if(!Array.isArray(data)||!data.length)return;
+ const picker=document.getElementById('case-picker'),kind=document.getElementById('case-family');
+ const select=document.getElementById('case-name'),reset=document.getElementById('case-reset');
+ const pin=document.getElementById('case-pin'),head=el('report');
+ const families={P:'手机壳',S:'亚克力立牌',C:'抽拉式 CD',G:'手机气囊支架',K:'亚克力挂环'};
+ const stages=['接单','规划','匹配','制作','交付'];
+ const family=id=>id.startsWith('F')?'P':id[0];
+ const historyCase=d=>d.id.startsWith('F');
+ const ids=['intake','planner','route','exec','end'];
+ const panels=ids.map(id=>el(id).closest('details,section'));
+ const option=(key,label)=>{const opt=node('option',label);opt.value=key;return opt};
+ const time=n=>n==null?'未单计':n===0?'< 0.001 秒':(n/1000).toFixed(n<1000?3:2)+' 秒';
+ const sum=a=>a.reduce((t,s)=>t+s.ms,0);
+ const isPlan=s=>s.op==='llm.plan';
+ const isGen=s=>['tool.tool_product_image_gen','tool.tool_image_gen'].includes(s.op);
+ const holeError=s=>['hole_sides','hole_mode'].includes(s.reason);
+ const isWrite=s=>/^tool\.(canvas_product_add(_batch|_status)?|dieline_cut|canvas_white_ink)$/.test(s.op);
+ const held=d=>d.steps.some(s=>s.blocked);
+ const hasError=d=>d.steps.some(s=>s.error||s.blocked)||d.client.requests?.some(q=>q.status>=400&&![422,428].includes(q.status))||d.planError||d.uiErrors||['error','failed','failure','timeout'].includes(d.outcome);
+ const saved=d=>d.version&&(historyCase(d)||d.master)&&['saved','placed','visible','source_intact'].every(k=>d.checks?.[k]);
+ const review=d=>d.steps.some(s=>s.warning||s.warningChecks?.length);
+ const delivered=d=>saved(d)&&d.receipt&&!review(d)&&d.outcome==='success'&&!d.question;
+ const checkNames={review:'工艺复查',fit:'图案适配',acrylic_assembly:'亚克力装配',saved:'保存',source_intact:'图源完整性',visible:'可见性',placed:'上版',white_ink:'白墨',other:'其他检查'};
+ const faceNames={front:'正面',back:'背面',base:'底座',insert:'插片',cover:'封面'};
+ const names={
+   'tool.ls':'列出可用目录或文件',
+   'tool.canvas_read':'读取画布内容',
+   'tool.canvas_list':'列出画布内容',
+   'tool.canvas_product_history':'核对制品版本历史',
+   'tool.canvas3d_read':'读取 3D 场景信息',
+   'tool.plan_write':'更新任务进度',
+   'tool.project_plan_write':'校验并保存计划，匹配制作规则',
+   'tool.canvas_product_add':'把画稿放上制品，等待网页回执',
+   'tool.canvas_product_add_batch':'批量上版，等待网页回执',
+   'tool.canvas_product_add_status':'查询原上版任务',
+   'tool.tool_product_image_gen':'制品生图工具',
+   'tool.tool_image_gen':'图像生成工具',
+   'tool.canvas_render':'读取画布平面预览',
+   'tool.canvas3d_render':'渲染 3D 预览',
+   'tool.canvas_product_inspect':'核查制品与已保存图层',
+   'tool.load_pack':'加载工具包',
+   'tool.read':'读取资料或素材',
+   'tool.dieline_cut':'按画稿轮廓处理刀线',
+   'tool.canvas_white_ink':'处理白墨层',
+   'tool.ask_user':'请用户补充信息',
+   'tool.respond_to_user':'发送最终答复',
+   'tool.respond':'发送答复'
+ };
+ const subnames={
+   'stage.product_image_request':'图像生成请求',
+   'image_gen.upload':'保存原画',
+   'storage.upload.put':'其中写入云存储',
+   load_source:'加载图源',prepare_placement_asset:'准备上版素材',save:'保存母版',record_version:'记录版本',receipt_checks:'回执检查'
+ };
+ function planTitle(next){
+   if(!next)return '本轮后未记录工具调用';
+   if(isGen(next))return '决定调用生图工具';
+   if(next.op==='tool.project_plan_write')return '确定制品、款式和计划';
+   if(next.op==='tool.canvas_product_add')return '决定把画稿放上制品';
+   if(next.op==='tool.canvas_product_add_status')return '决定核查上版进度';
+   if(next.op==='tool.canvas_render')return '决定查看平面预览';
+   if(next.op==='tool.respond_to_user'||next.op==='tool.respond')return '整理结果，准备回复';
+   if(next.op==='tool.read'&&next.kinds?.includes('catalog'))return '决定补读目录或制品规格';
+   if(next.op==='tool.read'&&next.kinds?.includes('image'))return '决定读取图片';
+   if(next.op==='tool.dieline_cut')return '安排'+(faceNames[next.face]||'')+'切边';
+   if(next.op==='tool.canvas_white_ink')return '决定处理白墨';
+   if(next.op==='tool.load_pack')return '决定加载工具包';
+   if(next.op==='tool.canvas_product_inspect')return '决定检查当前母版';
+   if(next.op==='tool.canvas3d_render')return '决定生成 3D 预览';
+   if(next.op==='tool.read')return '选择下一步要读取的资料';
+   return '决定下一步操作';
+ }
+ function measured(t,s,ms,k='item',f='程序自动执行',bad=false,parts=[]){
+   return {t,s,time:typeof ms==='string'?ms:time(ms),k,f,bad,parts};
+ }
+ function requests(d){
+   const c=d.client;
+   if(c.startBounds){
+     const [a,b]=c.startBounds;
+     return {label:'约 '+(a/1000).toFixed(2)+'–'+time(b),rounds:0,
+       note:'旧案例没有网页提交明细。按上版指令与回执校准时钟，只能估算发送至 Agent 启动的范围。',
+       rows:[measured('用户发送制作要求','这次没有为目录、鉴权和排队分别计时。',null,'common','网页端'),
+         measured('任务到达 Agent','实际执行记录从 agent.run 开始。',null,'item','后端接单')]};
+   }
+   const rows=[measured('网页准备请求并开始提交','从本次测试发起到第一条提交请求。',c.submit)];
+   c.requests.forEach((q,i)=>{
+     const retry=q.status===428||q.status===422;
+     const status=retry?'需要补交目录':q.status===202?'后端受理':q.status?'检查响应状态':'没有完整回包';
+     const payload=q.bytes?' · '+(q.bytes/1e6).toFixed(2)+' MB':'';
+     rows.push(measured(q.ref?'提交目录指纹和校验信息':q.ref===false?'提交完整目录':'提交制作任务',
+       (q.status?'HTTP '+q.status+' · ':'')+status+payload,q.ms,i?'item again':'item',i?'↺ 程序重新提交':'网页与后端',!!q.status&&q.status>=400&&!retry));
+   });
+   return {label:time(c.admitted),rounds:0,rows,
+     note:'从发起至收到入队响应。'+(c.requests.length>1?'本例提交了 '+c.requests.length+' 次。':'本例只提交一次。')+'鉴权、快照读取和排队没有独立计时。'};
+ }
+ function analyse(d){
+   const client=d.client;
+   const events=d.steps.filter(s=>s.op.startsWith('tool.')||s.op.startsWith('llm.')||s.error);
+   const model=events.filter(isPlan),generation=events.filter(isGen);
+   const firstPlan=events.findIndex(s=>s.op==='tool.project_plan_write'&&!s.error);
+   const lastWrite=events.findLastIndex(isWrite);
+   const answer=events.findLastIndex(s=>s.op==='tool.respond_to_user'||s.op==='tool.respond');
+   const planningStart=firstPlan>=0?events[firstPlan].at:events.find(s=>isGen(s)||isWrite(s))?.at??d.run;
+   const planEnd=firstPlan>=0?planningStart+events[firstPlan].ms:planningStart;
+   const last=events[lastWrite];
+   const verifyStart=Math.max(planEnd,last?last.at+last.ms:answer>=0?(model.at(-1)?.at??d.run):d.run);
+   const cuts=[0,planningStart,planEnd,verifyStart,d.run];
+   const blocks=[requests(d),...cuts.slice(1).map((n,i)=>({label:time(n-cuts[i]),rounds:0,rows:[],note:''}))];
+   const [,planning,route,make,verify]=blocks;
+   const product=byID.get((family(d.id)==='P'?'phone-case':'merchandise')+'/'+d.product);
+   const target=product?.[2]||families[family(d.id)];
+   const automatic=d.execution?.startsWith('host_');
+   const kind={host_from_prompt:'程序按计划中的画稿要求直接生图和装配',host_from_upload:'程序复用已确认的上传图',host_after_artwork:'程序获授权在画稿就绪后接手',planner:'由 Agent 选择后续工具'}[d.execution]||'未记录执行方式';
+   let round=0;
+   if(events[0]?.at>0)planning.rows.push(measured('启动运行，准备上下文','Agent 开始到第一条模型或工具记录。审核、加载等内部步骤没有分别计时。',events[0].at,'item','程序准备 · 合计'));
+   events.forEach((s,i)=>{
+     const phase=i===firstPlan?2:firstPlan>=0&&i<firstPlan?1:i<=lastWrite?3:s.at>=verifyStart?4:s.at<planningStart?1:3;
+     const block=blocks[phase];
+     const next=events.slice(i+1).find(e=>e.op!=='tool.plan_write');
+     const parts=Object.entries(s.parts||{}).map(([k,v])=>[subnames[k]||k,time(v)]);
+     let title=names[s.op]||s.op,detail=s.op,role='item',flag='程序执行',error=s.error;
+     if(isPlan(s)){
+       round++;block.rounds++;
+       title=planTitle(next&&!isPlan(next)?next:null);
+       detail='llm.plan'+(s.inputImages?' · 本轮附带 '+s.inputImages+' 张图':'');
+       role='agent';flag='Agent 第 '+round+' 轮规划';
+       if(i>0&&(isPlan(events[i-1])||events[i-1].error)){role+=' again';flag='↺ '+flag}
+     }else if(holeError(s)){
+       title='生图前，挂孔参数校验失败';
+       detail=s.reason==='hole_mode'?'只有在图案内打孔时才能指定孔位方向。本次在调用图像模型前被退回。':'孔位方向列表不符合约束。只能填写顶部、底部，每个位置最多一次。未调用图像模型。';
+     }else if(isGen(s)){
+       title=family(d.id)==='P'?'生成手机壳背面插画':family(d.id)==='C'?'生成共用方形封面':'生成制品画稿';
+       flag='图像工具 · 含模型与保存';role='model';
+       if(events.slice(0,i).some(e=>isGen(e)&&e.error)){
+         flag='↺ 重新请求生图';role+=' again';
+       }
+       for(const x of d.steps){
+         if(subnames[x.op]&&x.at>=s.at&&x.at<=s.at+s.ms&&!x.error)parts.push([subnames[x.op],time(x.ms)]);
+       }
+     }else if(s.op.startsWith('llm.')){role='model';flag='其他模型'}
+     else if(i===firstPlan){
+       flag='程序执行 · '+(d.workflow?product?.[9]||'匹配':'计划校验');
+       detail=d.workflow?target+' · '+d.workflow+' · '+kind:'没有读到成功匹配的工作流。';
+     }else if(s.op==='tool.project_plan_write'&&s.error){
+       title='计划校验未通过';
+       detail=s.reason==='wrong_target'?'工作流请求未指向当前确认的制品。程序退回计划，由 Agent 重新提交。':'本次计划被退回，尚未匹配制作规则。';
+     }else if(s.op==='tool.canvas_product_add'){
+       detail=d.receipt?'上版和保存检查通过。下方是回执中单独计时的部分。':'查看网页回执和最终核验结果。';
+       if(automatic)flag='程序自动装配';
+     }else if(s.op==='tool.canvas_product_add_status'||s.op==='tool.canvas_render'){
+       role+=' again';flag='↺ 程序执行';
+     }else if(s.op==='tool.plan_write')detail='与制品计划写入是不同操作，可与其他工具并行。';
+     if(['tool.dieline_cut','tool.canvas_white_ink'].includes(s.op)){
+       const cut=s.op==='tool.dieline_cut';
+       const again=events.slice(0,i).some(e=>e.op===s.op&&e.error&&(!cut||e.face===s.face));
+       title=(again?'重新处理':'处理')+(faceNames[s.face]||'')+(cut?'刀线':'白墨');
+       if(again){role+=' again';flag='↺ 再次执行';if(!error)detail='这次操作返回成功，前一次报错仍保留。'}
+       if(s.reason==='base_no_artwork')detail='底座没有图案，无法沿图案轮廓切割。';
+       if(s.reason==='white_face')detail='这款挂件没有独立部件，白墨工具不接受指定面的参数。';
+     }
+     if(s.op==='tool.respond_to_user'&&automatic&&block.rounds===0)flag='按授权自动回复';
+     if(s.op==='tool.read'&&s.kinds?.includes('catalog'))title='读取目录或制品规格';
+     if(s.op==='tool.read'&&s.kinds?.includes('image'))title='读取图片';
+     if(s.op==='tool.load_pack'&&s.pack)detail=s.pack+' · '+detail;
+     if(s.op==='tool.canvas_product_add'&&d.version&&!d.receipt)detail='上版版本已保存，仍有检查项未通过。';
+     if(s.warningChecks?.length)detail+=' 提醒需核对'+s.warningChecks.map(k=>checkNames[k]).join('、')+'。';
+     if(s.errorChecks?.length)detail+=' 未通过'+s.errorChecks.map(k=>checkNames[k]).join('、')+'。';
+     if(s.warning)detail+=' · 记录有警告';
+     const unit=measured(title,detail,s.ms,role,flag,error,parts);
+     if(s.blocked){
+       unit.bad=true;unit.blocked=true;
+       unit.t='自动上版被拦截';
+       unit.s='原画未通过制作检查，程序保留了原画。没有收到上版保存回执，最终母版放置数为 0。';
+     }
+     unit.offset=s.at;
+     block.rows.push(unit);
+   });
+   const delay=sum(model),image=sum(generation);
+   const renders=events.filter(e=>['tool.canvas_render','tool.canvas3d_render'].includes(e.op)&&e.at>=verifyStart);
+   const lookups=events.filter(e=>e.at<planningStart&&['tool.read','tool.ls'].includes(e.op));
+   const cutsMade=events.filter(e=>e.op==='tool.dieline_cut');
+   const high=model.reduce((a,b)=>!a||a.ms<b.ms?b:a,null);
+   planning.note=planning.rounds>1?'写入制品计划前，Agent 已规划 '+planning.rounds+' 轮。':'从 Agent 启动到开始写入制品计划。';
+   if(lookups.length)planning.note+='这期间查找或读取资料 '+lookups.length+' 次，工具合计 '+time(sum(lookups))+'。';
+   if(d.planError)planning.note+='首次计划未通过校验，本例额外调用了规划模型。';
+   if(firstPlan<0)planning.note='没有找到写入制品计划的记录。';
+   if(firstPlan<0)route.label='未记录';
+   route.note=d.workflow?'查表本身不调用规划模型。这里计的是 project_plan_write 整次调用，包含计划校验、保存和规则匹配。':'没有工作流回执，无法确认命中了哪条规则。';
+   make.note=(generation.length?'生图工具调用 '+generation.length+' 次，共 '+time(image)+'。':'没有制品生图调用记录。')+
+     (last?'本段计到最后一次上版或工艺写入返回。':'未见上版写入记录。');
+   const failed=d.steps.filter(s=>s.error);
+   const rejects=failed.filter(holeError).length;
+   const imageRequests=d.steps.filter(s=>s.op==='stage.product_image_request').length;
+   if(rejects)make.note+='其中 '+rejects+' 次在参数校验时退回，记录到 '+imageRequests+' 次图像请求。';
+   const retried=failed.filter(s=>d.steps.some(t=>t.op===s.op&&(t.face===s.face||s.op==='tool.canvas_white_ink')&&t.at>s.at&&!t.error));
+   const baseErr=failed.some(s=>s.reason==='base_no_artwork');
+   const validation=held(d)?'原画未通过制作检查，自动上版被拦截。已核对母版，实际放置 0 张图。':delivered(d)?'保存、上版、图源和可见性核验通过。':saved(d)?'已确认母版和保存版本，工艺结果仍需核对。':'未确认完整交付，不能只看 Agent 的终态。';
+   const firstLayout=events.find(s=>s.op==='tool.canvas_product_add');
+   if(automatic&&!make.rounds)make.note+='程序直接接手，制作阶段没有再次调用规划模型。';
+   if(cutsMade.length)make.note+='其中刀线调用 '+cutsMade.length+' 次，共 '+time(sum(cutsMade))+'。';
+   if(firstLayout){
+     const later=events.filter(e=>e.at>=firstLayout.at+firstLayout.ms-1&&isWrite(e));
+     if(later.length)make.note+='首次上版返回后，距离最后一次工艺写入返回还有 '+time(verifyStart-firstLayout.at-firstLayout.ms)+'。';
+   }
+   if(failed.some(s=>s.at>=planEnd&&s.at<verifyStart))make.note+=(baseErr?'底座没有图案，沿图案切边失败。':'')+(retried.length?'同一步骤后来执行成功，保留原错误。':'');
+   verify.note=(renders.length?'上版后另取了 '+renders.length+' 次预览，工具耗时 '+time(sum(renders))+'。':'')+
+     validation;
+   if(held(d))verify.note+='上版被拦截后，核查与答复又用了 '+time(d.run-verifyStart)+'。';
+   if(client.card_visible&&client.terminal){
+     verify.rows.push(measured('从 Agent 回复到聊天卡片显示',
+       '网页端单独计时，不计入上方 Agent 交付阶段。',client.card_visible-client.terminal,'item','网页端 · 额外等待',false,
+       [['等待云端历史确认',time(client.history_ready-client.terminal)],['确认后显示卡片',time(client.card_visible-client.history_ready)]]));
+   }
+   if(!hasError(d)&&d.question)verify.note='本轮停在追问，等待用户补充信息。';
+   if(!verify.rows.some(r=>r.bad)&&(d.uiErrors||['error','failed','failure','timeout'].includes(d.outcome))&&!blocks.some(b=>b.rows.some(r=>r.bad))){
+     verify.rows.push(measured('运行或网页端报告错误','记录没有定位到更细的步骤，保留在终态处。',null,'halt','异常结束',true));
+   }
+   for(const b of blocks){
+     if(!b.rows.length){
+       b.label='无记录';
+       b.rows.push(measured('没有独立执行记录','不计为 0 秒。',null,'common','未观测'));
+     }
+   }
+   const summary=high?'规划用时 '+time(delay)+'，占 Agent 全程 '+Math.round(100*delay/d.run)+'%。'+(model.length>1?'第 '+(model.indexOf(high)+1)+' 轮最久，耗时 '+time(high.ms)+'。':''):'未记录规划调用。';
+   const note=summary+(image?'生图工具用时 '+time(image)+'。':'')+
+     (client.saved?'首次上版保存'+(client.saved<=60000?'在 60 秒内完成。':'超过 60 秒目标 '+time(client.saved-60000)+'。'):'没有可核实的首次保存时间。')+
+     (client.card_visible&&client.saved?'从保存到聊天卡片出现又用了 '+time(client.card_visible-client.saved)+'。':'');
+   const issue=(failed.some(s=>s.reason==='white_face')?'白墨工具退回了指定面参数。':'')+(rejects?'挂孔参数校验退回 '+rejects+' 次。':baseErr?'底座切边失败。':d.planError?'首次计划校验未通过。':'')+(retried.length?'后续同类操作成功。':'')+(hasError(d)||review(d)?validation:'');
+   return {blocks,target,note,issue,rounds:round};
+ }
+ function report(d,a){
+   const past=historyCase(d),c=d.client;
+   head.replaceChildren();
+   const card=node('div',null,'trace-card');
+   const top=node('div',null,'trace-top');
+   const err=hasError(d),ok=delivered(d);
+   const status=held(d)?'✖ 上版拦截 · 未交付':err?(ok?'✖ 中途报错 · 已交付':saved(d)?'✖ 出现错误 · 母版已保存':'✖ 出现错误'):ok?'✓ 已核实交付':d.question?'等待补充':saved(d)?'母版已保存 · 待复查':'交付待核实';
+   top.append(node('h2',d.id+' · '+d.title),node('span',status,'trace-result'+(err?' error-label':'')));
+   const meta=node('p','Langfuse · staging · 2026.12.31 · '+(past?'手机壳历史对照':'串行实测')+'　/　'+a.target+'　/　运行状态 '+d.outcome,'trace-meta');
+   const strip=node('div',null,'trace-values');
+   for(const [label,v] of [
+     ['Agent 全程',time(d.run)],['Agent 规划',a.rounds+' 轮'],[family(d.id)==='P'?'发送至保存':'发起至首次上版保存',c.saved?time(c.saved):'未记录'],
+     c.card_visible?['发送至卡片可见',time(c.card_visible)]:['发起至观察到结束',time(c.observed)]
+   ]){
+     const metric=node('span',label);metric.append(node('strong',v));strip.append(metric);
+   }
+   const nav=node('div',null,'trace-nav');
+   a.blocks.forEach((b,i)=>{
+     const jump=node('button','0'+(i+1)+' '+stages[i]);
+     jump.type='button';
+     if(b.rows.some(r=>r.bad)){jump.prepend(node('span','✖ ','error-label'))}
+     jump.append(node('b',b.label));
+     jump.addEventListener('click',()=>{
+       const part=panels[i];
+       if(part.tagName==='DETAILS')part.open=true;
+       part.scrollIntoView({block:'start',behavior:'instant'});
+     });
+     nav.append(jump);
+   });
+   const foot=node('p','右侧粗体是单步耗时，+ 秒数为距 Agent 启动的时间。01 为网页计时，02–05 按 Agent 时间线分段。工具可能并行或包含子步骤，请勿累加各框。','trace-meta');
+   const end=node('p','蓝框按 llm.plan 计轮次。红色 ✖ 表示报错或拦截，60 秒目标按首次上版保存衡量。'+
+     (c.card_visible?'聊天卡片可见与保存是两个时间点。':'结束时间来自客户端轮询，含观测等待。')+'下方只展开实际记录，返回推演可查看其他分支。','trace-meta');
+   card.append(top,meta,strip,node('p',a.note,'trace-comment'),nav,foot,end);
+   if(a.issue){
+     const issue=node('p',a.issue,'trace-comment');
+     if(err){
+       const errors=a.blocks.flatMap(b=>b.rows).filter(r=>r.bad);
+       errors.forEach((_,i)=>{
+         const text=errors.length>1?'报错 '+(i+1)+' ↓':'定位报错 ↓';
+         const jump=node('button',text,'trace-error-link');
+         jump.type='button';
+         jump.addEventListener('click',()=>{
+           const bad=root.querySelectorAll('.measured .step-error')[i];
+           if(!bad)return;
+           const details=bad.closest('details');
+           if(details)details.open=true;
+           bad.scrollIntoView({block:'center',behavior:'instant'});
+         });
+         issue.append(jump);
+       });
+     }
+     card.insertBefore(issue,nav);
+   }
+   head.append(card);
+   pin.textContent=d.id+' · '+a.rounds+' 轮 · '+time(d.run);
+   if(err)pin.prepend(node('b','✖ ','error-label'));
+ }
+ function section(b,i){
+   const box=node('div',null,'trace-section');
+   const title=panels[i].querySelector('h3,summary');
+   const bad=b.rows.some(r=>r.bad);
+   title.append(node('span',(bad?'✖ ':'')+b.label,'stage-total'+(bad?' error-label':'')));
+   const facts=node('div',null,'stage-facts');
+   facts.append(node('strong',b.label+'　·　Agent 规划 '+b.rounds+' 轮'),node('p',b.note));
+   const host=node('div',null,'diagram measured');
+   box.append(facts,host);
+   el(ids[i]).before(box);
+   paint(host,b.rows);
+   observer.observe(host);
+ }
+ let original=null;
+ function show(d,scroll=true){
+   for(const host of root.querySelectorAll('.measured')){observer.unobserve(host);graphs.delete(host)}
+   root.querySelectorAll('.trace-section,.stage-total').forEach(e=>e.remove());
+   if(d&&!original){
+     original={title:el('title').textContent,states:[el('shared'),...panels].map(e=>[e,e.hidden,e.open])};
+   }
+   root.classList.toggle('is-replay',!!d);
+   head.hidden=reset.hidden=!d;
+   if(d){
+     const a=analyse(d);
+     el('shared').hidden=false;
+     for(const panel of panels){panel.hidden=false;if(panel.tagName==='DETAILS')panel.open=true}
+     el('title').textContent='制作与保存 · '+a.target;
+     report(d,a);a.blocks.forEach(section);
+   }else if(original){
+     head.replaceChildren();pin.replaceChildren();
+     el('title').textContent=original.title;
+     for(const [element,hidden,open] of original.states){
+       element.hidden=hidden;
+       if(element.tagName==='DETAILS')element.open=open;
+     }
+     original=null;
+   }
+   requestAnimationFrame(()=>{
+     graphs.forEach(draw=>draw());
+     if(scroll)root.scrollIntoView({block:'start',behavior:'instant'});
+   });
+ }
+ function list(key){
+   const records=data.filter(d=>family(d.id)===key);
+   select.replaceChildren(option('','选择实测案例'));
+   for(const past of [false,true]){
+     const group=node('optgroup');group.label=past?'历史对照':'本次串行';
+     for(const d of records.filter(x=>historyCase(x)===past)){
+       group.append(option(d.id,(hasError(d)?'✖ ':'')+d.id+' · '+d.title));
+     }
+     if(group.childElementCount)select.append(group);
+   }
+   return records[0];
+ }
+ function activate(id,updateLink=true){
+   const d=data.find(x=>x.id===id);
+   if(d&&kind.value!==family(d.id)){
+     kind.value=family(d.id);list(kind.value);
+   }
+   select.value=d?.id||'';
+   if(updateLink){
+     const url=new URL(location.href);
+     url.searchParams.delete('case');url.hash='';
+     if(d)url.searchParams.set('case',d.id);
+     history.replaceState(null,'',url);
+   }
+   show(d);
+ }
+ for(const [key,title] of Object.entries(families)){
+   if(data.some(d=>family(d.id)===key))kind.append(option(key,title));
+ }
+ list(kind.value);
+ picker.hidden=false;
+ kind.addEventListener('change',()=>activate(list(kind.value)?.id));
+ select.addEventListener('change',()=>activate(select.value));
+ reset.addEventListener('click',()=>{activate('');select.focus({preventScroll:true})});
+ const start=new URL(location.href).searchParams.get('case');
+ if(start&&data.some(d=>d.id===start))activate(start,false);
+};

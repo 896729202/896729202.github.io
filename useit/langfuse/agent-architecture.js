@@ -264,8 +264,9 @@ const X=(t,s)=>B(t,s,'halt','本次停止');
 const Q=(t,s='')=>B(t,s,'common question');
 const graphs=new Map();
 function paint(id,rows){
- const host=el(id);
- if(id!=='route'){
+ const replay=typeof id!=='string';
+ const host=replay?id:el(id);
+ if(!replay&&id!=='route'){
    const turns=rows.flat().filter(u=>u.k.split(' ').includes('agent')).length;
    const calls=rows.flat().filter(u=>u.k.split(' ').includes('model')).length;
    const stages={intake:'接单',planner:'计划',exec:'制作',receipt:'回执',end:'交付'};
@@ -286,6 +287,18 @@ function paint(id,rows){
      if(unit.f)box.append(node('span',unit.f,'flag'));
      box.append(node('strong',unit.t));
      if(unit.s)box.append(node('small',unit.s));
+     if(replay){
+       if(unit.bad)box.classList.add('step-error');
+       const timing=node('span',unit.time,'step-time');
+       if(unit.bad)timing.prepend(node('b',unit.blocked?'✖ 拦截':'✖ 出错','error-label'));
+       if(unit.offset!=null)timing.append(node('small','+'+(unit.offset/1000).toFixed(2)+' 秒','trace-stamp'));
+       box.append(timing);
+       for(const [label,duration] of unit.parts||[]){
+         const part=node('div',null,'step-part');
+         part.append(node('span',label),node('b',duration));
+         box.append(part);
+       }
+     }
      div.append(box);
      return {...unit,box};
    });
@@ -962,6 +975,7 @@ el('focus').addEventListener('click',()=>{
 // Only store the selected route and disclosure state on this device.
 const storageKey='useit-flow-v11073';
 function save(){
+ if(root.classList.contains('is-replay'))return;
  const state={category:cat.value,product:product.value,mode:scene.value,
    focus:el('shared').hidden,sections:Array.from(root.querySelectorAll('details')).map(d=>d.open)};
  try{localStorage.setItem(storageKey,JSON.stringify(state))}catch{}
@@ -990,4 +1004,5 @@ root.querySelectorAll('details').forEach(d=>{
 let remembered;
 try{remembered=JSON.parse(localStorage.getItem(storageKey))}catch{}
 restore(remembered);
+window.mountUseitReplays?.({root,el,node,paint,graphs,observer,byID});
 })();

@@ -186,3 +186,113 @@
  #useit-product-flow .fork .unit{padding-inline:4px}
  #useit-product-flow .choices{padding:10px}
 }
+/* Keep the two trace selectors on the same fixed rail as the legend. */
+.flow-page:has(.case-picker:not([hidden])){--legend-width:202px}
+.flow-page .legend:has(.case-picker:not([hidden])){gap:12px;padding:14px;font-size:13px}
+.flow-page .case-picker:not([hidden]){display:grid;gap:10px;min-width:0;padding-bottom:13px;border-bottom:1px solid var(--line)}
+.case-picker>b{font-size:14px;color:var(--flow-accent);font-weight:600}
+.case-picker label{display:grid;gap:3px;font-size:12px;color:var(--muted);min-width:0}
+.case-picker select,.case-picker button{width:100%;min-width:0;max-width:100%;cursor:pointer;color:var(--ink);font:inherit;font-size:13px;border:1px solid var(--line);border-radius:7px;background:var(--bg);padding:7px 5px;min-height:38px;text-overflow:ellipsis}
+.case-picker select:focus-visible,.case-picker button:focus-visible{outline:2px solid var(--flow-accent);outline-offset:2px}
+.case-picker select:disabled{cursor:default}
+.case-picker button{color:var(--flow-accent);border-color:var(--flow-accent);background:var(--paper)}
+.case-picker button:hover{background:var(--flow-accent);color:var(--paper)}
+.case-picker #case-pin{font-size:12px;line-height:1.65;font-variant-numeric:tabular-nums}
+.case-picker #case-pin:empty{display:none}
+@media(max-width:940px){
+ .flow-page:has(.case-picker:not([hidden])){--legend-left:max(5px,env(safe-area-inset-left));--legend-width:54px}
+ .flow-page .legend:has(.case-picker:not([hidden])){padding:9px 3px;gap:9px;font-size:12px;line-height:1.28;border-radius:11px}
+ .flow-page .legend>span{flex-direction:column;gap:4px;text-align:center}
+ .flow-page .legend br{display:block}
+ .flow-page .legend [aria-hidden]{display:none}
+ .flow-page .case-picker:not([hidden]){padding:0 0 8px;gap:5px}
+ .case-picker>b,.case-picker #case-pin,.case-picker button>span{display:none}
+ .case-picker label,.case-picker button{display:grid;place-items:center;position:relative;border:1px solid var(--line);border-radius:6px;min-height:40px;font-size:12px;padding:0;color:var(--flow-accent)}
+ .case-picker button{font-size:10px;white-space:nowrap}
+ .case-picker button[hidden]{display:none}
+ .case-picker label:after{content:'⌄';font-size:14px;line-height:.6;margin-top:-5px}
+ .case-picker label:focus-within{outline:2px solid var(--flow-accent)}
+ .case-picker select{opacity:0;position:absolute;inset:0;height:100%;font-size:16px}
+}
+@media(max-width:940px) and (max-height:555px){
+ .flow-page:has(.case-picker:not([hidden])){--legend-width:78px}
+ .flow-page .legend:has(.case-picker:not([hidden])){padding:5px 3px;gap:5px;font-size:11px}
+ .flow-page .legend>span{flex-direction:row;justify-content:center;gap:4px}
+ .flow-page .legend i{width:7px;height:12px}
+ .flow-page .legend br{display:none}
+ .flow-page .case-picker:not([hidden]){padding:0 0 3px;gap:3px}
+ .case-picker label,.case-picker button{display:flex;justify-content:center;gap:4px;min-height:29px}
+ .case-picker select{min-height:26px}
+}
+@media(min-width:941px) and (max-height:600px){
+ .flow-page .legend:has(.case-picker:not([hidden])){gap:5px;padding:9px}
+ .flow-page .case-picker:not([hidden]){gap:4px;padding-bottom:6px}
+ .case-picker #case-pin,.case-picker>b{display:none}
+ .case-picker label{display:flex;align-items:center}
+ .case-picker label>span{flex:none}
+}
+#useit-product-flow.is-replay :is(.viz-row,.condition,.choices,.readout,.count,.choose-again,.diagram:not(.measured),.lead){display:none}
+#useit-product-flow .trace-card{margin:15px 0 21px;border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--soft)}
+#useit-product-flow .trace-top{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;justify-content:space-between}
+#useit-product-flow .trace-top h2{font-size:19px;line-height:1.45;letter-spacing:0}
+#useit-product-flow .trace-meta{font-size:12px;color:var(--sub);line-height:1.65;margin:6px 0}
+#useit-product-flow .trace-result{font-size:12px;color:var(--flow-accent);font-weight:550}
+#useit-product-flow .trace-values{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0;padding:12px 0;border-block:1px solid var(--line);font-variant-numeric:tabular-nums}
+#useit-product-flow .trace-values span{font-size:12px;color:var(--sub)}
+#useit-product-flow .trace-values strong{display:block;font-size:clamp(16px,3.2cqw,24px);font-weight:600;color:var(--ink);letter-spacing:-.02em}
+#useit-product-flow .trace-comment{font-size:14px;line-height:1.75;margin:6px 0 10px;text-wrap:pretty}
+#useit-product-flow .trace-nav{display:flex;gap:5px;flex-wrap:wrap;margin:14px 0 6px}
+#useit-product-flow .trace-nav button{flex:1 1 90px;line-height:1.5;min-height:48px;font-size:12px;padding:6px 3px;background:var(--paper);border-color:var(--line);cursor:pointer}
+#useit-product-flow .trace-nav button:hover{border-color:var(--flow-accent);color:var(--flow-accent)}
+#useit-product-flow .trace-nav b{display:block;font-variant-numeric:tabular-nums;font-size:13px}
+#useit-product-flow .stage-facts{padding:10px 14px;margin:0 0 16px;background:var(--soft);border-left:3px solid var(--flow-accent);font-variant-numeric:tabular-nums}
+#useit-product-flow .stage-facts strong{font-weight:600;font-size:14px}
+#useit-product-flow .stage-facts p{color:var(--sub);font-size:13px;line-height:1.65;margin:3px 0 0}
+#useit-product-flow .stage-total{font-size:13px;margin-inline-start:auto;color:var(--flow-accent);font-variant-numeric:tabular-nums;letter-spacing:0;flex:none}
+#useit-product-flow.is-replay summary:after{margin-left:4px}
+#useit-product-flow .step-time{position:absolute;left:calc(100% + 15px);top:50%;transform:translateY(-50%);text-align:left;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+#useit-product-flow .step-part{display:flex;justify-content:space-between;align-items:baseline;width:100%;text-align:left;gap:6px;font-size:12px;padding-top:5px;color:var(--sub);border-top:1px solid color-mix(in srgb,var(--ink) 11%,transparent)}
+#useit-product-flow .step-part b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.flow-page{--error-ink:#b6223c}
+[data-theme="dark"] .flow-page{--error-ink:#ffa6b4}
+#useit-product-flow .step-error{border:2px solid var(--error-ink)}
+#useit-product-flow .error-label,.case-picker .error-label{color:var(--error-ink)}
+#useit-product-flow .step-time .error-label{display:block}
+#useit-product-flow .trace-section:has(.step-error) .stage-facts{border-left-color:var(--error-ink)}
+#useit-product-flow .measured .unit .trace-stamp{display:block;font-size:11px;color:var(--sub);font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap}
+#useit-product-flow button.trace-error-link{font-size:13px;min-height:32px;padding:3px 8px;color:var(--error-ink);margin-left:7px;border-color:var(--error-ink);cursor:pointer}
+#useit-product-flow button.trace-error-link:hover{background:var(--error-ink);color:var(--paper)}
+#useit-product-flow .measured .unit.step-error{border:2px solid var(--error-ink)}
+#useit-product-flow.is-replay{scroll-margin-top:108px}
+#useit-product-flow .trace-card .trace-meta:last-child{margin-bottom:0}
+#useit-product-flow .trace-nav .error-label{color:var(--error-ink)}
+#useit-product-flow .measured .unit{gap:5px}
+#useit-product-flow .measured .unit strong{font-size:15px}
+#useit-product-flow .measured .unit small{font-size:13px}
+#useit-product-flow .measured .unit .flag{font-size:12px}
+#useit-product-flow.is-replay :is(section,details),#uf-report{scroll-margin-top:115px}
+@container(max-width:670px){
+ #useit-product-flow .measured{padding-inline:0}
+ #useit-product-flow .measured .rowline{padding-right:84px}
+ #useit-product-flow .step-time{left:calc(100% + 8px);font-size:12px}
+ #useit-product-flow .trace-values{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #useit-product-flow .trace-card{padding:12px}
+ #useit-product-flow .stage-total{font-size:12px}
+ #useit-product-flow .measured .unit strong{font-size:13px}
+ #useit-product-flow .measured .unit small{font-size:12px}
+ #useit-product-flow .measured .unit{padding:9px 7px}
+ #useit-product-flow .step-part{font-size:11px;gap:4px}
+}
+@container(max-width:340px){
+ #useit-product-flow .measured .rowline{padding-right:0}
+ #useit-product-flow .step-time{position:static;transform:none;display:flex;align-self:flex-end;align-items:center;gap:6px;border-top:1px solid var(--line);padding-top:4px}
+ #useit-product-flow .measured .unit .trace-stamp{display:inline}
+ #useit-product-flow .stage-total{display:none}
+ #useit-product-flow .trace-top h2{font-size:16px}
+ #useit-product-flow .trace-comment{font-size:13px}
+}
+@media print{
+ .flow-page .case-picker{display:none!important}
+ .flow-page .legend:has(.case-picker:not([hidden])){display:flex;width:auto}
+ #useit-product-flow .rowline{break-inside:avoid}
+}
