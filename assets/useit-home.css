@@ -59,3 +59,22 @@
 @media(prefers-reduced-motion:reduce){.home-report{transition:none}}
 
 .home-report:focus-visible{outline:3px solid var(--u-accent);outline-offset:4px}
+
+/* Langfuse links follow the width of the card next to the news column. */
+#langfuse.home-card{container-type:inline-size}
+.langfuse-links{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:20px}
+.langfuse-links .u-button{display:flex;align-items:center;justify-content:center;min-height:48px;padding:12px 5px;text-align:center;white-space:normal;line-height:1.6}
+.langfuse-links .u-button:is(:hover,:focus-visible){color:var(--u-paper);background:var(--u-accent)}
+@container (max-width:790px){
+  .langfuse-links{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .langfuse-links .u-button{grid-column:span 2}
+  .langfuse-links .u-button:nth-last-child(-n+2){grid-column:span 3}
+}
+@container (max-width:510px){
+  .langfuse-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .langfuse-links .u-button:nth-child(n){grid-column:span 1;font-size:13px;padding:10px 4px}
+  .langfuse-links .u-button:last-child{grid-column:1/-1}
+}
+@container (max-width:296px){
+  .langfuse-links{grid-template-columns:1fr}
+}

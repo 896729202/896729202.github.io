@@ -1,0 +1,88 @@
+<!doctype html><html lang="zh-CN" data-theme="light"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="从用户发出制作需求，到 Agent 选择制品、制作画稿、装配与交付。按品类、款式和需求查看可能增加的执行轮次。">
+<title>Agent 架构 · 制品生成流程 · USEIT</title>
+<link rel="canonical" href="https://896729202.github.io/useit/langfuse/agent-architecture.html">
+<link rel="stylesheet" href="../../assets/site.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('notebook-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch(e){}</script>
+<script defer src="../../assets/site.js"></script>
+<link rel="stylesheet" href="agent-architecture.css">
+<script defer src="agent-architecture.js"></script>
+</head><body class="flow-page"><a class="skip-link" href="#main">跳到主要内容</a><header class="site-header"><div class="header-inner">
+<a class="brand" href="../../index.html" aria-label="896729202 知识手记首页"><span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h5c2.4 0 4 1.4 4 3v14c0-2-1.6-3-4-3H3zM21 4h-5c-2.4 0-4 1.4-4 3v14c0-2 1.6-3 4-3h5z"/></svg></span><span class="brand-name">896729202<span class="brand-divider">/</span><span class="brand-sub">知识手记</span></span></a>
+<nav class="header-nav" aria-label="主导航"><a href="../../thesis/index.html">内窥镜三维重建</a><a href="../../notes/index.html">八股文</a><a href="../../interviews/index.html">面试</a><a href="../../useit/index.html">USEIT</a><div class="header-controls"><button class="icon-button" data-theme-toggle type="button" aria-label="切换为深色模式" aria-pressed="false"><span class="theme-dark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.8 13.1A9 9 0 0 1 10.9 3.2 9 9 0 1 0 20.8 13.1Z"/></svg></span><span class="theme-light"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg></span></button></div></nav>
+</div></header>
+<main id="main">
+  <nav class="flow-crumb" aria-label="当前位置">
+    <a href="../index.html">USEIT</a><span>/</span>
+    <a href="../index.html#langfuse">Langfuse 问题回放</a><span>/</span>
+    <span aria-current="page">Agent 架构</span>
+  </nav>
+  <noscript>请启用 JavaScript 以显示流程图和制品选择器。</noscript>
+<div id="useit-product-flow" lang="zh-CN">
+  <header>
+    <p class="kicker">USEIT　/　AGENT ARCHITECTURE</p>
+    <h1>Agent 架构</h1>
+    <p class="lead">从用户输入到制品交付，沿箭头查看执行顺序。橙色虚线标出可能追加的步骤。</p>
+  </header>
+  <div class="legend">
+    <span><i class="common"></i>平台共用</span>
+    <span><i class="agent"></i>Agent 共用</span>
+    <span><i class="item"></i>制品专属</span>
+    <span><i class="again"></i>↺ 条件追加</span>
+    <span><i class="halt"></i>暂停或结束</span>
+  </div>
+  <div class="viz-row">
+    <button type="button" class="btn" id="uf-focus" aria-pressed="false" aria-controls="uf-shared">按制品查看</button>
+    <span class="text-small text-muted" id="uf-short"></span>
+    <span class="catalog-info">18 个品类 · 241 条记录</span>
+  </div>
+  <div id="uf-shared">
+  <details class="chapter" open>
+    <summary class="flow-toggle"><span>01</span><b>网页发出请求，后端接单</b></summary>
+    <div id="uf-intake" class="diagram"></div>
+  </details>
+  <details class="chapter" open>
+    <summary class="flow-toggle"><span>02</span><b>Agent 判断需求，选择制品</b></summary>
+    <div id="uf-planner" class="diagram"></div>
+  </details>
+  </div>
+  <section id="products">
+    <h3><span>03</span><b>按品类与款式分派</b></h3>
+    <div class="choices">
+      <div class="viz-controls">
+        <label class="form-label">品类<select class="form-select" id="uf-category"></select></label>
+        <label class="form-label">制品及款式<select class="form-select" id="uf-product"></select></label>
+      </div>
+      <div class="viz-controls">
+        <label class="form-label">本次需求<select class="form-select" id="uf-case"></select></label>
+      </div>
+      <div class="text-small selection" aria-live="polite" id="uf-selection"></div>
+    </div>
+    <div id="uf-route" class="diagram"></div>
+  </section>
+  <section>
+    <h3><span>04</span><b id="uf-title">制作与保存</b></h3>
+    <div id="uf-exec" class="diagram"></div>
+    <a href="#products" class="choose-again">↑ 切换制品</a>
+  </section>
+  <details class="chapter" open>
+    <summary class="flow-toggle"><span>05</span><b>核验交付，结束本次运行</b></summary>
+    <div id="uf-end" class="diagram"></div>
+  </details>
+  <details class="sources">
+    <summary class="flow-toggle text-small">版本与目录范围</summary>
+    <dl class="text-small">
+      <dt>架构快照 · 2026.12.31</dt><dd>依据 Staging 的网页提交、任务队列、Agent 调度和制品工作流绘制。目录选项使用这次记录的快照。</dd>
+      <dt>公开目录 v11073 · 241 条记录</dt><dd>33 条正式、84 条测试、124 条规划。45 条重定向，归并后 196 个目标组合。规划款只展示规则推演，是否可执行取决于目录、权限和工具。</dd>
+      <dt>范围 · 网页工作区的持久化任务</dt><dd>按代码绘制可达分支。图框表示处理步骤，模型调用次数随输入、授权和回执变化。交付终点是用户可访问的制品或文件，下单与工厂生产另计。</dd>
+    </dl>
+  </details>
+</div>
+
+  <footer><a href="../index.html#langfuse">← 返回 Langfuse 问题回放</a><a href="#main">回到顶部 ↑</a></footer>
+</main>
+</body>
+</html>

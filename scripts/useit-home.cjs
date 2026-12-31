@@ -4,7 +4,7 @@
 // case/report pages; the homepage collects verified updates as short news.
 const fs = require('node:fs');
 const path = require('node:path');
-const stylesheet = '<link rel="stylesheet" href="../assets/useit-home.css?v=20261116-2">';
+const stylesheet = '<link rel="stylesheet" href="../assets/useit-home.css?v=20261231-1">';
 
 function renderHome({retestCount = 9, root = path.resolve(__dirname, '..')} = {}) {
   const flatCard = require('./build-useit-flat-card.cjs').loadReadyBundle(root)?.report;
@@ -41,13 +41,16 @@ function renderHome({retestCount = 9, root = path.resolve(__dirname, '..')} = {}
         <p class="home-architecture-note"><strong>当前状态：</strong>${flatCard?`${flatCard.test_scope==='integration'?'光栅卡已自动续接；普通双面卡独立自动流程已通过集成复测，正常聊天入口仍待验证。':'光栅卡与普通双面卡的新建画稿任务已接入各自自动流程；其他制品保留独立入口，可分别优化。'}<time datetime="2026-11-16">架构版本 · 2026.11.16</time>`:'光栅卡已自动续接装配与核验；其他制品保留原工具流程，可分别优化。<time datetime="2026-11-15">架构版本 · 2026.11.15</time>'}</p>
         <strong class="home-card-link">查看代码阅读指南 →</strong>
       </a>
-      <div id="langfuse" style="grid-column:1/-1">
-        <a href="langfuse/index.html" class="home-card home-report" aria-labelledby="langfuse-title">
-          <div class="home-card-heading"><p class="eyebrow">03 / Langfuse</p><h2 id="langfuse-title">Langfuse 问题回放</h2><p>逐轮对照用户原话、Agent 回复和实际生成的图片。</p></div>
-          <strong class="home-card-link">查看问题例子 <span aria-hidden="true">→</span></strong>
-        </a>
-        <a class="u-button" style="margin-top:10px" href="langfuse/context-management.html">长上下文管理 →</a>
-      </div>
+      <section id="langfuse" class="home-card" style="grid-column:1/-1;scroll-margin-top:90px" aria-labelledby="langfuse-title">
+        <div class="home-card-heading"><p class="eyebrow">03 / Langfuse</p><h2 id="langfuse-title">Langfuse 问题回放</h2><p>逐轮对照用户原话、Agent 回复和实际生成的图片。</p></div>
+        <nav class="langfuse-links" aria-label="Langfuse 专题">
+          <a class="u-button" href="langfuse/index.html">查看问题例子 →</a>
+          <a class="u-button" href="langfuse/context-management.html">长上下文管理 →</a>
+          <a class="u-button" href="langfuse/agent-safety.html">Agent 安全 →</a>
+          <a class="u-button" href="langfuse/agent-benchmark.html">Agent Benchmark →</a>
+          <a class="u-button" href="langfuse/agent-architecture.html">Agent 架构 →</a>
+        </nav>
+      </section>
     </div>
     <aside class="home-news" aria-labelledby="home-news-title">
       <div class="home-news-heading"><h2 id="home-news-title">News <span>更新记录</span></h2><span class="home-news-count">${flatCard?'04':'03'}</span></div>
