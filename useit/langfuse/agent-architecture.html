@@ -8,12 +8,19 @@
 <link rel="stylesheet" href="../../assets/site.css">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('notebook-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch(e){}</script>
 <script defer src="../../assets/site.js"></script>
-<link rel="stylesheet" href="agent-architecture.css">
+<link rel="stylesheet" href="agent-architecture.css?v=20261231-2">
 <script defer src="agent-architecture.js"></script>
 </head><body class="flow-page"><a class="skip-link" href="#main">跳到主要内容</a><header class="site-header"><div class="header-inner">
 <a class="brand" href="../../index.html" aria-label="896729202 知识手记首页"><span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h5c2.4 0 4 1.4 4 3v14c0-2-1.6-3-4-3H3zM21 4h-5c-2.4 0-4 1.4-4 3v14c0-2 1.6-3 4-3h5z"/></svg></span><span class="brand-name">896729202<span class="brand-divider">/</span><span class="brand-sub">知识手记</span></span></a>
 <nav class="header-nav" aria-label="主导航"><a href="../../thesis/index.html">内窥镜三维重建</a><a href="../../notes/index.html">八股文</a><a href="../../interviews/index.html">面试</a><a href="../../useit/index.html">USEIT</a><div class="header-controls"><button class="icon-button" data-theme-toggle type="button" aria-label="切换为深色模式" aria-pressed="false"><span class="theme-dark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.8 13.1A9 9 0 0 1 10.9 3.2 9 9 0 1 0 20.8 13.1Z"/></svg></span><span class="theme-light"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg></span></button></div></nav>
 </div></header>
+<aside class="legend" aria-label="流程图图例">
+  <span><i class="common"></i><span>平台<br>共用</span></span>
+  <span><i class="agent"></i><span>Agent <br>共用</span></span>
+  <span><i class="item"></i><span>制品<br>专属</span></span>
+  <span><i class="again"></i><span><span aria-hidden="true">↺ </span>条件<br>追加</span></span>
+  <span><i class="halt"></i><span>暂停<br>或结束</span></span>
+</aside>
 <main id="main">
   <nav class="flow-crumb" aria-label="当前位置">
     <a href="../index.html">USEIT</a><span>/</span>
@@ -27,13 +34,6 @@
     <h1>Agent 架构</h1>
     <p class="lead">从用户输入到制品交付，沿箭头查看执行顺序。橙色虚线标出可能追加的步骤。</p>
   </header>
-  <div class="legend">
-    <span><i class="common"></i>平台共用</span>
-    <span><i class="agent"></i>Agent 共用</span>
-    <span><i class="item"></i>制品专属</span>
-    <span><i class="again"></i>↺ 条件追加</span>
-    <span><i class="halt"></i>暂停或结束</span>
-  </div>
   <div class="viz-row">
     <button type="button" class="btn" id="uf-focus" aria-pressed="false" aria-controls="uf-shared">按制品查看</button>
     <span class="text-small text-muted" id="uf-short"></span>
