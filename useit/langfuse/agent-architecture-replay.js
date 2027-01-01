@@ -1,6 +1,6 @@
 // Playback is a sanitized, read-only export of the selected staging traces.
 // Service offsets never share an axis with the browser's submission clock.
-window.mountUseitReplays=({root,el,node,paint,graphs,observer,byID,showCDPlan})=>{
+window.mountUseitReplays=({root,el,node,paint,graphs,observer,byID,showCDPlan,explainChoices})=>{
  const data=window.useitCaseData;
  if(!Array.isArray(data)||!data.length)return;
  const picker=document.getElementById('case-picker'),kind=document.getElementById('case-family');
@@ -305,6 +305,109 @@ window.mountUseitReplays=({root,el,node,paint,graphs,observer,byID,showCDPlan})=
    const issue=(failed.some(s=>s.reason==='white_face')?'白墨工具退回了指定面参数。':'')+(rejects?'挂孔参数校验退回 '+rejects+' 次。':baseErr?'底座切边失败。':d.planError?'首次计划校验未通过。':'')+(retried.length?'后续同类操作成功。':'')+(hasError(d)||review(d)?validation:'');
    return {blocks,target,note,issue,rounds:round};
  }
+ // The bar covers elapsed client time. Only top-level calls consume time here.
+ // Child spans, receipt breakdowns, screenshots and chapter totals are never added.
+ function workload(d){
+   const c=d.client;
+   const card=c.card_visible!=null&&c.terminal!=null;
+   const end=card?c.card_visible:c.observed;
+   const where=card?'发送至卡片可见':d.cd?'发送至对话结束':'发起至观察到结束';
+   const total=end??d.run;
+   const category=s=>{
+     if(isPlan(s))return 'plan';
+     if(isGen(s))return 'image';
+     if(/^tool\.canvas_product_add(_batch|_status)?$/.test(s.op))return 'place';
+     if(s.op==='tool.dieline_cut'||s.op==='tool.canvas_white_ink')return 'craft';
+     if(['tool.canvas_render','tool.canvas3d_render','tool.canvas_product_inspect','tool.canvas3d_read','tool.canvas_read'].includes(s.op))return 'check';
+   };
+   const times={plan:0,image:0,place:0,check:0,craft:0,safety:initialReview(d)?.ms??0,card:card?end-c.terminal:0};
+   let until=0;
+   const calls=d.steps.filter(category).sort((a,b)=>a.at-b.at);
+   for(const s of calls){
+     const stop=Math.min(s.at+s.ms,d.run);
+     times[category(s)]+=Math.max(0,stop-Math.max(until,s.at));
+     until=Math.max(until,stop);
+   }
+   times.other=total-Object.values(times).reduce((a,b)=>a+b,0);
+   const placement=calls.find(s=>category(s)==='place');
+   const plans=calls.filter(isPlan);
+   const before=placement?sum(plans.filter(s=>s.at<placement.at)):0;
+   const read=placement?.parts?.load_source;
+   const images=d.steps.filter(s=>s.op==='stage.product_image_request').length;
+   const rejections=calls.filter(holeError).length;
+   const renderCount=calls.filter(s=>['tool.canvas_render','tool.canvas3d_render'].includes(s.op)).length;
+   const checkCount=calls.filter(s=>category(s)==='check').length;
+   const subtitle=placement?'首次上版请求前 '+exact(before)+'，之后 '+exact(times.plan-before):'汇总各阶段的规划调用';
+   const items=[
+     ['plan','#2d68c7','Agent 模型调用',plans.length+' 轮规划。'+subtitle],
+     ['image','#f58b38','生图请求',(images?images+' 次图像请求，含工具内的原画保存':'按生图工具调用计时')+(rejections?'。另有 '+rejections+' 次参数退回':'')],
+     ['place','#5aca78',held(d)?'上版请求被拦截':'画布上版与保存往返',held(d)?'未放置画稿，未确认保存':read!=null?'含网页回执等待，其中读取原画 '+exact(read):'包含上版请求和网页回执等待'],
+     ['other','#eb76ac','接入、调度和其他衔接','扣除已列项目后的剩余时间，含启动、读资料、其他工具和等待。'+(c.submit!=null?'其中发出请求前 '+exact(c.submit):card?'':'含客户端轮询等待。')],
+     ['check','#9675ed',checkCount===renderCount?'另取复核图':'画布核查与预览',renderCount+' 次取预览图'+(checkCount>renderCount?'，另有 '+(checkCount-renderCount)+' 次读取或检查画布':'，按渲染工具调用计时')],
+     ['card','#3bb8b1','云端历史确认与出卡',card&&c.history_ready!=null?'等待历史确认 '+exact(c.history_ready-c.terminal)+'，确认后出卡 '+exact(end-c.history_ready):'从收到答复到聊天卡片显示'],
+     ['craft','#bd823f','刀线与白墨处理','按实际工艺工具调用计时，包括中途退回和再次执行。'],
+     ['safety','#556887','Agent 安全审核','轻量审核 '+(d.safety?.attempts??0)+' 次，单独计时，不计入规划轮次。']
+   ].filter(([key])=>times[key]>0).map(([key,color,label,desc])=>({key,color,label,desc,ms:times[key]}));
+   return {items,total,where:end==null?'Agent 全程':where};
+ }
+ function timeChart(d){
+   const {items,total,where}=workload(d);
+   const figure=node('figure',null,'time-chart');
+   const caption=node('figcaption');
+   caption.append(node('strong','耗时分布'),node('span',where+' · '+exact(total)));
+   const bar=node('div',null,'time-bar');
+   bar.setAttribute('role','group');
+   bar.setAttribute('aria-label','按工作内容查看耗时占比');
+   const more=node('details',null,'time-details');
+   const summary=node('summary');
+   const preview=node('span',null,'time-preview');
+   const toggle=node('span','耗时明细','time-toggle');
+   summary.append(preview,toggle);
+   const table=node('table');
+   table.setAttribute('aria-label',d.title+'各项工作耗时与占比');
+   const header=table.createTHead().insertRow();
+   for(const title of ['工作内容','秒','占比']){
+     const cell=node('th',title);
+     cell.scope='col';
+     header.append(cell);
+   }
+   const body=table.createTBody();
+   const swatch=color=>{
+     const square=node('i');
+     square.style.backgroundColor=color;
+     return square;
+   };
+   const longest=items.reduce((a,b)=>a.ms>=b.ms?a:b);
+   for(const item of items){
+     const {key,color,label,ms,desc}=item;
+     const ratio=ms/total*100;
+     const percent=ratio<.05?'<0.1%':ratio.toFixed(1)+'%';
+     const segment=node('button');
+     segment.type='button';
+     segment.dataset.part=key;
+     segment.style.flexGrow=String(ms);
+     segment.style.backgroundColor=color;
+     segment.setAttribute('aria-label',label+'，'+exact(ms)+'，占 '+percent);
+     const row=body.insertRow();
+     const heading=node('th');
+     heading.scope='row';
+     heading.append(swatch(color),node('span',label),node('small',desc));
+     row.append(heading,node('td',(ms/1000).toFixed(3)),node('td',percent));
+     const highlight=()=>{
+       preview.replaceChildren(swatch(color),node('span',label),node('b',exact(ms)+' · '+percent));
+       for(const el of body.rows)el.classList.toggle('highlight',el===row);
+     };
+     segment.addEventListener('pointerenter',highlight);
+     segment.addEventListener('focus',highlight);
+     segment.addEventListener('click',()=>{highlight();more.open=true});
+     bar.append(segment);
+     if(item===longest)highlight();
+   }
+   const note=node('p','按工作内容汇总，色块宽度表示耗时占比。并行区间只计一次，工具内部步骤不重复相加。占比四舍五入后合计可能略有差异。','trace-meta');
+   more.append(summary,table,note);
+   figure.append(caption,bar,more);
+   return figure;
+ }
  function report(d,a){
    const c=d.client;
    head.replaceChildren();
@@ -354,10 +457,21 @@ window.mountUseitReplays=({root,el,node,paint,graphs,observer,byID,showCDPlan})=
      });
      nav.append(jump);
    });
+   const descriptions=[
+     d.cd?'从页面上版开始时间反推启动与指令传递的合计，包含排队等待，无法单独拆分。':c.startBounds?'旧案例没有完整提交记录，按网页指令与回执估算从发送到 Agent 启动的范围。':'从测试发起到网页收到入队响应，包含提交、鉴权和可能的补交。',
+     '轻量模型审核用户意图和操作范围。审核单独计时，不占用 Agent 规划轮次。',
+     '从启动到首次有效计划写入前，包含准备、理解需求和可能的补查。已扣除第 02 段。',
+     '程序校验并写入计划，为目标制品选择制作规则。这里统计整次写入调用。',
+     '从计划写入完成到最后一次上版或工艺写入返回。可能包含生图、再次规划和工具等待。',
+     'Agent 核查成果并结束本轮。还要看保存与交付结果才能确认制作成功，网页显示卡片另计。'
+   ];
+   const help=explainChoices('六段流程','stages',stages.map((label,i)=>['0'+(i+1)+' '+label,descriptions[i]]));
+   const navLine=node('div',null,'choice-line trace-line');
+   navLine.append(nav,help.button);
    const foot=node('p',(d.cd?'01 为启动与传递估算，3D 截图取首次完整采样。':'01 为网页计时。')+'02–06 合计为 Agent 全程，03 已扣除单独计时的安全审核。右侧粗体为单步耗时，+ 秒数为距 Agent 启动的时间。工具可能并行或包含子步骤，请勿累加各框。','trace-meta');
    const end=node('p','蓝框按 llm.plan 计轮次。红色 ✖ 表示报错或拦截，60 秒目标按首次上版保存衡量。'+
      (c.card_visible?'聊天卡片可见与保存是两个时间点。':'结束时间来自客户端轮询，含观测等待。')+'下方只展开实际记录，返回推演可查看其他分支。','trace-meta');
-   card.append(top,meta,strip,node('p',a.note,'trace-comment'),nav,foot,end);
+   card.append(top,meta,strip,node('p',a.note,'trace-comment'),navLine,help.panel,foot,end);
    if(a.issue){
      const issue=node('p',a.issue,'trace-comment');
      if(err){
@@ -376,9 +490,9 @@ window.mountUseitReplays=({root,el,node,paint,graphs,observer,byID,showCDPlan})=
          issue.append(jump);
        });
      }
-     card.insertBefore(issue,nav);
+     card.insertBefore(issue,navLine);
    }
-   head.append(card);
+   head.append(card,timeChart(d));
    pin.textContent=d.id+' · '+a.rounds+' 轮 · '+exact(d.run);
    if(err)pin.prepend(node('b','✖ ','error-label'));
  }

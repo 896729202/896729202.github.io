@@ -348,8 +348,126 @@ for(const g of root.querySelectorAll('.diagram'))observer.observe(g);
 // Each switch selects a single trace. Only parallel work is drawn side by side.
 const flow={entry:'full',lookup:'found',guard:'new',verdict:'allow',recheck:'pass',cdplan:'single',intent:'ready',recovery:'pass',grant:'yes',exception:'none',result:'ok',outcome:'verified'};
 const extra=b=>({...b,k:b.k+' again',f:'↺ '+b.f});
+// Use the visible label because some controls share a key but describe different paths.
+const optionHelp={
+ '完整目录':'网页随请求发送全部制品和款式资料。普通新建任务通常走这条路。',
+ '指纹命中':'网页只发目录的识别码。后端找到内容完全相同的副本，直接复用，省去传整份目录。',
+ '缺快照补交':'后端找不到识别码对应的目录。网页沿用原任务标识补交完整目录，再继续接单。',
+ '提交超时':'网页还没收到答复，任务可能已经入队。先查原任务，再决定是否重发。',
+ '快照损坏':'找到了目录副本，但内容校验失败。后端停止接单，避免使用错误规格。',
+ '无权限':'当前账号无权操作该项目或对话。后端在入队前拒绝请求。',
+ '已入队':'查到原任务后，网页重新连接它的进度，不再创建第二个任务。',
+ '确认未入队':'查明原任务没有创建，才用相同标识重新提交。',
+ '仍未确认':'查单也没有得到确定结果，继续等原任务状态，避免重复执行。',
+ '新需求':'用户刚提出一个任务。轻量审核模型先判断用户想做什么、可以操作哪些内容。',
+ '补充文字':'用户在追问后输入了新文字或改了选项说明，需要重新确认操作范围。',
+ '只选已有选项':'用户点选已有答案，没有补充文字。程序检查原授权，通常不再调用审核模型。',
+ '工具回调':'网页或工具把执行结果交还给原任务。程序检查原授权，再决定下一步。',
+ '授权有效':'原任务的授权仍可使用，程序继续处理已确认的操作。',
+ '缺少授权':'没有可沿用的授权，原任务不能继续执行。',
+ '放行':'意图清楚，程序可以在本轮获准的范围内继续。',
+ '范围不清':'无法确定要操作哪个对象或使用哪些素材，先请用户说明。',
+ '拒绝':'审核明确拒绝了这次请求，流程停止。',
+ '审核异常':'调用超时、失败或返回格式无效。时间允许时再审核一次。',
+ '授权不足':'已理解需求，但无法授予所需操作权限，程序停止执行。',
+ '一份有效计划':'空项目首次用文字制作 CD。模型一次给出完整目标和封面创意，程序只写入一次。',
+ '两份相同计划':'同一轮出现两条参数一致的指令。程序比对后合并，不会多生一张图。',
+ '冲突或无效':'两份计划不一致，或缺少必填信息。程序停止本次新建，不会擅自选一份执行。',
+ '未确认空项目':'新对话也可能属于已有项目。无法确认项目为空时，保留常规规划工具。',
+ '信息齐全':'已能确定制品和要求，Agent 可以直接安排制作计划。',
+ '需补读规格':'缺少尺寸、印刷面等信息，先查目录，再根据查到的规格规划。',
+ '需追问用户':'关键选项只有用户能确定，例如手机壳的机型。先等用户选择。',
+ '计划校验失败':'程序发现计划目标或参数不合规，退回给 Agent 修正后再提交。',
+ '规划异常':'规划模型调用失败或没有返回有效动作。可恢复时重试，达到上限后停止。',
+ '只承诺未执行':'Agent 只回复会帮忙制作，尚未调用工具。这里演示手机壳如何触发重新规划。',
+ '仅咨询':'用户只在询问信息，回答后即可结束，不创建制品。',
+ '预算用尽':'本轮已达到执行限制。停止安排新步骤，保留已有成果。',
+ '① 精确款式':'品类和款式都有专门规则，直接套用。例如抽拉式 CD 复用一张方形封面。',
+ '② 品类入口':'没有该款式的专门规则，改用品类通用做法，同时保留所选尺寸和规格。',
+ '③ 目录默认':'前两级都没找到规则，程序提供目录里的规格，Agent 再选制作工具。',
+ '满足自动执行条件':'目标、授权和所需素材符合这款制品的规则，程序可以按规则接手后续步骤。',
+ '自动流程未启用':'本次没有交给程序连续执行，后续工具由 Agent 根据结果逐步选择。',
+ '纯文字 · 新建整背插画':'只有文字创意。先按机型生成背面插画，再用模板处理镜头孔位。',
+ '单张上传 · 保留主体并延展背景':'保留照片主体，画面不足以覆盖背板时补足背景。',
+ '照片排版 · 1 至 5 张':'按上传数量直接排版，单张铺图或多张拼贴。',
+ '原图直放 · 禁止改图':'用户要求保留上传原图，只调整它在模板上的位置和大小。',
+ '文字主题 · 新建封面':'根据文字生成一张方图，用于封套、背盖和圆形唱片。',
+ '已确认的上传方图':'用户已经确认了方形裁剪结果，沿用该图装配，跳过生图。',
+ '参考图或另有创作要求':'还需要参考素材或额外创作，Agent 先决定如何制作封面。',
+ '照片抠出一个主体':'从照片中提取一个独立主体，作为透明背景的顶盖图案。',
+ '文字创作新图案':'没有可直接用的图片，按描述生成适合做顶盖的新图案。',
+ '直接使用透明图':'已上传背景透明的图案，可以直接制作，跳过抠图和生图。',
+ '标准装配 · 多个独立插片':'各插片能单独制作，程序按规则准备插片和配套底座。',
+ '插片互相依赖或底座也要印图':'插片需要对齐或底座另有图案，Agent 分别确定设计和装配要求。',
+ '正面变图 + 背面固定图':'正面需要两帧切换画面，背面另做固定图案。',
+ '只做正面两帧':'只制作变图正面，背面留空。优先匹配这个特殊工艺。',
+ '新建 · 空白背面或同图':'只做一份正面画稿，背面留空或沿用同一张图。',
+ '新建 · 双面异图':'正面和背面内容不同，需要分别制作并核对两面。',
+ '做同款 · 已授权模板':'复用已经授权的母版，只替换模板允许修改的图层。',
+ '新建 · 单插立牌':'制作一块插片和配套底座，核对轮廓、插榫和装配。',
+ '双面 · 正反两张独立画稿':'正反面内容不同，一次安排两份画稿，分别写入对应的面。',
+ '仅正面或双面同图':'只需要一份画稿，按要求用于正面或同时用于正反面。',
+ '新建制品 · 按款式规格制作':'使用当前款式的尺寸和设计面，从头制作一件新制品。',
+ '编辑已有文件':'保留原文件的其他内容，只修改用户指定的页面或部分。',
+ '编辑已有制品':'先读取已经保存的版本，再修改指定图层或参数。',
+ '同一需求新建多件制品':'一次提出多件制作要求，程序逐件跟踪所需画稿和保存结果。',
+ '设计要求':'查看规划款的预期设计面和尺寸，当前仅供推演。',
+ '核对项目':'查看该款开放制作后还要检查哪些内容，例如边缘、孔位或装配。',
+ '文件列表命中':'网页已经能在项目中找到新封面，直接读图上版。',
+ '列表未命中，按路径取图':'文件列表可能还没更新。按原图的项目路径读取同一张图，无需重新生成。',
+ '已预读原画':'程序已准备好生成的图片，Agent 可以直接核对构图和孔位。',
+ '需补读原画':'图片还没载入，需要 Agent 调用读图工具，再决定如何上版。',
+ '一次抠出':'第一次就找到了主体，直接使用透明图继续制作。',
+ '未识别到主体':'第一次没有提取到目标。条件允许时换一种描述再试一次。',
+ '单张照片':'只放一张图，按背板比例和孔位调整构图。',
+ '多张拼贴':'把多张上传照片放到同一块背板，分别安排位置。',
+ '一次通过':'第一次导出已经符合排版要求，不需要再次编辑。',
+ '需要修订':'检查发现文字溢出等排版问题，由 Agent 选择修改范围再导出。',
+ '各面齐全':'每件制品需要的画稿都已备齐，可以继续装配。',
+ '部分缺图':'核对清单后发现某些面还缺画稿，只补缺少的部分。',
+ '只改位置或参数':'沿用已有画稿，调整位置、尺寸等参数，不再生图。',
+ '需生成新画稿':'现有图案无法满足修改要求，需要生成替换内容。',
+ '需要扩图':'原照片不能覆盖设计面，保留主体并补足四周背景。',
+ '直接适配':'原照片已经适合模板，调整位置即可，跳过扩图。',
+ '需要新画稿':'目前没有适用的原画，需要先制作再上版。',
+ '已有可用图':'已经有可使用的素材，确认来源后直接装配。',
+ '文件已保存':'文件工具返回成功，下一步核对文件是否能打开、导出是否齐全。',
+ '保存成功':'网页回传了保存结果，接下来要核对版本和实际放置的图案。',
+ '仍在执行':'上版请求已经受理，按原任务号查询进度，避免重复上版。',
+ '回执丢失':'网页可能已经写入成功，但 Agent 没收到结果。先找原回执或核对已有版本。',
+ '写入失败':'工具明确报告写入失败，保留已有成果，检查能否恢复。',
+ '证据齐全':'已确认所需成果都可访问，满足用户要求后可以回复完成。',
+ '需补查':'有保存线索但证据不足，先查已有成果，避免重复制作。',
+ '完成声明缺证据':'准备回复已完成，但缺少交付依据。需要核实或说明未完成项。',
+ '还有额外要求':'制品已保存，但用户还要求看预览等内容，完成剩余任务后才能结束。'
+};
+function explainChoices(label,id,entries,opened=false){
+ const button=node('button',null,'choice-help');
+ button.type='button';
+ const mark=node('span','?');
+ mark.setAttribute('aria-hidden','true');
+ button.append(mark,'说明');
+ button.setAttribute('aria-label',label+' · 选项说明');
+ const panel=node('dl',null,'choice-notes');
+ panel.id='uf-notes-'+id;
+ button.setAttribute('aria-controls',panel.id);
+ for(const [title,note,current] of entries){
+   const row=node('div',null,current?'chosen':'');
+   row.append(node('dt',title),node('dd',note));
+   panel.append(row);
+ }
+ function toggle(show){
+   panel.hidden=!show;
+   button.setAttribute('aria-expanded',String(show));
+ }
+ toggle(opened);
+ button.addEventListener('click',()=>toggle(panel.hidden));
+ button.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)});
+ return {button,panel};
+}
 function switches(id,label,items,value,controls){
  const box=el(id);
+ const opened=!!box.querySelector('.choice-notes:not([hidden])');
  box.replaceChildren();
  if(!items.length)return;
  const group=node('div',null,'switches');
@@ -364,8 +482,16 @@ function switches(id,label,items,value,controls){
    if(hint)button.append(node('small',hint));
    group.append(button);
  }
- const wrap=node('div',null,'condition');
- wrap.append(node('p',label,'prompt'),group);
+ const notes=items.map(([key,text,hint])=>{
+   const subject=id==='recheck'?'审核':'规划';
+   const note=key==='pass'?'再次'+subject+'成功，继续后面的流程。':
+     key==='stop'?'再次'+subject+'仍然失败，达到重试上限后停止本轮。':optionHelp[text];
+   return [hint?text+' · '+hint:text,note,key===value];
+ });
+ const {button,panel}=explainChoices(label,id,notes,opened);
+ const wrap=node('div',null,'condition'),row=node('div',null,'choice-line');
+ row.append(group,button);
+ wrap.append(node('p',label,'prompt'),row,panel);
  box.append(wrap);
 }
 function readout(ctx,path,detail){
@@ -1059,5 +1185,5 @@ function showCDPlan(merged,exactPath){
  save();
  requestAnimationFrame(()=>el('cdplan').scrollIntoView({block:'center',behavior:'instant'}));
 }
-window.mountUseitReplays?.({root,el,node,paint,graphs,observer,byID,showCDPlan});
+window.mountUseitReplays?.({root,el,node,paint,graphs,observer,byID,showCDPlan,explainChoices});
 })();
