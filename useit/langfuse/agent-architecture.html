@@ -8,10 +8,10 @@
 <link rel="stylesheet" href="../../assets/site.css">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('notebook-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch(e){}</script>
 <script defer src="../../assets/site.js"></script>
-<link rel="stylesheet" href="agent-architecture.css?v=20261231-5">
-<script defer src="agent-architecture-cases.js?v=20261231-5"></script>
-<script defer src="agent-architecture-replay.js?v=20261231-5"></script>
-<script defer src="agent-architecture.js?v=20261231-5"></script>
+<link rel="stylesheet" href="agent-architecture.css?v=20270101-1">
+<script defer src="agent-architecture-cases.js?v=20270101-1"></script>
+<script defer src="agent-architecture-replay.js?v=20270101-1"></script>
+<script defer src="agent-architecture.js?v=20270101-1"></script>
 </head><body class="flow-page"><a class="skip-link" href="#main">跳到主要内容</a><header class="site-header"><div class="header-inner">
 <a class="brand" href="../../index.html" aria-label="896729202 知识手记首页"><span class="brand-mark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h5c2.4 0 4 1.4 4 3v14c0-2-1.6-3-4-3H3zM21 4h-5c-2.4 0-4 1.4-4 3v14c0-2 1.6-3 4-3h5z"/></svg></span><span class="brand-name">896729202<span class="brand-divider">/</span><span class="brand-sub">知识手记</span></span></a>
 <nav class="header-nav" aria-label="主导航"><a href="../../thesis/index.html">内窥镜三维重建</a><a href="../../notes/index.html">八股文</a><a href="../../interviews/index.html">面试</a><a href="../../useit/index.html">USEIT</a><div class="header-controls"><button class="icon-button" data-theme-toggle type="button" aria-label="切换为深色模式" aria-pressed="false"><span class="theme-dark"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.8 13.1A9 9 0 0 1 10.9 3.2 9 9 0 1 0 20.8 13.1Z"/></svg></span><span class="theme-light"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg></span></button></div></nav>
@@ -65,6 +65,7 @@
   </details>
   <details class="chapter" id="uf-planning" open>
     <summary class="flow-toggle"><span>03</span><b>理解需求，确定计划 · Agent 共用</b></summary>
+    <div id="uf-cdplan"></div>
     <div id="uf-intent"></div>
     <div id="uf-recovery"></div>
     <div id="uf-planner" class="diagram"></div>
@@ -106,6 +107,7 @@
     <summary class="flow-toggle text-small">版本与目录范围</summary>
     <dl class="text-small">
       <dt>架构快照 · 2026.12.31</dt><dd>依据 Staging 的网页提交、任务队列、Agent 调度和制品工作流绘制。目录选项使用这次记录的快照。</dd>
+      <dt>抽拉式 CD 更新 · 2027.01.01</dt><dd>CD01–CD05 记录空项目首次文字新建，覆盖相同计划合并、单次生图与上版，以及文件列表和项目路径两种取图方式。C01、C02 保留原测路径。网页计时从测试端发起开始，完整 3D 截图是首次采样到完整画面的时间，实际显示可能更早。</dd>
       <dt>02 · Agent 安全计时</dt><dd>按同一次运行的 Langfuse 安全事件读取 review_ms，包含意图分类、结果解析及审核重试等待。平台鉴权留在 01，授权绑定和后续工具权限检查没有单独计时。03 的启动准备时间已扣除有记录的审核耗时。</dd>
       <dt>公开目录 v11073 · 241 条记录</dt><dd>33 条正式、84 条测试、124 条规划。45 条重定向，归并后 196 个目标组合。规划款只展示规则推演，是否可执行取决于目录、权限和工具。</dd>
       <dt>范围 · 网页工作区的持久化任务</dt><dd>本页按代码推演示例，按钮只切换图示。蓝框标出示例中展开的规划轮次，批量任务、重试和工具回执会影响实际次数。交付终点是用户可访问的制品或文件，下单与工厂生产另计。</dd>

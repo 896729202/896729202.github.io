@@ -240,6 +240,11 @@
 #useit-product-flow .trace-values{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0;padding:12px 0;border-block:1px solid var(--line);font-variant-numeric:tabular-nums}
 #useit-product-flow .trace-values span{font-size:12px;color:var(--sub)}
 #useit-product-flow .trace-values strong{display:block;font-size:clamp(16px,3.2cqw,24px);font-weight:600;color:var(--ink);letter-spacing:-.02em}
+#useit-product-flow .trace-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#useit-product-flow button.trace-compare{min-height:32px;padding:4px 8px;border-color:var(--line);font-size:12px}
+@container(min-width:671px){
+ #useit-product-flow .cd-values{grid-template-columns:1fr .85fr 1.28fr 1fr 1.1fr}
+}
 #useit-product-flow .trace-comment{font-size:14px;line-height:1.75;margin:6px 0 10px;text-wrap:pretty}
 #useit-product-flow .trace-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:14px 0 6px}
 #useit-product-flow .trace-nav button{line-height:1.5;min-height:48px;font-size:12px;padding:6px 3px;background:var(--paper);border-color:var(--line);cursor:pointer}
@@ -279,6 +284,7 @@
  #useit-product-flow .measured .rowline{padding-right:84px}
  #useit-product-flow .step-time{left:calc(100% + 8px);font-size:12px}
  #useit-product-flow .trace-values{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #useit-product-flow .cd-values span:last-child{grid-column:1/-1}
  #useit-product-flow .trace-card{padding:12px}
  #useit-product-flow .stage-total{font-size:12px}
  #useit-product-flow .measured .unit strong{font-size:13px}

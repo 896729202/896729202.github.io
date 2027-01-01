@@ -346,7 +346,7 @@ const observer=new ResizeObserver(entries=>entries.forEach(e=>graphs.get(e.targe
 for(const g of root.querySelectorAll('.diagram'))observer.observe(g);
 
 // Each switch selects a single trace. Only parallel work is drawn side by side.
-const flow={entry:'full',lookup:'found',guard:'new',verdict:'allow',recheck:'pass',intent:'ready',recovery:'pass',grant:'yes',exception:'none',result:'ok',outcome:'verified'};
+const flow={entry:'full',lookup:'found',guard:'new',verdict:'allow',recheck:'pass',cdplan:'single',intent:'ready',recovery:'pass',grant:'yes',exception:'none',result:'ok',outcome:'verified'};
 const extra=b=>({...b,k:b.k+' again',f:'↺ '+b.f});
 function switches(id,label,items,value,controls){
  const box=el(id);
@@ -400,7 +400,7 @@ const intentOptions=[
  ['ready','信息齐全'],['spec','需补读规格'],['ask','需追问用户'],['fix','计划校验失败'],
  ['error','规划异常'],['promise','只承诺未执行'],['consult','仅咨询'],['limit','预算用尽']
 ];
-function intake(){
+function intake(ctx){
  const state=flow.entry;
  const fingerprint=['hit','miss','bad'].includes(state);
  switches('entry','网页如何提交？指纹示例会切换到气囊支架。',entryOptions,state,'intake');
@@ -409,6 +409,7 @@ function intake(){
  const rows=[
    B('用户发来需求','文字、附件、已有制品或画布选区'),
    P('网页准备项目、聊天和本轮输入','固定触发标识，取得目录快照，带上附件和客户端能力'),
+   ...(ctx.cdFirst?[P('网页确认是否首次新建抽拉式 CD','纯文字且无附件时，核对本地状态和云端项目记录。仅新开对话还不足以确认项目为空。')]:[]),
    fingerprint?P('先提交目录指纹与用户校验信息','仅限符合条件的入口，例如消息含“气囊支架”、已确认的 CD 方图或已预热的做同款'):
      P('随请求提交完整目录','普通制作请求走这条路径，相同内容可复用已有快照'),
    P('后端校验用户、项目和聊天权限','每次提交都要校验，包括目录已命中的请求')
@@ -464,10 +465,14 @@ function safety(){
  paint('safety',rows);
  return verdict==='allow'||(verdict==='retry'&&recheck==='pass');
 }
-function planning(mode){
+function planning({mode,cdFirst}){
  const resume=flow.guard==='callback';
- const state=resume?'callback':flow.intent;
- switches('intent','这一轮遇到什么情况？追问和空答以手机壳为例。',resume?[]:intentOptions,state,'planner');
+ switches('cdplan','抽拉式 CD 首轮计划如何处理？',cdFirst?[
+   ['single','一份有效计划'],['merge','两份相同计划'],['invalid','冲突或无效'],['general','未确认空项目']
+ ]:[],flow.cdplan,'planner');
+ const narrowed=cdFirst&&flow.cdplan!=='general';
+ const state=resume?'callback':narrowed?'ready':flow.intent;
+ switches('intent','这一轮遇到什么情况？追问和空答以手机壳为例。',resume||narrowed?[]:intentOptions,state,'planner');
  switches('recovery','重试结果如何？',state==='error'?
    [['pass','重试通过'],['stop','仍然失败']]:[],flow.recovery,'planner');
  const rows=[];
@@ -479,7 +484,18 @@ function planning(mode){
    return false;
  }
  rows.push(P('调度器先查预算，再看有无授权待办','按做同款 → 多制品 → 已绑定单件的顺序检查。需要规划时再检查步数。'));
- if(resume){
+ if(narrowed){
+   const merged=flow.cdplan==='merge',invalid=flow.cdplan==='invalid';
+   rows.push(P('首轮只开放制品计划写入工具','空项目首次文字新建，意图、授权和目录均符合条件。只提供 project_plan_write。'),
+     A('提交一件抽拉式 CD 的制作计划',invalid?'本例返回的计划冲突或格式不合规。':merged?'本例同一轮返回两份相同的计划。':'同时确定单件目标和方形封面创意。','Agent · 首次规划'));
+   if(invalid){
+     rows.push(X('计划校验失败，停止本次新建','参数冲突、缺失或无效时不写入计划，不生图，也不上版。'));
+     paint('planner',rows);
+     return false;
+   }
+   if(merged)rows.push(extra(P('逐项比对，合并相同的计划','两份参数完全一致，只保留一次写入。无需 Agent 再规划。')));
+   rows.push(P('校验单件目标和封面要求','校验通过后只写入一次计划。第 04 段展示匹配结果。'));
+ }else if(resume){
    rows.push(P('沿用已确认的项目计划','有授权的固定步骤就继续执行，否则再请 Agent 决定。第 04 段可查看这份计划采用了什么规则。'));
  }else{
    if(state==='ask')rows.push(extra(P('先询问缺失的选项','例如手机壳缺机型。符合预设提问条件时，程序可以先问用户。')),
@@ -575,7 +591,8 @@ function context(){
  const phone=c==='phone-case'&&id.startsWith('hard-shell-');
  const batch=mode==='multi'&&(wid==='flat-card'||id==='two-image-flip'||
     (['phone-case','event-material','coaster','image-poster'].includes(c)&&!target[4].includes('、'))||id==='ceramic-mug-11oz');
- return {rec,target,mode,c,id,layer,wid,single,eligible,auto,brief,digital,phone,batch};
+ const cdFirst=id==='acrylic-vinyl-slider'&&mode==='theme'&&auto&&flow.guard==='new';
+ return {rec,target,mode,c,id,layer,wid,single,eligible,auto,brief,digital,phone,batch,cdFirst};
 }
 function route(ctx){
  const {rec,target,mode,c,id,layer,wid,single,eligible,auto,brief,digital}=ctx;
@@ -699,6 +716,7 @@ function production(ctx){
  const workOptions=choicesFor(current());
  switches('work','切换这款的制作需求',workOptions.length>1?workOptions:[],mode,'exec');
  const variations=mode==='guide'?[['none','设计要求'],['inspect','核对项目']]:
+    mode==='theme'&&auto?[['none','文件列表命中'],['exact','列表未命中，按路径取图']]:
     mode==='text'?[['none','已预读原画'],['read','需补读原画']]:
     mode==='photo'&&auto?[['none','一次抠出'],['retry','未识别到主体']]:
     mode==='photos'?[['none','单张照片'],['many','多张拼贴']]:
@@ -770,6 +788,7 @@ function production(ctx){
    }else add(A('选择透明图案的创作方式','指定单个连通主体与透明背景'),M('生成透明图案','供顶盖正面使用'));
    place='将透明图案放到顶盖正面';
  }else if(id==='acrylic-vinyl-slider'){
+   if(ctx.cdFirst&&flow.cdplan!=='general')add(P('本轮只允许生图和上版各执行一次','程序核对制品、执行阶段和调用标识。重复调用会被拦截，不能确认原任务状态时也不自动重做。'));
    if(mode==='square'){
      original=false;
      add(P('复用用户已经确认的方图','核对持久化图源，不重新生图'));
@@ -821,8 +840,12 @@ function production(ctx){
  }else if(!auto&&!batch&&!(mode==='edit'&&!original)){
    add(A('根据已有结果选择上版工具','确认来源、目标面与操作范围，再交给程序执行'));
  }
- add(P(place,parallel||batch?'按面提交，部分成功时保留已完成项。':'检查工具参数和本轮授权，向网页发送画布命令。',auto||batch?'程序自动 · 按授权继续':'程序执行 · Agent 已选工具'),
-     P('网页领取命令，尝试写入母版与版本','可核实的已有图源优先在云端复用，无法复用时按需写入图片数据。'));
+ add(P(place,parallel||batch?'按面提交，部分成功时保留已完成项。':'检查工具参数和本轮授权，向网页发送画布命令。',auto||batch?'程序自动 · 按授权继续':'程序执行 · Agent 已选工具'));
+ if(mode==='theme'&&auto){
+   add(P('网页在项目文件列表中查找生成的方图',exception==='exact'?'暂时查不到文件，保留原来的图源路径。':'命中列表，直接读取本次生成的封面。'));
+   if(exception==='exact')add(extra(P('用当前项目的准确路径取图','取得签名后下载并核验同一张 PNG，不重复生图或上版。')));
+   add(P('装配预览，保存母版并记录版本','画布可先显示完整 3D 成品，收到保存回执后再确认交付。'));
+ }else add(P('网页领取命令，尝试写入母版与版本','可核实的已有图源优先在云端复用，无法复用时按需写入图片数据。'));
  paint('exec',steps);
 }
 
@@ -904,11 +927,11 @@ function render(){
  const ctx=context();
  const full=!el('shared').hidden;
  root.querySelectorAll('.readout,.count').forEach(n=>n.remove());
- const admitted=!full||intake();
+ const admitted=!full||intake(ctx);
  el('safety-section').hidden=!admitted;
  const authorized=admitted&&(!full||safety());
  el('planning').hidden=!authorized;
- const continuing=authorized&&(!full||planning(ctx.mode));
+ const continuing=authorized&&(!full||planning(ctx));
  el('jump').hidden=!continuing;
  document.getElementById('products').hidden=!continuing;
  document.getElementById('production').hidden=!continuing;
@@ -928,7 +951,7 @@ function loadExample(path,mode){
  chooseScene(mode);
 }
 function selectRoute(){
- Object.assign(flow,{grant:'yes',exception:'none',result:'ok',outcome:'verified'});
+ Object.assign(flow,{grant:'yes',cdplan:'single',exception:'none',result:'ok',outcome:'verified'});
  const {id,mode,phone}=context();
  if(id!=='acrylic-phone-grip'&&!['remix','square'].includes(mode)&&['hit','miss','bad'].includes(flow.entry))flow.entry='full';
  if(['promise','ask'].includes(flow.intent)&&(!phone||mode!=='text'))flow.intent='ready';
@@ -1025,5 +1048,16 @@ root.querySelectorAll('details').forEach(d=>{
 let remembered;
 try{remembered=JSON.parse(localStorage.getItem(storageKey))}catch{}
 restore(remembered);
-window.mountUseitReplays?.({root,el,node,paint,graphs,observer,byID});
+function showCDPlan(merged,exactPath){
+ focusProduct(false);
+ loadExample('merchandise/acrylic-vinyl-slider','theme');
+ selectRoute();
+ Object.assign(flow,{entry:'full',guard:'new',verdict:'allow',intent:'ready',
+   cdplan:merged?'merge':'single',exception:exactPath?'exact':'none'});
+ el('planning').open=true;
+ render();
+ save();
+ requestAnimationFrame(()=>el('cdplan').scrollIntoView({block:'center',behavior:'instant'}));
+}
+window.mountUseitReplays?.({root,el,node,paint,graphs,observer,byID,showCDPlan});
 })();
