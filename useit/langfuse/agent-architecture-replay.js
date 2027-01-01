@@ -6,6 +6,7 @@ window.mountUseitReplays=({root,el,node,paint,graphs,observer,byID,showCDPlan,ex
  const picker=document.getElementById('case-picker'),kind=document.getElementById('case-family');
  const select=document.getElementById('case-name'),reset=document.getElementById('case-reset');
  const pin=document.getElementById('case-pin'),head=el('report');
+ const timing=document.getElementById('case-time');
  const families={P:'手机壳',S:'亚克力立牌',C:'抽拉式 CD',G:'手机气囊支架',K:'亚克力挂环'};
  const stages=['接单','安全审核','规划','匹配','制作','交付'];
  const family=id=>id.startsWith('F')?'P':id[0];
@@ -352,17 +353,29 @@ window.mountUseitReplays=({root,el,node,paint,graphs,observer,byID,showCDPlan,ex
  }
  function timeChart(d){
    const {items,total,where}=workload(d);
+   const title=node('span',null,'rail-title');
+   title.append(node('strong','耗时分布'),node('b',exact(total)));
+   const mini=node('span',null,'rail-bar');
+   const peek=node('span',null,'rail-preview');
+   timing.setAttribute('aria-label',d.title+'，'+where+' '+exact(total)+'，查看耗时明细');
+   timing.replaceChildren(title,node('span',where,'rail-end'),node('span','耗时','rail-short'),mini,peek,node('span','耗时明细','rail-more'));
    const figure=node('figure',null,'time-chart');
+   figure.id='case-time-panel';
+   figure.setAttribute('popover','auto');
+   figure.setAttribute('role','dialog');
+   figure.setAttribute('aria-label',d.title+'耗时明细');
    const caption=node('figcaption');
-   caption.append(node('strong','耗时分布'),node('span',where+' · '+exact(total)));
+   const close=node('button','×','time-close');
+   close.type='button';
+   close.setAttribute('aria-label','关闭耗时明细');
+   close.setAttribute('popovertarget',figure.id);
+   close.setAttribute('popovertargetaction','hide');
+   caption.append(node('strong',d.id+' · '+d.title+' · 耗时明细'),node('span',where+' · '+exact(total)),close);
    const bar=node('div',null,'time-bar');
    bar.setAttribute('role','group');
    bar.setAttribute('aria-label','按工作内容查看耗时占比');
-   const more=node('details',null,'time-details');
-   const summary=node('summary');
+   const more=node('div',null,'time-details');
    const preview=node('span',null,'time-preview');
-   const toggle=node('span','耗时明细','time-toggle');
-   summary.append(preview,toggle);
    const table=node('table');
    table.setAttribute('aria-label',d.title+'各项工作耗时与占比');
    const header=table.createTHead().insertRow();
@@ -388,6 +401,10 @@ window.mountUseitReplays=({root,el,node,paint,graphs,observer,byID,showCDPlan,ex
      segment.style.flexGrow=String(ms);
      segment.style.backgroundColor=color;
      segment.setAttribute('aria-label',label+'，'+exact(ms)+'，占 '+percent);
+     const slice=node('span');
+     slice.dataset.part=key;
+     slice.style.flexGrow=String(ms);
+     slice.style.backgroundColor=color;
      const row=body.insertRow();
      const heading=node('th');
      heading.scope='row';
@@ -395,16 +412,20 @@ window.mountUseitReplays=({root,el,node,paint,graphs,observer,byID,showCDPlan,ex
      row.append(heading,node('td',(ms/1000).toFixed(3)),node('td',percent));
      const highlight=()=>{
        preview.replaceChildren(swatch(color),node('span',label),node('b',exact(ms)+' · '+percent));
+       peek.replaceChildren(swatch(color),node('span',label),node('b',exact(ms)+' · '+percent));
        for(const el of body.rows)el.classList.toggle('highlight',el===row);
      };
+     slice.addEventListener('pointerenter',highlight);
+     slice.addEventListener('click',highlight);
+     mini.append(slice);
      segment.addEventListener('pointerenter',highlight);
      segment.addEventListener('focus',highlight);
-     segment.addEventListener('click',()=>{highlight();more.open=true});
+     segment.addEventListener('click',highlight);
      bar.append(segment);
      if(item===longest)highlight();
    }
    const note=node('p','按工作内容汇总，色块宽度表示耗时占比。并行区间只计一次，工具内部步骤不重复相加。占比四舍五入后合计可能略有差异。','trace-meta');
-   more.append(summary,table,note);
+   more.append(preview,table,note);
    figure.append(caption,bar,more);
    return figure;
  }
@@ -493,7 +514,7 @@ window.mountUseitReplays=({root,el,node,paint,graphs,observer,byID,showCDPlan,ex
      card.insertBefore(issue,navLine);
    }
    head.append(card,timeChart(d));
-   pin.textContent=d.id+' · '+a.rounds+' 轮 · '+exact(d.run);
+   pin.textContent='Agent 全程 '+exact(d.run)+' · '+a.rounds+' 轮';
    if(err)pin.prepend(node('b','✖ ','error-label'));
  }
  function section(b,i){
@@ -517,7 +538,7 @@ window.mountUseitReplays=({root,el,node,paint,graphs,observer,byID,showCDPlan,ex
      original={title:el('title').textContent,states:[el('shared'),...panels].map(e=>[e,e.hidden,e.open])};
    }
    root.classList.toggle('is-replay',!!d);
-   head.hidden=reset.hidden=!d;
+   head.hidden=reset.hidden=timing.hidden=!d;
    if(d){
      const a=analyse(d);
      el('shared').hidden=false;
@@ -525,7 +546,7 @@ window.mountUseitReplays=({root,el,node,paint,graphs,observer,byID,showCDPlan,ex
      el('title').textContent='制作与保存 · '+a.target;
      report(d,a);a.blocks.forEach(section);
    }else if(original){
-     head.replaceChildren();pin.replaceChildren();
+     head.replaceChildren();pin.replaceChildren();timing.replaceChildren();
      el('title').textContent=original.title;
      for(const [element,hidden,open] of original.states){
        element.hidden=hidden;
