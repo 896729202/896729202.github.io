@@ -288,6 +288,7 @@ function paint(id,rows){
      box.append(node('strong',unit.t));
      if(unit.s)box.append(node('small',unit.s));
      if(replay){
+       box.dataset.work=unit.work||'other';
        if(unit.bad)box.classList.add('step-error');
        const timing=node('span',unit.time,'step-time');
        if(unit.bad)timing.prepend(node('b',unit.blocked?'✖ 拦截':'✖ 出错','error-label'));
@@ -1158,6 +1159,7 @@ function restore(state){
  chooseScene(valid?s.mode:null);
  const states=Array.isArray(s.sections)?s.sections.slice():[];
  if(states.length===4)states.splice(1,0,true); // Restore the former chapter order with safety open.
+ if(states.length===5)states.splice(3,0,true,true); // Matching and production used to be fixed sections.
  restoring=true;
  focusProduct(state?.focus===true);
  root.querySelectorAll('details').forEach((d,i)=>{if(typeof states[i]==='boolean')d.open=states[i]});
@@ -1174,6 +1176,15 @@ root.querySelectorAll('details').forEach(d=>{
 let remembered;
 try{remembered=JSON.parse(localStorage.getItem(storageKey))}catch{}
 restore(remembered);
+function revealSection(hash){
+ if(hash==='#products'||hash==='#production')document.getElementById(hash.slice(1)).open=true;
+}
+root.addEventListener('click',event=>{
+ const link=event.target.closest('a[href^="#"]');
+ if(link)revealSection(link.hash);
+});
+window.addEventListener('hashchange',()=>revealSection(location.hash));
+revealSection(location.hash);
 function showCDPlan(merged,exactPath){
  focusProduct(false);
  loadExample('merchandise/acrylic-vinyl-slider','theme');

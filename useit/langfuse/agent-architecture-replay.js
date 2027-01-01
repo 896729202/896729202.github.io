@@ -22,6 +22,14 @@ window.mountUseitReplays=({root,el,node,paint,graphs,observer,byID,showCDPlan,ex
  const isGen=s=>['tool.tool_product_image_gen','tool.tool_image_gen'].includes(s.op);
  const holeError=s=>['hole_sides','hole_mode'].includes(s.reason);
  const isWrite=s=>/^tool\.(canvas_product_add(_batch|_status)?|dieline_cut|canvas_white_ink)$/.test(s.op);
+ // The elapsed-time bar and the flow must use the same classification.
+ function category(s){
+   if(isPlan(s))return 'plan';
+   if(isGen(s))return 'image';
+   if(/^tool\.canvas_product_add(_batch|_status)?$/.test(s.op))return 'place';
+   if(s.op==='tool.dieline_cut'||s.op==='tool.canvas_white_ink')return 'craft';
+   if(['tool.canvas_render','tool.canvas3d_render','tool.canvas_product_inspect','tool.canvas3d_read','tool.canvas_read'].includes(s.op))return 'check';
+ }
  const held=d=>d.steps.some(s=>s.blocked);
  const hasError=d=>d.steps.some(s=>s.error||s.blocked)||d.client.requests?.some(q=>q.status>=400&&![422,428].includes(q.status))||d.planError||d.uiErrors||['error','failed','failure','timeout'].includes(d.outcome);
  const saved=d=>d.version&&(historyCase(d)||d.master)&&['saved','placed','visible','source_intact'].every(k=>d.checks?.[k]);
@@ -130,8 +138,8 @@ window.mountUseitReplays=({root,el,node,paint,graphs,observer,byID,showCDPlan,ex
    return {label:exact(r.ms),rounds:0,detail:'轻量审核 '+r.attempts+' 次 · 占 Agent 全程 '+share+'%',
      note:(r.attempts===1&&pass?'首次审核通过，无重试。':r.attempts>1?'本次耗时包含重试。':'')+'本页 '+reviews.length+' 个案例审核平均用时 '+mean+'。审核不增加 Agent 规划轮次。',
      rows:[
-       measured('审核用户意图与操作范围','Langfuse 安全事件中的 review_ms，包含模型调用和结果解析。',exact(r.ms),
-         r.attempts>1?'model again':'model',r.attempts>1?'↺ 轻量审核 · 含重试':'轻量审核模型'),
+       {work:'safety',...measured('审核用户意图与操作范围','Langfuse 安全事件中的 review_ms，包含模型调用和结果解析。',exact(r.ms),
+         r.attempts>1?'model again':'model',r.attempts>1?'↺ 轻量审核 · 含重试':'轻量审核模型')},
        measured(verdict[r.decision]||'审核结果待核实',pass?'程序按授权限定可用操作。绑定授权没有独立计时，留在 03 的准备时间中。':'本轮未获放行。',
          null,pass?'item':'halt','程序核对授权',!pass&&r.decision!=='ask')
      ]};
@@ -234,6 +242,7 @@ window.mountUseitReplays=({root,el,node,paint,graphs,observer,byID,showCDPlan,ex
        unit.s='原画未通过制作检查，程序保留了原画。没有收到上版保存回执，最终母版放置数为 0。';
      }
      unit.offset=s.at;
+     unit.work=category(s);
      block.rows.push(unit);
      if(d.cd&&isPlan(s)){
        const merged=d.cd.calls>1;
@@ -268,9 +277,9 @@ window.mountUseitReplays=({root,el,node,paint,graphs,observer,byID,showCDPlan,ex
    if(d.cd){
      planning.note+=d.cd.calls>1?'首轮返回两份相同计划，程序合并后只执行一次。':'首轮提交一份有效计划。';
      route.note='写入 1 次，精确命中抽拉式 CD。计划校验、写入与规则匹配合并计时，后续按计划自动生图和上版。';
-     make.rows.push(measured('从网页启动上版到首次截到完整 3D 成品',
+     make.rows.push({work:'place',...measured('从网页启动上版到首次截到完整 3D 成品',
        '截图是采样时刻。预览出现后仍要等待保存确认。这段网页计时与上版工具重叠。',exact(client.first3d-client.placement),'common','网页观测 · 与上版重叠',false,
-       [['发送至启动上版',exact(client.placement)],['发送至完整 3D 截图',exact(client.first3d)],['截图至保存确认',exact(client.saved-client.first3d)]]));
+       [['发送至启动上版',exact(client.placement)],['发送至完整 3D 截图',exact(client.first3d)],['截图至保存确认',exact(client.saved-client.first3d)]])});
    }
    if(cutsMade.length)make.note+='其中刀线调用 '+cutsMade.length+' 次，共 '+time(sum(cutsMade))+'。';
    if(firstLayout){
@@ -284,9 +293,9 @@ window.mountUseitReplays=({root,el,node,paint,graphs,observer,byID,showCDPlan,ex
    if(d.cd)verify.rows.push(measured('从保存确认到对话结束','从网页观察到的时间，含轮询等待。未重复计入第 06 段。',exact(client.observed-client.saved),'common','网页观测 · 保存后等待',false,
      [['保存至检测到答复',exact(client.reply-client.saved)],['答复至退出加载',exact(client.observed-client.reply)]]));
    if(client.card_visible&&client.terminal){
-     verify.rows.push(measured('从 Agent 回复到聊天卡片显示',
+     verify.rows.push({work:'card',...measured('从 Agent 回复到聊天卡片显示',
        '网页端单独计时，不计入上方 Agent 交付阶段。',client.card_visible-client.terminal,'item','网页端 · 额外等待',false,
-       [['等待云端历史确认',time(client.history_ready-client.terminal)],['确认后显示卡片',time(client.card_visible-client.history_ready)]]));
+       [['等待云端历史确认',time(client.history_ready-client.terminal)],['确认后显示卡片',time(client.card_visible-client.history_ready)]])});
    }
    if(!hasError(d)&&d.question)verify.note='本轮停在追问，等待用户补充信息。';
    if(!verify.rows.some(r=>r.bad)&&(d.uiErrors||['error','failed','failure','timeout'].includes(d.outcome))&&!blocks.some(b=>b.rows.some(r=>r.bad))){
@@ -314,13 +323,6 @@ window.mountUseitReplays=({root,el,node,paint,graphs,observer,byID,showCDPlan,ex
    const end=card?c.card_visible:c.observed;
    const where=card?'发送至卡片可见':d.cd?'发送至对话结束':'发起至观察到结束';
    const total=end??d.run;
-   const category=s=>{
-     if(isPlan(s))return 'plan';
-     if(isGen(s))return 'image';
-     if(/^tool\.canvas_product_add(_batch|_status)?$/.test(s.op))return 'place';
-     if(s.op==='tool.dieline_cut'||s.op==='tool.canvas_white_ink')return 'craft';
-     if(['tool.canvas_render','tool.canvas3d_render','tool.canvas_product_inspect','tool.canvas3d_read','tool.canvas_read'].includes(s.op))return 'check';
-   };
    const times={plan:0,image:0,place:0,check:0,craft:0,safety:initialReview(d)?.ms??0,card:card?end-c.terminal:0};
    let until=0;
    const calls=d.steps.filter(category).sort((a,b)=>a.at-b.at);
@@ -351,14 +353,27 @@ window.mountUseitReplays=({root,el,node,paint,graphs,observer,byID,showCDPlan,ex
    ].filter(([key])=>times[key]>0).map(([key,color,label,desc])=>({key,color,label,desc,ms:times[key]}));
    return {items,total,where:end==null?'Agent 全程':where};
  }
+ let clearWork;
  function timeChart(d){
    const {items,total,where}=workload(d);
    const title=node('span',null,'rail-title');
-   title.append(node('strong','耗时分布'),node('b',exact(total)));
+   const headingText=node('strong','耗时分布');
+   const clear=node('button',null,'rail-clear');
+   clear.type='button';
+   clear.hidden=true;
+   clear.setAttribute('aria-live','polite');
+   title.append(headingText,clear,node('b',exact(total)));
    const mini=node('span',null,'rail-bar');
-   const peek=node('span',null,'rail-preview');
-   timing.setAttribute('aria-label',d.title+'，'+where+' '+exact(total)+'，查看耗时明细');
-   timing.replaceChildren(title,node('span',where,'rail-end'),node('span','耗时','rail-short'),mini,peek,node('span','耗时明细','rail-more'));
+   const peek=node('button',null,'rail-preview');
+   peek.type='button';
+   const details=node('button',null,'rail-more');
+   details.type='button';
+   details.append('耗时',node('span','明细'));
+   details.setAttribute('popovertarget','case-time-panel');
+   details.setAttribute('aria-haspopup','dialog');
+   details.setAttribute('aria-label','查看耗时明细并选择要高亮的步骤');
+   timing.setAttribute('aria-label',d.title+'，'+where+' '+exact(total)+'，点击色块高亮对应步骤');
+   timing.replaceChildren(title,node('span',where,'rail-end'),mini,peek,details);
    const figure=node('figure',null,'time-chart');
    figure.id='case-time-panel';
    figure.setAttribute('popover','auto');
@@ -391,6 +406,50 @@ window.mountUseitReplays=({root,el,node,paint,graphs,observer,byID,showCDPlan,ex
      return square;
    };
    const longest=items.reduce((a,b)=>a.ms>=b.ms?a:b);
+   const expanded=new Set();
+   const controls=new Map();
+   let selected=null,shown=longest;
+   function focusWork(item){
+     selected=selected===item?null:item;
+     if(figure.matches(':popover-open'))figure.hidePopover();
+     const key=selected?.key;
+     const matches=[];
+     for(const box of root.querySelectorAll('.measured .unit')){
+       const hit=box.dataset.work===key;
+       box.classList.toggle('work-match',hit);
+       if(hit)matches.push(box);
+     }
+     for(const panel of panels){
+       const hit=!!panel.querySelector('.work-match');
+       panel.classList.toggle('work-chapter',hit);
+       if(hit&&!panel.open){
+         expanded.add(panel);
+         panel.open=true;
+       }else if(!hit&&expanded.delete(panel))panel.open=false;
+     }
+     root.classList.toggle('work-filtered',!!selected);
+     timing.classList.toggle('work-filtered',!!selected);
+     if(selected)root.style.setProperty('--work-color',selected.color);
+     else root.style.removeProperty('--work-color');
+     for(const [id,control] of controls){
+       for(const button of control.buttons)button.setAttribute('aria-pressed',String(key===id));
+       control.row.classList.toggle('picked',key===id);
+     }
+     headingText.hidden=!!selected;
+     clear.hidden=!selected;
+     clear.textContent='高亮 '+matches.length+' 步 ×';
+     clear.setAttribute('aria-label','取消高亮，恢复全部步骤');
+     controls.get((selected||shown).key).show();
+     // Leave the reader in place when a matching step is already on screen.
+     const visible=matches.some(box=>{
+       const rect=box.getBoundingClientRect();
+       return rect.bottom>132&&rect.top<innerHeight-32;
+     });
+     if(!visible&&matches.length)matches[0].scrollIntoView({block:'center',behavior:'instant'});
+   }
+   clearWork=()=>{if(selected)focusWork(null)};
+   clear.addEventListener('click',clearWork);
+   peek.addEventListener('click',()=>focusWork(shown));
    for(const item of items){
      const {key,color,label,ms,desc}=item;
      const ratio=ms/total*100;
@@ -401,31 +460,44 @@ window.mountUseitReplays=({root,el,node,paint,graphs,observer,byID,showCDPlan,ex
      segment.style.flexGrow=String(ms);
      segment.style.backgroundColor=color;
      segment.setAttribute('aria-label',label+'，'+exact(ms)+'，占 '+percent);
-     const slice=node('span');
-     slice.dataset.part=key;
-     slice.style.flexGrow=String(ms);
-     slice.style.backgroundColor=color;
+     const slice=segment.cloneNode();
      const row=body.insertRow();
      const heading=node('th');
      heading.scope='row';
-     heading.append(swatch(color),node('span',label),node('small',desc));
+     const selectRow=node('button',null,'time-pick');
+     selectRow.type='button';
+     selectRow.dataset.part=key;
+     selectRow.append(swatch(color),node('span',label));
+     heading.append(selectRow,node('small',desc));
      row.append(heading,node('td',(ms/1000).toFixed(3)),node('td',percent));
-     const highlight=()=>{
+     const show=()=>{
        preview.replaceChildren(swatch(color),node('span',label),node('b',exact(ms)+' · '+percent));
-       peek.replaceChildren(swatch(color),node('span',label),node('b',exact(ms)+' · '+percent));
+       if(!selected||selected===item){
+         shown=item;
+         peek.replaceChildren(swatch(color),node('span',label),node('b',exact(ms)+' · '+percent));
+         peek.setAttribute('aria-pressed',String(!!selected));
+         peek.title=selected?'再次点击恢复全部步骤':'点击高亮对应步骤';
+       }
        for(const el of body.rows)el.classList.toggle('highlight',el===row);
      };
-     slice.addEventListener('pointerenter',highlight);
-     slice.addEventListener('click',highlight);
+     const buttons=[slice,segment,selectRow];
+     controls.set(key,{buttons,row,show});
+     for(const button of buttons){
+       button.setAttribute('aria-pressed','false');
+       button.addEventListener('focus',show);
+       button.addEventListener('pointerenter',show);
+     }
+     for(const target of [slice,segment,row])target.addEventListener('click',()=>focusWork(item));
      mini.append(slice);
-     segment.addEventListener('pointerenter',highlight);
-     segment.addEventListener('focus',highlight);
-     segment.addEventListener('click',highlight);
      bar.append(segment);
-     if(item===longest)highlight();
+     if(item===longest)show();
    }
+   figure.addEventListener('beforetoggle',event=>{
+     if(event.newState==='open')controls.get((selected||shown).key).show();
+   });
+   const hint=node('p','点选色块或下方一行，高亮对应步骤。再选一次恢复全部。','trace-meta');
    const note=node('p','按工作内容汇总，色块宽度表示耗时占比。并行区间只计一次，工具内部步骤不重复相加。占比四舍五入后合计可能略有差异。','trace-meta');
-   more.append(preview,table,note);
+   more.append(preview,hint,table,note);
    figure.append(caption,bar,more);
    return figure;
  }
@@ -502,6 +574,7 @@ window.mountUseitReplays=({root,el,node,paint,graphs,observer,byID,showCDPlan,ex
          const jump=node('button',text,'trace-error-link');
          jump.type='button';
          jump.addEventListener('click',()=>{
+           clearWork?.();
            const bad=root.querySelectorAll('.measured .step-error')[i];
            if(!bad)return;
            const details=bad.closest('details');
@@ -532,6 +605,8 @@ window.mountUseitReplays=({root,el,node,paint,graphs,observer,byID,showCDPlan,ex
  }
  let original=null;
  function show(d,scroll=true){
+   clearWork?.();
+   clearWork=null;
    for(const host of root.querySelectorAll('.measured')){observer.unobserve(host);graphs.delete(host)}
    root.querySelectorAll('.trace-section,.stage-total').forEach(e=>e.remove());
    if(d&&!original){
