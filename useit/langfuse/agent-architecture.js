@@ -269,7 +269,7 @@ function paint(id,rows){
  if(!replay&&id!=='route'){
    const turns=rows.flat().filter(u=>u.k.split(' ').includes('agent')).length;
    const calls=rows.flat().filter(u=>u.k.split(' ').includes('model')).length;
-   const stages={intake:'接单',planner:'计划',exec:'制作',receipt:'回执',end:'交付'};
+   const stages={intake:'接单',safety:'Agent 安全',planner:'计划',exec:'制作',receipt:'回执',end:'交付'};
    const count=node('div',stages[id]+'示例 · Agent 规划 '+turns+' 轮'+(calls?' · 另有 '+calls+' 个模型处理步骤':''),'count');
    count.setAttribute('role','status');
    host.before(count);
@@ -346,7 +346,7 @@ const observer=new ResizeObserver(entries=>entries.forEach(e=>graphs.get(e.targe
 for(const g of root.querySelectorAll('.diagram'))observer.observe(g);
 
 // Each switch selects a single trace. Only parallel work is drawn side by side.
-const flow={entry:'full',lookup:'found',intent:'ready',recovery:'pass',grant:'yes',exception:'none',result:'ok',outcome:'verified'};
+const flow={entry:'full',lookup:'found',guard:'new',verdict:'allow',recheck:'pass',intent:'ready',recovery:'pass',grant:'yes',exception:'none',result:'ok',outcome:'verified'};
 const extra=b=>({...b,k:b.k+' again',f:'↺ '+b.f});
 function switches(id,label,items,value,controls){
  const box=el(id);
@@ -398,7 +398,7 @@ const entryOptions=[
 ];
 const intentOptions=[
  ['ready','信息齐全'],['spec','需补读规格'],['ask','需追问用户'],['fix','计划校验失败'],
- ['retry','审核异常'],['error','规划异常'],['promise','只承诺未执行'],['consult','仅咨询'],['callback','工具回调'],['limit','预算用尽']
+ ['error','规划异常'],['promise','只承诺未执行'],['consult','仅咨询'],['limit','预算用尽']
 ];
 function intake(){
  const state=flow.entry;
@@ -436,27 +436,43 @@ function intake(){
  paint('intake',rows);
  return !['denied','bad'].includes(state);
 }
+function safety(){
+ const {guard,verdict,recheck}=flow;
+ const reuse=guard==='callback'||guard==='option';
+ switches('guard','这次收到的是什么？',[
+   ['new','新需求'],['text','补充文字'],['option','只选已有选项'],['callback','工具回调']
+ ],guard,'safety');
+ switches('verdict',reuse?'原任务的授权是否有效？':'审核和授权结果如何？',reuse?
+   [['allow','授权有效'],['blocked','缺少授权']]:
+   [['allow','放行'],['ask','范围不清'],['deny','拒绝'],['retry','审核异常'],['blocked','授权不足']],verdict,'safety');
+ switches('recheck','再次审核的结果如何？',verdict==='retry'?
+   [['pass','重试通过'],['stop','仍然失败']]:[],recheck,'safety');
+ const rows=[];
+ if(reuse){
+   rows.push(P(guard==='option'?'用户只选了已有选项':'工具返回原任务的执行结果','没有新文字或修改后的选项说明，程序直接核对原授权，跳过轻量审核模型。'));
+ }else{
+   rows.push(P(guard==='text'?'收到用户补充的文字或修改的选项说明':'收到新的用户需求','整理本轮输入、附件和可操作的资源范围。'),
+     M('判断用户意图与操作范围','区分咨询、查看、编辑、新建等。轻量审核单独计时，不增加 Agent 规划轮次。','轻量审核模型'));
+   if(verdict==='retry')rows.push(extra(M('再审核一次','超时、调用异常或结果格式无效时，剩余时间允许则最多再试一次。','轻量审核模型')));
+ }
+ if(verdict==='ask')rows.push(X('暂停，先确认操作对象','本轮不调用制作工具。用户补充文字后，从第 02 段重新审核。'));
+ else if(verdict==='deny')rows.push(X('拒绝本次请求','不进入规划，也不执行制作。'));
+ else if(verdict==='retry'&&recheck==='stop')rows.push(X('仍未取得有效审核结果','本轮结束，不启动规划或制作。'));
+ else if(verdict==='blocked')rows.push(X('没有可用的操作授权','程序拦截本次操作，后续步骤停止。'));
+ else rows.push(reuse?P('核对原授权，继续原任务','保留已确认的操作范围，进入第 03 段。'):
+   P('绑定本轮授权，限制可用操作','放行后进入第 03 段。后续每次调用工具仍需遵守授权范围。'));
+ paint('safety',rows);
+ return verdict==='allow'||(verdict==='retry'&&recheck==='pass');
+}
 function planning(mode){
- const state=flow.intent;
- switches('intent','这一轮遇到什么情况？追问和空答以手机壳为例。',intentOptions,state,'planner');
- switches('recovery','重试结果如何？',['error','retry'].includes(state)?
+ const resume=flow.guard==='callback';
+ const state=resume?'callback':flow.intent;
+ switches('intent','这一轮遇到什么情况？追问和空答以手机壳为例。',resume?[]:intentOptions,state,'planner');
+ switches('recovery','重试结果如何？',state==='error'?
    [['pass','重试通过'],['stop','仍然失败']]:[],flow.recovery,'planner');
  const rows=[];
- const resume=state==='callback';
- if(resume){
-   rows.push(P('按原调用标识登记网页回执','这是正在执行的任务，沿用原有权限。普通工具回调无需重新审核用户意图。'));
- }else{
-   rows.push(M('审核意图与操作范围','区分咨询、查看、编辑、新建、做同款等','轻量审核模型'));
-   if(state==='retry'){
-     rows.push(extra(M('重新审核一次','异常、超时或格式无效时最多再试一次。','轻量审核模型')));
-     if(flow.recovery==='stop'){
-       rows.push(X('仍未取得有效审核结果','不进入 Agent 规划，也不调用制作工具。'));
-       paint('planner',rows);
-       return false;
-     }
-   }
-   rows.push(P('限制可用操作，装入历史、技能和工具','按需预载卡片、立牌、抽拉式 CD、支架或手机壳规格。越权操作会被拒绝。'));
- }
+ if(resume)rows.push(P('按原调用标识登记网页回执','将工具执行结果交回正在执行的任务。'));
+ else rows.push(P('装入历史、技能和可用工具','按需预载卡片、立牌、抽拉式 CD、支架或手机壳规格。'));
  if(state==='limit'){
    rows.push(X('预算检查未通过','在处理待办和下一轮规划之前停止，保留已有成果。'));
    paint('planner',rows);
@@ -464,7 +480,7 @@ function planning(mode){
  }
  rows.push(P('调度器先查预算，再看有无授权待办','按做同款 → 多制品 → 已绑定单件的顺序检查。需要规划时再检查步数。'));
  if(resume){
-   rows.push(P('沿用已确认的项目计划','有授权的固定步骤就继续执行，否则再请 Agent 决定。第 03 段可查看这份计划采用了什么规则。'));
+   rows.push(P('沿用已确认的项目计划','有授权的固定步骤就继续执行，否则再请 Agent 决定。第 04 段可查看这份计划采用了什么规则。'));
  }else{
    if(state==='ask')rows.push(extra(P('先询问缺失的选项','例如手机壳缺机型。符合预设提问条件时，程序可以先问用户。')),
      B('等待用户选择，再恢复本轮','纯选项可沿用已有授权，自由文字需要再审核。此处演示用户提交选项。','halt','暂停 · 用户补充后继续'));
@@ -482,7 +498,7 @@ function planning(mode){
      rows.push(extra(A('重新规划并返回有效动作',action)));
    }
    if(state==='consult'){
-     rows.push(X('发出答复，结束本轮','本次只咨询，没有创建制品。切换到制作需求可继续查看第 03 段。'));
+     rows.push(X('发出答复，结束本轮','本次只咨询，没有创建制品。切换到制作需求可继续查看第 04 段。'));
      paint('planner',rows);
      return false;
    }
@@ -601,7 +617,7 @@ function route(ctx){
    }
    if(mode==='guide'){
      what='这里只能推演规则。即使命中，规划款也没有可确认的制作或下单结果。';
-     rows.push(X('规划款，停在规则说明','第 04 段只展示这款的设计要求，不调用制作工具。'));
+     rows.push(X('规划款，停在规则说明','第 05 段只展示这款的设计要求，不调用制作工具。'));
    }else if(mode==='multi'){
      what='进入多件流程。Agent 先按件安排画稿，程序跟踪各件进度。';
      rows.push(P('优先处理整份多制品计划','逐件记录目标、设计面和来源，单件专属流程不抢先执行。'));
@@ -889,8 +905,10 @@ function render(){
  const full=!el('shared').hidden;
  root.querySelectorAll('.readout,.count').forEach(n=>n.remove());
  const admitted=!full||intake();
- el('planning').hidden=!admitted;
- const continuing=admitted&&(!full||planning(ctx.mode));
+ el('safety-section').hidden=!admitted;
+ const authorized=admitted&&(!full||safety());
+ el('planning').hidden=!authorized;
+ const continuing=authorized&&(!full||planning(ctx.mode));
  el('jump').hidden=!continuing;
  document.getElementById('products').hidden=!continuing;
  document.getElementById('production').hidden=!continuing;
@@ -929,6 +947,8 @@ function changeCondition(group,key){
      loadExample('merchandise/acrylic-phone-grip','photo');
      selectRoute();
    }
+ }else if(group==='guard'){
+   Object.assign(flow,{guard:key,verdict:'allow',recheck:'pass'});
  }else if(group==='intent'){
    flow.intent=key;
    if(['ask','promise'].includes(key)){
@@ -965,7 +985,7 @@ function focusProduct(value){
  el('shared').hidden=value;
  el('focus').setAttribute('aria-pressed',String(value));
  el('focus').textContent=value?'返回全流程':'按制品查看';
- el('short').textContent=value?'制品分派 → 制作 → 交付':'接单 → 选品 → 制作 → 交付';
+ el('short').textContent=value?'制品分派 → 制作 → 交付':'接单 → 安全 → 规划 → 匹配 → 制作 → 交付';
 }
 el('focus').addEventListener('click',()=>{
  focusProduct(!el('shared').hidden);
@@ -987,10 +1007,11 @@ function restore(state){
  cat.value=valid?valid[0]:'phone-case';
  chooseProduct(valid?valid[1]:'hard-shell-iphone-17-pro-max');
  chooseScene(valid?s.mode:null);
- const states=state?.sections?.length===4?state.sections:null;
+ const states=Array.isArray(s.sections)?s.sections.slice():[];
+ if(states.length===4)states.splice(1,0,true); // Restore the former chapter order with safety open.
  restoring=true;
  focusProduct(state?.focus===true);
- if(Array.isArray(states))root.querySelectorAll('details').forEach((d,i)=>{if(typeof states[i]==='boolean')d.open=states[i]});
+ root.querySelectorAll('details').forEach((d,i)=>{if(typeof states[i]==='boolean')d.open=states[i]});
  render();
  requestAnimationFrame(()=>{restoring=false;graphs.forEach(fn=>fn())});
 }

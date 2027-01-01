@@ -7,13 +7,14 @@ window.mountUseitReplays=({root,el,node,paint,graphs,observer,byID})=>{
  const select=document.getElementById('case-name'),reset=document.getElementById('case-reset');
  const pin=document.getElementById('case-pin'),head=el('report');
  const families={P:'手机壳',S:'亚克力立牌',C:'抽拉式 CD',G:'手机气囊支架',K:'亚克力挂环'};
- const stages=['接单','规划','匹配','制作','交付'];
+ const stages=['接单','安全审核','规划','匹配','制作','交付'];
  const family=id=>id.startsWith('F')?'P':id[0];
  const historyCase=d=>d.id.startsWith('F');
- const ids=['intake','planner','route','exec','end'];
+ const ids=['intake','safety','planner','route','exec','end'];
  const panels=ids.map(id=>el(id).closest('details,section'));
  const option=(key,label)=>{const opt=node('option',label);opt.value=key;return opt};
  const time=n=>n==null?'未单计':n===0?'< 0.001 秒':(n/1000).toFixed(n<1000?3:2)+' 秒';
+ const exact=n=>(n/1000).toFixed(3)+' 秒';
  const sum=a=>a.reduce((t,s)=>t+s.ms,0);
  const isPlan=s=>s.op==='llm.plan';
  const isGen=s=>['tool.tool_product_image_gen','tool.tool_image_gen'].includes(s.op);
@@ -97,6 +98,31 @@ window.mountUseitReplays=({root,el,node,paint,graphs,observer,byID})=>{
    return {label:time(c.admitted),rounds:0,rows,
      note:'从发起至收到入队响应。'+(c.requests.length>1?'本例提交了 '+c.requests.length+' 次。':'本例只提交一次。')+'鉴权、快照读取和排队没有独立计时。'};
  }
+ // A review event is an instant, not a span. Only review_ms is timed.
+ // These exports contain a single review before the first planning call.
+ function initialReview(d){
+   const r=d.safety;
+   const first=d.steps.find(s=>s.op.startsWith('tool.')||s.op.startsWith('llm.')||s.error);
+   if(!Number.isInteger(r?.ms)||r.ms<0||r.ms>(first?.at??d.run)||!r.attempts)return null;
+   return r;
+ }
+ const reviews=data.map(initialReview).filter(Boolean);
+ function safetyBlock(d,r){
+   if(!r)return {label:'未单计',rounds:0,note:'没有可独立扣除的首轮审核计时，启动准备时间保留在 03。',
+     rows:[measured('审核时间未单独记录','无法判断本次审核耗时。',null,'common','缺少计时')]};
+   const pass=r.decision==='allow';
+   const verdict={allow:'放行，绑定本轮授权',ask:'暂停，等待用户澄清',deny:'拒绝本次请求',blocked:'缺少授权',error:'审核异常'};
+   const share=(100*r.ms/d.run).toFixed(2);
+   const mean=time(Math.round(sum(reviews)/reviews.length));
+   return {label:exact(r.ms),rounds:0,detail:'轻量审核 '+r.attempts+' 次 · 占 Agent 全程 '+share+'%',
+     note:(r.attempts===1&&pass?'首次审核通过，无重试。':r.attempts>1?'本次耗时包含重试。':'')+'本页 '+reviews.length+' 个案例审核平均用时 '+mean+'。审核不增加 Agent 规划轮次。',
+     rows:[
+       measured('审核用户意图与操作范围','Langfuse 安全事件中的 review_ms，包含模型调用和结果解析。',exact(r.ms),
+         r.attempts>1?'model again':'model',r.attempts>1?'↺ 轻量审核 · 含重试':'轻量审核模型'),
+       measured(verdict[r.decision]||'审核结果待核实',pass?'程序按授权限定可用操作。绑定授权没有独立计时，留在 03 的准备时间中。':'本轮未获放行。',
+         null,pass?'item':'halt','程序核对授权',!pass&&r.decision!=='ask')
+     ]};
+ }
  function analyse(d){
    const client=d.client;
    const events=d.steps.filter(s=>s.op.startsWith('tool.')||s.op.startsWith('llm.')||s.error);
@@ -108,18 +134,23 @@ window.mountUseitReplays=({root,el,node,paint,graphs,observer,byID})=>{
    const planEnd=firstPlan>=0?planningStart+events[firstPlan].ms:planningStart;
    const last=events[lastWrite];
    const verifyStart=Math.max(planEnd,last?last.at+last.ms:answer>=0?(model.at(-1)?.at??d.run):d.run);
-   const cuts=[0,planningStart,planEnd,verifyStart,d.run];
-   const blocks=[requests(d),...cuts.slice(1).map((n,i)=>({label:time(n-cuts[i]),rounds:0,rows:[],note:''}))];
-   const [,planning,route,make,verify]=blocks;
+   const audit=initialReview(d);
+   const reviewMs=audit?.ms??0;
+   // Keep original offsets. Deduct the review once from the former startup + planning interval.
+   const segment=ms=>({label:exact(ms),rounds:0,rows:[],note:''});
+   const planning=segment(planningStart-reviewMs),route=segment(planEnd-planningStart);
+   const make=segment(verifyStart-planEnd),verify=segment(d.run-verifyStart);
+   const blocks=[requests(d),safetyBlock(d,audit),planning,route,make,verify];
    const product=byID.get((family(d.id)==='P'?'phone-case':'merchandise')+'/'+d.product);
    const target=product?.[2]||families[family(d.id)];
    const automatic=d.execution?.startsWith('host_');
    const kind={host_from_prompt:'程序按计划中的画稿要求直接生图和装配',host_from_upload:'程序复用已确认的上传图',host_after_artwork:'程序获授权在画稿就绪后接手',planner:'由 Agent 选择后续工具'}[d.execution]||'未记录执行方式';
    let round=0;
-   if(events[0]?.at>0)planning.rows.push(measured('启动运行，准备上下文','Agent 开始到第一条模型或工具记录。审核、加载等内部步骤没有分别计时。',events[0].at,'item','程序准备 · 合计'));
+   if(events[0]?.at>reviewMs)planning.rows.push(measured('启动与上下文准备',audit?
+     '首轮规划前共 '+exact(events[0].at)+'，扣除 02 审核的 '+exact(reviewMs)+'。右侧为审核前后其余准备时间的合计。':
+     '从 Agent 启动到第一条模型或工具记录，包含未单独计时的步骤。',exact(events[0].at-reviewMs),'item','程序准备 · 合计'));
    events.forEach((s,i)=>{
-     const phase=i===firstPlan?2:firstPlan>=0&&i<firstPlan?1:i<=lastWrite?3:s.at>=verifyStart?4:s.at<planningStart?1:3;
-     const block=blocks[phase];
+     const block=i===firstPlan?route:firstPlan>=0&&i<firstPlan?planning:i<=lastWrite?make:s.at>=verifyStart?verify:s.at<planningStart?planning:make;
      const next=events.slice(i+1).find(e=>e.op!=='tool.plan_write');
      const parts=Object.entries(s.parts||{}).map(([k,v])=>[subnames[k]||k,time(v)]);
      let title=names[s.op]||s.op,detail=s.op,role='item',flag='程序执行',error=s.error;
@@ -184,7 +215,8 @@ window.mountUseitReplays=({root,el,node,paint,graphs,observer,byID})=>{
    const lookups=events.filter(e=>e.at<planningStart&&['tool.read','tool.ls'].includes(e.op));
    const cutsMade=events.filter(e=>e.op==='tool.dieline_cut');
    const high=model.reduce((a,b)=>!a||a.ms<b.ms?b:a,null);
-   planning.note=planning.rounds>1?'写入制品计划前，Agent 已规划 '+planning.rounds+' 轮。':'从 Agent 启动到开始写入制品计划。';
+   planning.note=planning.rounds>1?'写入制品计划前，Agent 已规划 '+planning.rounds+' 轮。':'包含启动准备和写入制品计划前的规划。';
+   if(audit)planning.note+='本段已扣除安全审核的 '+exact(reviewMs)+'。';
    if(lookups.length)planning.note+='这期间查找或读取资料 '+lookups.length+' 次，工具合计 '+time(sum(lookups))+'。';
    if(d.planError)planning.note+='首次计划未通过校验，本例额外调用了规划模型。';
    if(firstPlan<0)planning.note='没有找到写入制品计划的记录。';
@@ -225,7 +257,7 @@ window.mountUseitReplays=({root,el,node,paint,graphs,observer,byID})=>{
        b.rows.push(measured('没有独立执行记录','不计为 0 秒。',null,'common','未观测'));
      }
    }
-   const summary=high?'规划用时 '+time(delay)+'，占 Agent 全程 '+Math.round(100*delay/d.run)+'%。'+(model.length>1?'第 '+(model.indexOf(high)+1)+' 轮最久，耗时 '+time(high.ms)+'。':''):'未记录规划调用。';
+   const summary=high?'全程 '+model.length+' 轮规划模型调用合计 '+time(delay)+'，占 Agent 全程 '+Math.round(100*delay/d.run)+'%。'+(model.length>1?'第 '+(model.indexOf(high)+1)+' 轮最久，耗时 '+time(high.ms)+'。':''):'未记录规划调用。';
    const note=summary+(image?'生图工具用时 '+time(image)+'。':'')+
      (client.saved?'首次上版保存'+(client.saved<=60000?'在 60 秒内完成。':'超过 60 秒目标 '+time(client.saved-60000)+'。'):'没有可核实的首次保存时间。')+
      (client.card_visible&&client.saved?'从保存到聊天卡片出现又用了 '+time(client.card_visible-client.saved)+'。':'');
@@ -243,7 +275,7 @@ window.mountUseitReplays=({root,el,node,paint,graphs,observer,byID})=>{
    const meta=node('p','Langfuse · staging · 2026.12.31 · '+(past?'手机壳历史对照':'串行实测')+'　/　'+a.target+'　/　运行状态 '+d.outcome,'trace-meta');
    const strip=node('div',null,'trace-values');
    for(const [label,v] of [
-     ['Agent 全程',time(d.run)],['Agent 规划',a.rounds+' 轮'],[family(d.id)==='P'?'发送至保存':'发起至首次上版保存',c.saved?time(c.saved):'未记录'],
+     ['Agent 全程',exact(d.run)],['Agent 规划',a.rounds+' 轮'],[family(d.id)==='P'?'发送至保存':'发起至首次上版保存',c.saved?time(c.saved):'未记录'],
      c.card_visible?['发送至卡片可见',time(c.card_visible)]:['发起至观察到结束',time(c.observed)]
    ]){
      const metric=node('span',label);metric.append(node('strong',v));strip.append(metric);
@@ -252,6 +284,7 @@ window.mountUseitReplays=({root,el,node,paint,graphs,observer,byID})=>{
    a.blocks.forEach((b,i)=>{
      const jump=node('button','0'+(i+1)+' '+stages[i]);
      jump.type='button';
+     jump.setAttribute('aria-controls',panels[i].id);
      if(b.rows.some(r=>r.bad)){jump.prepend(node('span','✖ ','error-label'))}
      jump.append(node('b',b.label));
      jump.addEventListener('click',()=>{
@@ -261,7 +294,7 @@ window.mountUseitReplays=({root,el,node,paint,graphs,observer,byID})=>{
      });
      nav.append(jump);
    });
-   const foot=node('p','右侧粗体是单步耗时，+ 秒数为距 Agent 启动的时间。01 为网页计时，02–05 按 Agent 时间线分段。工具可能并行或包含子步骤，请勿累加各框。','trace-meta');
+   const foot=node('p','01 为网页计时。02–06 合计为 Agent 全程，03 已扣除单独计时的安全审核。右侧粗体为单步耗时，+ 秒数为距 Agent 启动的时间。工具可能并行或包含子步骤，请勿累加各框。','trace-meta');
    const end=node('p','蓝框按 llm.plan 计轮次。红色 ✖ 表示报错或拦截，60 秒目标按首次上版保存衡量。'+
      (c.card_visible?'聊天卡片可见与保存是两个时间点。':'结束时间来自客户端轮询，含观测等待。')+'下方只展开实际记录，返回推演可查看其他分支。','trace-meta');
    card.append(top,meta,strip,node('p',a.note,'trace-comment'),nav,foot,end);
@@ -286,7 +319,7 @@ window.mountUseitReplays=({root,el,node,paint,graphs,observer,byID})=>{
      card.insertBefore(issue,nav);
    }
    head.append(card);
-   pin.textContent=d.id+' · '+a.rounds+' 轮 · '+time(d.run);
+   pin.textContent=d.id+' · '+a.rounds+' 轮 · '+exact(d.run);
    if(err)pin.prepend(node('b','✖ ','error-label'));
  }
  function section(b,i){
@@ -295,7 +328,7 @@ window.mountUseitReplays=({root,el,node,paint,graphs,observer,byID})=>{
    const bad=b.rows.some(r=>r.bad);
    title.append(node('span',(bad?'✖ ':'')+b.label,'stage-total'+(bad?' error-label':'')));
    const facts=node('div',null,'stage-facts');
-   facts.append(node('strong',b.label+'　·　Agent 规划 '+b.rounds+' 轮'),node('p',b.note));
+   facts.append(node('strong',b.label+'　·　'+(b.detail||'Agent 规划 '+b.rounds+' 轮')),node('p',b.note));
    const host=node('div',null,'diagram measured');
    box.append(facts,host);
    el(ids[i]).before(box);

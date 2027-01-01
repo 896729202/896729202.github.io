@@ -241,8 +241,10 @@
 #useit-product-flow .trace-values span{font-size:12px;color:var(--sub)}
 #useit-product-flow .trace-values strong{display:block;font-size:clamp(16px,3.2cqw,24px);font-weight:600;color:var(--ink);letter-spacing:-.02em}
 #useit-product-flow .trace-comment{font-size:14px;line-height:1.75;margin:6px 0 10px;text-wrap:pretty}
-#useit-product-flow .trace-nav{display:flex;gap:5px;flex-wrap:wrap;margin:14px 0 6px}
-#useit-product-flow .trace-nav button{flex:1 1 90px;line-height:1.5;min-height:48px;font-size:12px;padding:6px 3px;background:var(--paper);border-color:var(--line);cursor:pointer}
+#useit-product-flow .trace-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:14px 0 6px}
+#useit-product-flow .trace-nav button{line-height:1.5;min-height:48px;font-size:12px;padding:6px 3px;background:var(--paper);border-color:var(--line);cursor:pointer}
+#useit-product-flow .trace-nav [aria-controls="uf-safety-section"]{background:color-mix(in srgb,var(--viz-model) 8%,var(--paper));border-color:color-mix(in srgb,var(--viz-model) 55%,var(--paper));color:var(--ink)}
+#useit-product-flow #uf-safety-section .stage-facts{border-left-color:var(--viz-model)}
 #useit-product-flow .trace-nav button:hover{border-color:var(--flow-accent);color:var(--flow-accent)}
 #useit-product-flow .trace-nav b{display:block;font-variant-numeric:tabular-nums;font-size:13px}
 #useit-product-flow .stage-facts{padding:10px 14px;margin:0 0 16px;background:var(--soft);border-left:3px solid var(--flow-accent);font-variant-numeric:tabular-nums}
@@ -272,6 +274,7 @@
 #useit-product-flow .measured .unit .flag{font-size:12px}
 #useit-product-flow.is-replay :is(section,details),#uf-report{scroll-margin-top:115px}
 @container(max-width:670px){
+ #useit-product-flow .trace-nav{grid-template-columns:repeat(3,minmax(0,1fr))}
  #useit-product-flow .measured{padding-inline:0}
  #useit-product-flow .measured .rowline{padding-right:84px}
  #useit-product-flow .step-time{left:calc(100% + 8px);font-size:12px}
@@ -284,6 +287,7 @@
  #useit-product-flow .step-part{font-size:11px;gap:4px}
 }
 @container(max-width:340px){
+ #useit-product-flow .trace-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
  #useit-product-flow .measured .rowline{padding-right:0}
  #useit-product-flow .step-time{position:static;transform:none;display:flex;align-self:flex-end;align-items:center;gap:6px;border-top:1px solid var(--line);padding-top:4px}
  #useit-product-flow .measured .unit .trace-stamp{display:inline}
